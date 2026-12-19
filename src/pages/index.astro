@@ -5,14 +5,16 @@ import AppPanel from '../components/blue/AppPanel.astro'
 import AppRow from '../components/blue/AppRow.astro'
 import Contact from '../components/blue/Contact.astro'
 import Header from '../components/blue/Header.astro'
+import PostCards from '../components/blue/PostCards.astro'
 import Portrait from '../components/blue/Portrait.astro'
 import WorkList from '../components/blue/WorkList.astro'
 import BlueLayout from '../layouts/BlueLayout.astro'
-import { getApps, getWork } from '../lib/content'
+import { getApps, getPosts, getWork } from '../lib/content'
 import { PERSON, personJsonLd } from '../lib/person'
 
 const apps = await getApps()
 const work = await getWork()
+const posts = (await getPosts()).slice(0, 3)
 ---
 <BlueLayout
   title="Cahyadi Krishna, fullstack developer in Bali"
@@ -53,6 +55,16 @@ const work = await getWork()
       <h2 class="title">Other work</h2>
       <WorkList work={work} />
     </section>
+
+    {posts.length > 0 && (
+      <section id="blog" class="wrap">
+        <div class="title-row">
+          <h2 class="title">Blog</h2>
+          <a class="more" href="/blog">Read all posts</a>
+        </div>
+        <PostCards posts={posts} />
+      </section>
+    )}
 
     <Contact />
   </main>
@@ -131,13 +143,14 @@ const work = await getWork()
   }
 
   #apps,
-  #work {
+  #work,
+  #blog {
     padding-block: clamp(48px, 5vw, 88px);
   }
   #apps > :global(article) {
     margin-top: var(--gap);
   }
-  #apps > .title-row {
+  .title-row {
     margin-bottom: clamp(28px, 3.4vw, 56px);
   }
   #work .title {

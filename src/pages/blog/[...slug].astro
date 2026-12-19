@@ -1,0 +1,19 @@
+---
+// /blog and every post. Without a public post there are no pages at all.
+import BlogIndex from '../../components/blue/BlogIndex.astro'
+import BlogPost from '../../components/blue/BlogPost.astro'
+import { getPosts } from '../../lib/content'
+import type { Post } from '../../lib/posts'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  if (!posts.length) return []
+  return [{ params: { slug: undefined }, props: {} }, ...posts.map((post) => ({ params: { slug: post.slug }, props: { post } }))]
+}
+
+interface Props {
+  post?: Post
+}
+const { post } = Astro.props
+---
+{post ? <BlogPost post={post} /> : <BlogIndex />}

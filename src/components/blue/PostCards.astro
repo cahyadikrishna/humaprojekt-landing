@@ -1,0 +1,72 @@
+---
+import { formatDate, isoDay, postPath, type Post } from '../../lib/posts'
+
+interface Props {
+  posts: Post[]
+}
+const { posts } = Astro.props
+---
+<ul>
+  {posts.map((post) => (
+    <li lang={post.lang}>
+      <h3><a href={postPath(post.slug)}>{post.title}</a></h3>
+      <time datetime={isoDay(post.date)}>{formatDate(post.date, post.lang)}</time>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    min-height: clamp(220px, 23vw, 400px);
+    padding: clamp(20px, 2vw, 32px);
+    background: var(--pale);
+  }
+  /* The newest */
+  li:first-child {
+    background: var(--blue);
+    color: var(--white);
+  }
+  h3 {
+    font-size: clamp(26px, 2.4vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  a {
+    text-decoration: none;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  li:hover a {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  li:has(a:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  @media (max-width: 899px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li {
+      gap: 24px;
+      min-height: 124px;
+    }
+  }
+</style>

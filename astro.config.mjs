@@ -11,6 +11,7 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   prefetch: false,
+  markdown: { shikiConfig: { theme: 'github-light-high-contrast' } },
   integrations: [sitemap({ filter: (page) => listed(new URL(page).pathname.replace(/\/$/, '')) })],
   image: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/dhtysfkix/**' }]

@@ -24,3 +24,24 @@ pnpm validate                           # every check; run before pushing
 
 Update `version`, `releaseNotesUrl` and each download's `url` and `sizeBytes` in its JSON
 file, then run `pnpm check:downloads`.
+
+## Publish a blog post
+
+Create `src/content/blog/<slug>.md`. The file name becomes the URL, so treat it as permanent.
+
+```md
+---
+title: The title
+description: One or two sentences, for lists and search results.
+date: 2026-12-19
+---
+
+The post, in Markdown.
+```
+
+`src/lib/posts.ts` documents the optional fields: `updated`, `app`, `draft` and `lang`. Drafts
+and posts with a later date show in `pnpm dev` only. Merging deploys the site and the post goes
+public with it. A post with a later date needs a new deploy on that day.
+
+Until the first post is public, the site has no blog pages, feed or links to them, and the build
+warns that the blog collection is empty.

@@ -1,0 +1,139 @@
+---
+import BlueLayout from '../../layouts/BlueLayout.astro'
+import { getApps, renderPost } from '../../lib/content'
+import { PERSON } from '../../lib/person'
+import { formatDate, isoDay, postJsonLd, type Post } from '../../lib/posts'
+import AppRow from './AppRow.astro'
+import Contact from './Contact.astro'
+import Header from './Header.astro'
+
+interface Props {
+  post: Post
+}
+const { post } = Astro.props
+const Content = await renderPost(post.slug)
+const app = (await getApps()).find((a) => a.slug === post.app)
+const words = { en: { by: 'By', updated: 'updated' }, id: { by: 'Oleh', updated: 'diperbarui' } }[post.lang]
+---
+<BlueLayout title={`${post.title} | ${PERSON.name}`} description={post.description} ogType="article" jsonLd={postJsonLd(post)} lang={post.lang}>
+  <Header showName />
+  <main>
+    <article class="wrap">
+      <header>
+        <h1>{post.title}</h1>
+        <p class="lead">{post.description}</p>
+        <p class="by">
+          {words.by} <a href="/" rel="author">{PERSON.name}</a>, <time datetime={isoDay(post.date)}>{formatDate(post.date, post.lang)}</time>{post.updated && <>, {words.updated} <time datetime={isoDay(post.updated)}>{formatDate(post.updated, post.lang)}</time></>}
+        </p>
+      </header>
+      <div class="prose"><Content /></div>
+    </article>
+    <div class="wrap after" lang="en">
+      {app && <AppRow app={app} />}
+      <a class="more" href="/blog">Read all posts</a>
+    </div>
+    <Contact />
+  </main>
+</BlueLayout>
+
+<style>
+  article {
+    padding-block: clamp(32px, 4vw, 72px) clamp(40px, 5vw, 88px);
+  }
+  h1 {
+    max-width: 14em;
+    color: var(--blue);
+    font-size: clamp(40px, 6vw, 104px);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .lead {
+    max-width: 30em;
+    margin-top: clamp(20px, 2.4vw, 40px);
+    font-size: clamp(21px, 1.9vw, 32px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .by {
+    margin-top: 24px;
+    color: var(--muted);
+  }
+  .by a {
+    color: var(--blue);
+    font-weight: 500;
+  }
+  .after {
+    padding-bottom: clamp(40px, 5vw, 88px);
+  }
+  .after .more {
+    margin-top: 20px;
+  }
+
+  .prose {
+    max-width: 34em;
+    margin-top: clamp(36px, 5vw, 80px);
+    font-size: clamp(18px, 1.4vw, 20px);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .prose :global(> * + *) {
+    margin-top: 1.2em;
+  }
+  .prose :global(h2) {
+    margin-top: 2em;
+    font-size: 1.7em;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+  .prose :global(h3) {
+    margin-top: 1.8em;
+    font-size: 1.25em;
+    line-height: 1.25;
+  }
+  .prose :global(a) {
+    color: var(--blue);
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.3em;
+  }
+  .prose :global(li + li) {
+    margin-top: 0.4em;
+  }
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1.2em;
+    border-left: 4px solid var(--blue);
+  }
+  .prose :global(code) {
+    font: 0.88em / 1.6 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0;
+  }
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.3em;
+    background: var(--pale);
+  }
+  .prose :global(pre) {
+    padding: 20px;
+    overflow-x: auto;
+    background: var(--pale) !important;
+  }
+  .prose :global(img) {
+    height: auto;
+  }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .prose :global(:is(th, td)) {
+    padding: 8px 24px 8px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+</style>

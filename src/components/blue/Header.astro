@@ -1,5 +1,6 @@
 ---
 // The menu of the home page and the blog. Phones get a Menu button that needs no JavaScript.
+import { getPosts } from '../../lib/content'
 import { PERSON } from '../../lib/person'
 
 interface Props {
@@ -11,6 +12,7 @@ const links = [
   { label: 'About', href: '/#about' },
   { label: 'Apps', href: '/#apps' },
   { label: 'Work', href: '/#work' },
+  ...((await getPosts()).length ? [{ label: 'Blog', href: '/blog' }] : []),
   { label: 'Contact', href: '/#contact' }
 ]
 ---

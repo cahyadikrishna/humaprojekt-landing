@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PERSON } from '../../../src/lib/person'
-import { apps, featured, work } from '../content'
+import { apps, featured, posts, work } from '../content'
 import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
 test('says who this is and what to do next', async ({ page }) => {
@@ -12,7 +12,7 @@ test('says who this is and what to do next', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'See my apps' })).toHaveAttribute('href', '#apps')
   await expect(page.getByRole('link', { name: 'Email me' }).first()).toHaveAttribute('href', `mailto:${PERSON.email}`)
   for (const { label, url } of PERSON.profiles) await expect(page.locator('#contact').getByRole('link', { name: label })).toHaveAttribute('href', url)
-  expect(await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id))).toEqual(['top', 'about', 'apps', 'work', 'contact'])
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id))).toEqual(['top', 'about', 'apps', 'work', ...(posts.length ? ['blog'] : []), 'contact'])
 })
 
 test('the first screen holds the name, the intro and both buttons', async ({ page }) => {
