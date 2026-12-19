@@ -16,6 +16,12 @@ export type PlatformId = keyof typeof PLATFORM_LABELS
 export const platformList = (platforms: PlatformId[]) =>
   new Intl.ListFormat('en-GB').format(platforms.map((p) => PLATFORM_LABELS[p]))
 
+const STATUS = { available: 'Available', beta: 'Beta', 'in-development': 'In development' } as const
+
+// "Beta for macOS and Windows"
+export const availability = (app: { status: keyof typeof STATUS; platforms: PlatformId[] }) =>
+  `${STATUS[app.status]} for ${platformList(app.platforms)}`
+
 export const appPath = (slug: string) => `/apps/${slug}`
 
 export const downloadPath = (slug: string, platform?: PlatformId) =>

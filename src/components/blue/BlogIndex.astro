@@ -10,7 +10,7 @@ const posts = await getPosts()
 <BlueLayout title="Blog | Cahyadi Krishna" description="What Cahyadi Krishna learns while building apps outside work hours.">
   <Header showName />
   <main>
-    <div class="wrap">
+    <div class="wrap page">
       <h1 class="title">Blog</h1>
       {posts.map((post) => (
         <article lang={post.lang}>
@@ -27,9 +27,6 @@ const posts = await getPosts()
 </BlueLayout>
 
 <style>
-  .wrap {
-    padding-block: clamp(32px, 4vw, 72px) clamp(64px, 8vw, 140px);
-  }
   h1 {
     margin-bottom: clamp(36px, 5vw, 88px);
   }

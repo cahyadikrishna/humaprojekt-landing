@@ -25,10 +25,3 @@ export async function getPosts(): Promise<Post[]> {
 export async function renderPost(slug: string) {
   return (await render((await getEntry('blog', slug))!)).Content
 }
-
-// Every Material Symbol the app pages can show, so only those glyphs are downloaded.
-// Names written directly in a component are listed here by hand.
-export async function getSymbolNames(): Promise<string[]> {
-  // Google Fonts wants them sorted
-  return [...new Set(['home', 'apps', 'work', ...(await getApps()).map((app) => app.symbol)])].sort()
-}

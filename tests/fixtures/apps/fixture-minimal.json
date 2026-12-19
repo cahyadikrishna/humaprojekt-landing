@@ -5,6 +5,5 @@
   "order": 103,
   "featured": false,
   "status": "in-development",
-  "platforms": ["android"],
-  "symbol": "bolt"
+  "platforms": ["android"]
 }

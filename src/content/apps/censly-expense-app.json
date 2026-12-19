@@ -4,12 +4,12 @@
   "description": "A mobile expense tracker for logging daily income and spending in seconds.",
   "order": 2,
   "featured": false,
+  "cover": "receipt.webp",
   "status": "in-development",
   "platforms": [
     "android",
     "ios"
   ],
-  "symbol": "receipt_long",
   "screenshots": [
     {
       "src": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774785465/IMG_0829_mnjc34.webp",

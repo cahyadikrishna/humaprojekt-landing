@@ -1,13 +1,11 @@
 ---
 // Standard details page. Apps with `customPage` have their own page in src/pages/apps/<slug>/.
 import { Image } from 'astro:assets'
-import AppIcon from '../../../components/site/AppIcon.astro'
-import BottomNav from '../../../components/site/BottomNav.astro'
-import PlatformTags from '../../../components/site/PlatformTags.astro'
-import StatusTag from '../../../components/site/StatusTag.astro'
-import SiteLayout from '../../../layouts/SiteLayout.astro'
+import Contact from '../../../components/blue/Contact.astro'
+import Header from '../../../components/blue/Header.astro'
+import BlueLayout from '../../../layouts/BlueLayout.astro'
 import { appJsonLd } from '../../../lib/app-jsonld'
-import { downloadPath } from '../../../lib/app-paths'
+import { availability, downloadPath } from '../../../lib/app-paths'
 import type { App } from '../../../lib/app-schema'
 import { getApps } from '../../../lib/content'
 
@@ -22,87 +20,165 @@ interface Props {
 const { app } = Astro.props
 // Install help is shown next to the installer it belongs to, on the download page
 const faq = app.faq.filter((f) => !f.install)
-const actions = [
-  ...(app.downloads.length ? [{ label: 'Download', href: downloadPath(app.slug) }] : []),
-  ...(app.openUrl ? [{ label: 'Open app', href: app.openUrl }] : [])
-]
+const tall = (s: App['screenshots'][number]) => s.height > s.width
+// Phone screenshots stand beside the text, wide ones go below it
+const beside = app.screenshots.length > 0 && app.screenshots.every(tall)
 // Shared links show the app's first screenshot, whole, padded to 1200x630 by Cloudinary
-const ogImage = app.screenshots[0]?.src.replace('/image/upload/', '/image/upload/c_pad,w_1200,h_630,b_rgb:f9f9f9,f_jpg/')
-const primary = 'inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-bold text-on-primary transition-opacity hover:opacity-80'
-const secondary = 'inline-flex min-h-11 items-center rounded-full border border-outline-variant/60 bg-white px-6 text-sm font-bold transition-colors hover:border-outline'
+const ogImage = app.screenshots[0]?.src.replace('/image/upload/', '/image/upload/c_pad,w_1200,h_630,b_rgb:eaf0ff,f_jpg/')
 ---
-<SiteLayout title={`${app.name} | Outside Work Hours`} description={app.description} ogImage={ogImage} jsonLd={appJsonLd(app)}>
-  <div class="mx-auto flex max-w-5xl flex-col gap-16 px-5 pt-10 pb-32 md:gap-24 md:pt-16">
-    <header class="max-w-2xl">
-      <a href="/apps" class="inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline">All apps</a>
-      <div class="mt-8"><AppIcon app={app} /></div>
-      <h1 class="mt-6 text-4xl font-black tracking-tight md:text-6xl">{app.name}</h1>
-      <p class="mt-4 text-lg text-on-surface-variant">{app.description}</p>
-      <div class="mt-6 flex flex-wrap gap-2">
-        <StatusTag status={app.status} />
-        <PlatformTags platforms={app.platforms} />
-      </div>
-      {(actions.length > 0 || app.sourceUrl) && (
-        <div class="mt-8 flex flex-wrap gap-3">
-          {actions.map((a) => <a href={a.href} class={primary}>{a.label}</a>)}
-          {app.sourceUrl && <a href={app.sourceUrl} class={secondary}>Source code</a>}
-        </div>
-      )}
-    </header>
-
-    {app.screenshots.length > 0 && (
-      <ul class="flex flex-wrap gap-6">
-        {app.screenshots.map((s) => (
-          <li>
-            <Image
-              src={s.src}
-              alt={s.alt}
-              width={s.width}
-              height={s.height}
-              widths={[320, 640, 960]}
-              sizes={s.height > s.width ? '280px' : '(max-width: 1024px) 100vw, 960px'}
-              loading="eager"
-              class:list={['h-auto rounded-3xl border border-zinc-200/70', s.height > s.width ? 'w-[280px]' : 'w-full']}
-            />
-          </li>
-        ))}
-      </ul>
-    )}
-
-    {app.features.length > 0 && (
-      <section>
-        <h2 class="text-3xl font-black tracking-tight">Features</h2>
-        <ul class="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {app.features.map((f) => (
-            <li>
-              <h3 class="text-lg font-bold">{f.title}</h3>
-              <p class="mt-1 text-on-surface-variant">{f.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {faq.length > 0 && (
-      <section class="max-w-2xl">
-        <h2 class="text-3xl font-black tracking-tight">FAQ</h2>
-        <dl class="mt-8 grid gap-8">
-          {faq.map((f) => (
-            <div>
-              <dt class="text-lg font-bold">{f.q}</dt>
-              <dd class="mt-1 text-on-surface-variant">{f.a}</dd>
+<BlueLayout title={`${app.name} | Outside Work Hours`} description={app.description} ogImage={ogImage} jsonLd={appJsonLd(app)}>
+  <Header showName />
+  <main>
+    <div class="wrap page">
+      <div class:list={['top', { beside }]}>
+        <div>
+          <a class="more" href="/apps">All apps</a>
+          <h1 style={`view-transition-name: app-${app.slug}`}>{app.name}</h1>
+          <p class="lead print" style="--delay: 0.1s">{app.description}</p>
+          <p class="status print" style="--delay: 0.15s">{availability(app)}</p>
+          {(app.downloads.length > 0 || app.openUrl || app.sourceUrl) && (
+            <div class="actions print" style="--delay: 0.2s">
+              {app.downloads.length > 0 && <a class="button" href={downloadPath(app.slug)}>Download</a>}
+              {app.openUrl && <a class="button" href={app.openUrl}>Open app</a>}
+              {app.sourceUrl && <a class="button button-outline" href={app.sourceUrl}>Source code</a>}
             </div>
-          ))}
-        </dl>
-      </section>
-    )}
+          )}
+        </div>
+        {app.screenshots.length > 0 && (
+          <ul class="screens print" style="--delay: 0.1s">
+            {app.screenshots.map((s) => (
+              <li>
+                <Image
+                  src={s.src}
+                  alt={s.alt}
+                  width={s.width}
+                  height={s.height}
+                  widths={[320, 640, 960]}
+                  sizes={tall(s) ? '320px' : '(max-width: 1024px) 100vw, 960px'}
+                  loading="eager"
+                  class:list={{ tall: tall(s) }}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-    {actions.length > 0 && (
-      <section class="flex flex-col items-start gap-6 rounded-3xl bg-primary-container p-8 md:flex-row md:items-center md:justify-between md:p-12">
-        <h2 class="text-3xl font-black tracking-tight">Get {app.name}</h2>
-        <div class="flex flex-wrap gap-3">{actions.map((a) => <a href={a.href} class={primary}>{a.label}</a>)}</div>
-      </section>
-    )}
-  </div>
-  <BottomNav slot="nav" current="apps" />
-</SiteLayout>
+      {app.features.length > 0 && (
+        <section>
+          <h2 class="title print">Features</h2>
+          <ul class="facts">
+            {app.features.map((f) => (
+              <li class="print">
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {faq.length > 0 && (
+        <section>
+          <h2 class="title print">FAQ</h2>
+          <dl class="facts">
+            {faq.map((f) => (
+              <div class="print">
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </div>
+    <Contact />
+  </main>
+</BlueLayout>
+
+<style>
+  .top {
+    display: grid;
+    gap: clamp(36px, 4vw, 64px) var(--gap);
+  }
+  h1 {
+    max-width: 9em;
+    margin: clamp(24px, 3vw, 48px) 0 0 -0.04em;
+    color: var(--blue);
+    font-size: clamp(48px, 7.4vw, 124px);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+  }
+  .status {
+    margin-top: 20px;
+    color: var(--muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(28px, 3vw, 44px);
+  }
+  ul {
+    list-style: none;
+  }
+  .screens {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+    padding: clamp(24px, 4vw, 64px);
+    border-radius: clamp(20px, 2vw, 28px);
+    background: var(--pale);
+  }
+  .screens img {
+    width: 100%;
+    max-width: 960px;
+    height: auto;
+    border-radius: 12px;
+  }
+  .screens .tall {
+    width: min(100%, 320px);
+    border-radius: 28px;
+  }
+  section {
+    margin-top: clamp(64px, 8vw, 140px);
+  }
+  dl {
+    margin: 0;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--gap);
+    margin-top: clamp(28px, 3.4vw, 56px);
+  }
+  .facts > * {
+    padding-block: 24px 32px;
+    border-top: 1px solid var(--line);
+  }
+  h3,
+  dt {
+    font-size: clamp(26px, 2.4vw, 38px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+  .facts p,
+  dd {
+    max-width: 30em;
+    margin: 10px 0 0;
+    font-size: 20px;
+  }
+  @media (min-width: 900px) {
+    .beside {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+    }
+  }
+  @media (max-width: 899px) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

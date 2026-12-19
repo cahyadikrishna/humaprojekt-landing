@@ -1,0 +1,92 @@
+---
+// One installer with its own install help. The one suggested for the visitor turns blue.
+import { formatSize, PLATFORM_LABELS } from '../../lib/app-paths'
+import type { App } from '../../lib/app-schema'
+
+interface Props {
+  app: App
+  download: App['downloads'][number]
+}
+const { app, download } = Astro.props
+const label = PLATFORM_LABELS[download.platform]
+const help = app.faq.filter((f) => f.install === download.platform)
+---
+<section id={download.platform} class="print" data-installer={download.platform} aria-labelledby={`${download.platform}-title`}>
+  <div class="head">
+    <h2 id={`${download.platform}-title`}>{label}</h2>
+    <p class="suggested">Suggested for you</p>
+  </div>
+  <p>{download.label}, {formatSize(download.sizeBytes)}</p>
+  <a class="button" href={download.url}>Download for {label}</a>
+  {help.map((f) => (
+    <div class="help">
+      <h3>{f.q}</h3>
+      <p>{f.a}</p>
+    </div>
+  ))}
+</section>
+
+<script>
+  import '../../scripts/suggest-installer'
+</script>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 32px;
+    padding: clamp(24px, 2.8vw, 40px) clamp(20px, 2.5vw, 36px);
+    border-radius: clamp(20px, 2vw, 28px);
+    background: var(--pale);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-size: clamp(38px, 4vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .suggested {
+    display: none;
+    font-weight: 500;
+  }
+  .button {
+    margin-top: 28px;
+  }
+  .help {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    font-size: 20px;
+  }
+  .help p {
+    margin-top: 6px;
+  }
+  [data-suggested] {
+    background: var(--blue);
+    color: var(--white);
+  }
+  [data-suggested] .suggested {
+    display: block;
+  }
+  [data-suggested] .button {
+    border-color: var(--white);
+    background: var(--white);
+    color: var(--blue);
+  }
+  [data-suggested] .button:hover {
+    background: transparent;
+    color: var(--white);
+  }
+  [data-suggested] .button:focus-visible {
+    outline-color: var(--white);
+  }
+</style>

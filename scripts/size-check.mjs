@@ -8,7 +8,7 @@ const DIST = 'dist'
 const KB = 1024
 // Gzipped, per page
 const PAGE = { js: 12 * KB, css: 20 * KB, html: 35 * KB }
-// Raw, per file. The portfolio loads Inter's whole weight range in one file.
+// Raw, per file. The blue look loads Geist's whole weight range in one file.
 const FONT = 40 * KB
 const SITE_FONT = 120 * KB
 const PUBLIC_IMAGE = 120 * KB

@@ -5,8 +5,6 @@ import { PLATFORM_LABELS, type PlatformId } from './app-paths'
 
 const platform = z.enum(Object.keys(PLATFORM_LABELS) as [PlatformId, ...PlatformId[]])
 const httpsUrl = z.url({ protocol: /^https$/ })
-// A full https URL or a file in public/
-const asset = z.union([httpsUrl, z.string().startsWith('/')])
 
 export const workSchema = z
   .strictObject({
@@ -33,13 +31,10 @@ export const appSchema = z
     order: z.number(),
     // Featured apps get a large panel on the home page, the others a row
     featured: z.boolean(),
-    // The panel's picture: a file in src/assets/home/
+    // A file in src/assets/home/: the window in a featured app's panel, or the drawing in a row
     cover: z.string().optional(),
     status: z.enum(['available', 'beta', 'in-development']),
     platforms: z.array(platform).min(1),
-    // Material Symbol shown when there is no icon
-    symbol: z.string(),
-    icon: asset.optional(),
     screenshots: z
       .array(z.strictObject({ src: httpsUrl, alt: z.string(), width: z.number(), height: z.number() }))
       .default([]),

@@ -2,22 +2,27 @@ import { expect, test } from '@playwright/test'
 import { apps } from '../content'
 import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
-test('/apps lists every app with its status and platforms', async ({ page }) => {
+test('/apps lists every app with its status and platforms', async ({ page, isMobile }) => {
   await page.goto('/apps')
   await expect(page).toHaveTitle('Apps | Cahyadi Krishna')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/apps')
   await expect(page.getByText('Apps I build outside work hours, free to use.')).toBeVisible()
 
-  const cards = page.locator('[data-app]')
-  await expect(cards).toHaveCount(apps.length)
-  const photoHelper = cards.nth(0)
-  for (const text of ['01', 'Photo Helper', 'Available', 'macOS', 'Windows']) await expect(photoHelper.getByText(text, { exact: true })).toBeVisible()
-  await expect(photoHelper.getByRole('link')).toHaveAttribute('href', '/apps/owh-photo-helper')
-  const censly = cards.nth(1)
-  for (const text of ['02', 'Censly Expense App', 'In development', 'Android', 'iOS']) await expect(censly.getByText(text, { exact: true })).toBeVisible()
-  await expect(censly.getByRole('link')).toHaveAttribute('href', '/apps/censly-expense-app')
+  const group = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await expect(page.locator('[data-app]')).toHaveCount(apps.length)
+  const photoHelper = group('Out now').locator('[data-app="owh-photo-helper"]')
+  await expect(photoHelper.getByRole('heading', { name: 'Photo Helper' })).toBeVisible()
+  await expect(photoHelper.getByText('macOS and Windows, free')).toBeVisible()
+  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper/download')
+  await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
+  const censly = group('In the works').locator('[data-app="censly-expense-app"]')
+  await expect(censly.getByText('In development for Android and iOS')).toBeVisible()
+  await expect(censly.getByRole('link', { name: 'Censly Expense App' })).toHaveAttribute('href', '/apps/censly-expense-app')
 
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Apps', exact: true })).toHaveAttribute('aria-current', 'page')
+  const nav = page.getByRole('navigation')
+  if (isMobile) await nav.getByText('Menu').click()
+  await expect(nav.getByRole('link', { name: 'Apps', exact: true })).toHaveAttribute('aria-current', 'page')
+  if (isMobile) await nav.getByText('Menu').click()
   await expectNoSidewaysScroll(page)
   await expectAccessible(page)
 })
@@ -26,7 +31,7 @@ test('an app in development has a page but nothing to download', async ({ page, 
   await page.goto('/apps/censly-expense-app')
   await expect(page).toHaveTitle('Censly Expense App | Outside Work Hours')
   await expect(page.locator('h1')).toHaveText('Censly Expense App')
-  await expect(page.getByText('In development', { exact: true })).toBeVisible()
+  await expect(page.getByText('In development for Android and iOS')).toBeVisible()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/apps/censly-expense-app')
   await expect(page.getByRole('link', { name: /download|open app/i })).toHaveCount(0)
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)

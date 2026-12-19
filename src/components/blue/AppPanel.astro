@@ -1,7 +1,7 @@
 ---
 // A featured app: a folder with the app's window in it.
 import { Image } from 'astro:assets'
-import { appPath, downloadPath, platformList } from '../../lib/app-paths'
+import { appPath, availability, downloadPath, platformList } from '../../lib/app-paths'
 import type { App } from '../../lib/app-schema'
 import { getCover } from '../../lib/covers'
 
@@ -13,7 +13,7 @@ const { app } = Astro.props
 const cover = getCover(app.cover!)
 ---
 <article data-app={app.slug} class="on-blue">
-  <p class="tab">{platformList(app.platforms)}{app.status !== 'in-development' && ', free'}</p>
+  <p class="tab">{app.status === 'available' ? `${platformList(app.platforms)}, free` : availability(app)}</p>
   <div class="body">
     <div class="text">
       <h3>{app.name}</h3>

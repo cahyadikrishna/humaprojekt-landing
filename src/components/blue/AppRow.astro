@@ -1,23 +1,22 @@
 ---
 // Any app that isn't featured.
-import { appPath, platformList } from '../../lib/app-paths'
+import { appPath, availability } from '../../lib/app-paths'
 import type { App } from '../../lib/app-schema'
-import receipt from '../../assets/home/receipt.webp'
+import { getCover } from '../../lib/covers'
 
 interface Props {
   app: App
 }
 const { app } = Astro.props
-const status = { available: 'Available', beta: 'Beta', 'in-development': 'In development' }[app.status]
 // Dotted art stands in for screenshots
-const art = { receipt_long: receipt }[app.symbol]
+const art = app.cover && getCover(app.cover)
 ---
 <article data-app={app.slug}>
   <div>
     <h3><a href={appPath(app.slug)}>{app.name}</a></h3>
     <p>{app.description}</p>
   </div>
-  <p class="status">{status} for {platformList(app.platforms)}</p>
+  <p class="status">{availability(app)}</p>
   {art && <img src={art.src} width={art.width} height={art.height} alt="" loading="lazy" />}
 </article>
 
