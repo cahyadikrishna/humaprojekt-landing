@@ -2,6 +2,8 @@
   "name": "Photo Helper",
   "summary": "Copy your client’s picks from a photo list",
   "description": "Paste the photo numbers your client picked. Photo Helper finds every RAW and JPG on the card and copies just those, without ever overwriting a file.",
+  "kind": "For photographers",
+  "icon": "photo-helper.svg",
   "order": 1,
   "featured": true,
   "cover": "photo-helper-window.webp",
