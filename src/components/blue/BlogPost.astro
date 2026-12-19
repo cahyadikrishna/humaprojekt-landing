@@ -106,6 +106,10 @@ const words = { en: { by: 'By', updated: 'updated' }, id: { by: 'Oleh', updated:
     padding: 0.1em 0.3em;
     background: var(--pale);
   }
+  /* The theme's grey for comments is too faint on the pale background */
+  .prose :global(pre span[style*='#66707B']) {
+    color: var(--muted) !important;
+  }
   .prose :global(pre) {
     padding: 20px;
     overflow-x: auto;

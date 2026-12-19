@@ -22,7 +22,7 @@ export const posts = publicPosts(
     .map((f) => {
       const text = readFileSync(new URL(f, blog), 'utf8')
       const field = (name: string) => text.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1].trim()
-      return { slug: f.replace(/\.md$/, ''), date: new Date(field('date')!), draft: field('draft') === 'true' }
+      return { slug: f.replace(/\.md$/, ''), title: field('title')!, date: new Date(field('date')!), draft: field('draft') === 'true' }
     }),
   new Date(),
   false

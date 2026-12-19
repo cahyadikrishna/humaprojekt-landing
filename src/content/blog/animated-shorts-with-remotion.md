@@ -2,7 +2,6 @@
 title: I made 22 animated wildlife shorts in code
 description: What I learned making a series of animal videos with Remotion and AI agents, and why I ended up rebuilding the animation engine.
 date: 2026-12-19
-draft: true
 ---
 
 Outside work hours I make short animated videos about animals, in Indonesian, for an account called @taubinatang. There is no video editor involved. Every frame is TypeScript.
