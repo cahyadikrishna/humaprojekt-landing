@@ -5,7 +5,7 @@ import { postSchema } from './lib/posts'
 
 const fixtures = process.env.APPS_FIXTURES === '1'
 
-// APPS_FIXTURES=1 adds the fake apps and posts in tests/fixtures/
+// APPS_FIXTURES=1 adds the fake apps in tests/fixtures/, and swaps the posts for the fake ones
 const apps = defineCollection({
   loader: glob({
     base: '.',
@@ -23,7 +23,7 @@ const work = defineCollection({
 const blog = defineCollection({
   loader: glob({
     base: '.',
-    pattern: ['src/content/blog/*.md', ...(fixtures ? ['tests/fixtures/blog/*.md'] : [])],
+    pattern: fixtures ? 'tests/fixtures/blog/*.md' : 'src/content/blog/*.md',
     generateId: ({ entry }) => entry.split('/').at(-1)!.replace(/\.md$/, '')
   }),
   schema: postSchema

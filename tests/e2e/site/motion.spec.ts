@@ -50,8 +50,7 @@ test('hovering or choosing a project shows its screenshot', async ({ page, isMob
 test('the portrait prints once, then everything is still', async ({ page }) => {
   await page.goto('/')
   expect(await page.locator('[data-dots]').evaluate((e) => getComputedStyle(e).animationName)).toBe('print')
-  await page.waitForTimeout(1500)
-  expect(await running(page)).toBe(0)
+  await expect.poll(() => running(page)).toBe(0)
 })
 
 test.describe('reduced motion', () => {
