@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import entry from '../../../src/content/apps/owh-photo-helper.json' with { type: 'json' }
+import { formatSize } from '../../../src/lib/app-paths'
 import { expectAccessible, expectNoSidewaysScroll, IPHONE_UA, MAC_UA, WINDOWS_UA } from '../helpers'
 
 const DETAILS = '/apps/owh-photo-helper'
@@ -13,14 +14,14 @@ test('offers both installers with their own help, and asks for nothing', async (
   await expect(page.locator('h1')).toHaveText('Download Photo Helper')
   const mac = page.locator('[data-installer="macos"]')
   await expect(mac.getByRole('link')).toHaveAttribute('href', entry.downloads[0].url)
-  await expect(mac).toContainText('204 MB')
+  await expect(mac).toContainText(formatSize(entry.downloads[0].sizeBytes))
   await expect(mac).toContainText('Open Anyway')
   await expect(mac).not.toContainText('Run anyway')
   const win = page.locator('[data-installer="windows"]')
   await expect(win.getByRole('link')).toHaveAttribute('href', entry.downloads[1].url)
-  await expect(win).toContainText('90 MB')
+  await expect(win).toContainText(formatSize(entry.downloads[1].sizeBytes))
   await expect(win).toContainText('Run anyway')
-  await expect(page.getByText('Version 1.0.2', { exact: true })).toBeVisible()
+  await expect(page.getByText(`Version ${entry.version}`, { exact: true })).toBeVisible()
   await expect(page.getByText(entry.installNote)).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Release notes' })).toHaveAttribute('href', entry.releaseNotesUrl)
   await expect(page.locator('input')).toHaveCount(0)
@@ -44,6 +45,11 @@ for (const [device, userAgent, suggested] of [
     })
   })
 }
+
+test('following the link for the other system suggests that one', async ({ page }) => {
+  await page.goto(`${DOWNLOAD}#windows`)
+  expect(await page.locator('[data-suggested]').evaluateAll((els) => els.map((el) => el.id))).toEqual(['windows'])
+})
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })

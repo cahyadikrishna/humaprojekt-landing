@@ -74,7 +74,7 @@ export const appSchema = z
     features: z.array(z.strictObject({ title: z.string(), text: z.string() })).default([]),
     // `install` marks an answer as install help for that platform
     faq: z.array(z.strictObject({ q: z.string(), a: z.string(), install: platform.optional() })).default([]),
-    // The app has its own pages in src/pages/apps/<slug>/
+    // The app has its own details page, and download page if it has downloads, in src/pages/apps/<slug>/
     customPage: z.boolean().default(false),
     showcase: showcaseSchema.optional()
   })
@@ -86,6 +86,8 @@ export const appSchema = z
     if (app.featured && !app.showcase) fail(['showcase'], 'a featured app needs showcase content')
     app.downloads.forEach((d, i) => {
       if (!app.platforms.includes(d.platform)) fail(['downloads', i, 'platform'], 'not listed in platforms')
+      if (app.downloads.findIndex((other) => other.platform === d.platform) < i)
+        fail(['downloads', i, 'platform'], 'one installer per platform')
     })
   })
 

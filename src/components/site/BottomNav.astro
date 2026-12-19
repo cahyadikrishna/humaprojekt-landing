@@ -1,10 +1,14 @@
 ---
+import { canonicalUrl } from '../../lib/app-paths'
 import Symbol from './Symbol.astro'
 
 interface Props {
   current: 'home' | 'apps'
 }
 const { current } = Astro.props
+// Pages below /apps highlight it too, but it is only the current page on /apps itself.
+// On the home page the script moves the highlight, so it is never "page" there.
+const onAppsPage = canonicalUrl(Astro.url.pathname).endsWith('/apps')
 const items = [
   { id: 'home', icon: 'home', label: 'Home', href: '/' },
   { id: 'apps', icon: 'apps', label: 'Apps', href: '/apps' },
@@ -21,7 +25,7 @@ const items = [
       aria-label={label}
       title={label}
       data-nav={id}
-      aria-current={id === current ? (id === 'home' ? 'true' : 'page') : undefined}
+      aria-current={id !== current ? undefined : onAppsPage ? 'page' : 'true'}
       class="p-1.5 rounded-full leading-none transition-colors text-zinc-500 hover:text-zinc-700 aria-[current]:text-primary"
     >
       <Symbol name={icon} class="text-[18px]" />

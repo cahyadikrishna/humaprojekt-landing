@@ -61,6 +61,12 @@ test.describe('without JavaScript', () => {
   })
 })
 
+test('an app with installers and a web version offers both', async ({ page }) => {
+  await page.goto('/apps/fixture-desktop')
+  await expect(page.getByRole('link', { name: 'Open app' }).first()).toHaveAttribute('href', 'https://fixture.example/web')
+  await expect(page.getByRole('link', { name: 'Download' }).first()).toBeVisible()
+})
+
 test('a web app opens instead of downloading', async ({ page, request }) => {
   await page.goto('/apps/fixture-web')
   await expect(page.getByRole('link', { name: 'Open app' }).first()).toHaveAttribute('href', 'https://fixture.example/app')

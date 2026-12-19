@@ -35,6 +35,10 @@ describe('appSchema', () => {
     expect(messages({ ...released, downloads: [{ ...download, platform: 'windows' }] })).toEqual([
       'downloads.0.platform: not listed in platforms'
     ]))
+  it('rejects two installers for one platform', () =>
+    expect(messages({ ...released, downloads: [download, download] })).toEqual([
+      'downloads.1.platform: one installer per platform'
+    ]))
   it('rejects an unknown platform, a plain http URL and a misspelled field', () => {
     expect(messages({ ...minimal, platforms: ['amiga'] })).toHaveLength(1)
     expect(messages({ ...minimal, sourceUrl: 'http://example.com' })).toHaveLength(1)

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { apps, featured, work } from '../content'
 import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
-const sections = ['Photo Helper', 'Lokerian', 'Agung Bali Car Rental', 'Fundamental Codes', 'Censly Gen', 'Censly Fin', 'Evisa Landing & Dashboard']
+const sections = [...featured.map((a) => a.showcase!.title), ...work.map((w) => w.title)]
 const link = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true })
 // Instant, so tests don't race the smooth scrolling
 const showSection = (page: Page, i: number) =>
@@ -11,7 +12,8 @@ test('shows the person first, then the featured app, then other work', async ({ 
   await page.goto('/')
   await expect(page.locator('.snap-section').first().locator('h1')).toHaveText('Cahyadi Krishna')
   await expect(page.locator('h2')).toHaveText(sections)
-  await expect(page.locator('body')).not.toContainText(/Kayana|Censly Expense App/)
+  for (const { name } of apps.filter((a) => !a.featured)) await expect(page.locator('body')).not.toContainText(name)
+  await expect(page.locator('body')).not.toContainText('Kayana')
 })
 
 test('the featured app links to its page and to all apps', async ({ page }) => {
@@ -29,19 +31,19 @@ test('the nav is three real links and follows the scroll', async ({ page }) => {
   await expect(link(page, 'Apps')).toHaveAttribute('href', '/apps')
   await expect(link(page, 'Work')).toHaveAttribute('href', '/#work')
   await expect(link(page, 'Home')).toHaveAttribute('aria-current', 'true')
-  await showSection(page, 4)
+  await showSection(page, featured.length + 1)
   await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
   await expect(link(page, 'Home')).not.toHaveAttribute('aria-current')
 })
 
 test('/#work opens on the first work section, also after going back', async ({ page }) => {
   await page.goto('/#work')
-  const lokerian = page.getByRole('heading', { name: 'Lokerian' })
-  await expect(lokerian).toBeInViewport()
+  const firstWork = page.getByRole('heading', { name: work[0].title })
+  await expect(firstWork).toBeInViewport()
   await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
   await page.goto('/nope')
   await page.goBack()
-  await expect(lokerian).toBeInViewport()
+  await expect(firstWork).toBeInViewport()
   await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
 })
 
@@ -55,6 +57,35 @@ test('Back from another page returns to the section that was on screen', async (
   await page.goBack()
   await expect(app).toBeInViewport()
 })
+
+test('Back after following Work in the nav returns to the top', async ({ page }) => {
+  await page.goto('/')
+  await link(page, 'Work').click()
+  await expect(page.getByRole('heading', { name: work[0].title })).toBeInViewport()
+  await page.waitForTimeout(400)
+  await page.goBack()
+  await expect(page.locator('h1')).toBeInViewport()
+  await expect(link(page, 'Home')).toHaveAttribute('aria-current', 'true')
+  await page.goForward()
+  await expect(page.getByRole('heading', { name: work[0].title })).toBeInViewport()
+})
+
+// Small laptops, a small phone, and a phone on its side
+for (const [width, height] of [[1366, 625], [1280, 600], [375, 553], [320, 568], [844, 390]]) {
+  test(`the nav never covers the app buttons at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await showSection(page, 1)
+    const button = page.locator('.snap-section').nth(1).getByRole('link', { name: 'View app' })
+    if (height < 500) await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const [b, nav] = [(await button.boundingBox())!, (await page.getByRole('navigation').boundingBox())!]
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(nav.y)
+    await button.click()
+    await expect(page).toHaveURL(/\/apps\/owh-photo-helper$/)
+  })
+}
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })

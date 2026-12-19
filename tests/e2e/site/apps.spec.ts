@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { apps } from '../content'
 import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
 test('/apps lists every app with its status and platforms', async ({ page }) => {
@@ -8,7 +9,7 @@ test('/apps lists every app with its status and platforms', async ({ page }) => 
   await expect(page.getByText('Apps I build outside work hours, free to use.')).toBeVisible()
 
   const cards = page.locator('[data-app]')
-  await expect(cards).toHaveCount(2)
+  await expect(cards).toHaveCount(apps.length)
   const photoHelper = cards.nth(0)
   for (const text of ['01', 'Photo Helper', 'Available', 'macOS', 'Windows']) await expect(photoHelper.getByText(text, { exact: true })).toBeVisible()
   await expect(photoHelper.getByRole('link')).toHaveAttribute('href', '/apps/owh-photo-helper')
@@ -29,7 +30,8 @@ test('an app in development has a page but nothing to download', async ({ page, 
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/apps/censly-expense-app')
   await expect(page.getByRole('link', { name: /download|open app/i })).toHaveCount(0)
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
-  expect(ld).toMatchObject({ '@type': 'SoftwareApplication', name: 'Censly Expense App', operatingSystem: 'Android, iOS' })
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/image\/upload\/c_pad,w_1200,h_630,[^/]+\/v\d+\/IMG_0829/)
+  expect(ld).toMatchObject({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Censly Expense App', operatingSystem: 'Android, iOS' })
   await expectNoSidewaysScroll(page)
   await expectAccessible(page)
   expect((await request.get('/apps/censly-expense-app/download')).status()).toBe(404)

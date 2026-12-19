@@ -8,7 +8,11 @@ const sections = container ? [...container.querySelectorAll<HTMLElement>('.snap-
 const firstWork = sections.findIndex((s) => s.id === 'work')
 
 if (container && home && work) {
-  const currentSection = () => Math.round(container.scrollTop / container.clientHeight)
+  // The last section that starts above the middle of the screen. Sections can be taller than it.
+  const currentSection = () => {
+    const middle = container.scrollTop + container.clientHeight / 2
+    return sections.findLastIndex((s) => s.offsetTop <= middle)
+  }
 
   const sync = () => {
     const index = currentSection()
@@ -20,11 +24,18 @@ if (container && home && work) {
   }
 
   // Remembered per history entry, as a section rather than pixels so it survives a resize
-  const restored: unknown = history.state?.section
-  const target = typeof restored === 'number' ? sections[restored] : document.getElementById(location.hash.slice(1))
-  target?.scrollIntoView({ behavior: 'instant' })
+  const remembered = () => {
+    const index: unknown = history.state?.section
+    return typeof index === 'number' ? sections[index] : document.getElementById(location.hash.slice(1))
+  }
+  remembered()?.scrollIntoView({ behavior: 'instant' })
 
   let saving = 0
+  // Back and forward between / and /#work stay on this page, so nothing reloads
+  addEventListener('popstate', () => {
+    clearTimeout(saving)
+    ;(remembered() ?? sections[0]).scrollIntoView()
+  })
   container.addEventListener(
     'scroll',
     () => {

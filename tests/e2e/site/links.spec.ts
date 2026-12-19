@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { apps } from '../content'
 
 const SITE = 'https://www.cahyadikrishna.com'
-const PAGES = ['/', '/apps', '/apps/censly-expense-app', '/apps/owh-photo-helper', '/apps/owh-photo-helper/download']
+const PAGES = ['/', '/apps', ...apps.flatMap((a) => [`/apps/${a.slug}`, ...(a.downloads?.length ? [`/apps/${a.slug}/download`] : [])])]
 
 // The pages are static, so one run covers every screen size
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name === 'mobile'))

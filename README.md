@@ -16,8 +16,8 @@ pnpm validate                           # every check; run before pushing
    permanent. `src/lib/app-schema.ts` documents and checks every field.
 2. That gives you the `/apps` listing, a details page and, if it has `downloads`, a
    download page. `featured: true` also puts it on the home page (needs `showcase`).
-3. For a details page of its own, set `customPage: true` and add
-   `src/pages/apps/<slug>/`. Photo Helper is the example.
+3. For pages of its own, set `customPage: true` and add `src/pages/apps/<slug>/index.astro`,
+   plus `download.astro` if it has `downloads`. Photo Helper is the example.
 
 ## Release a new version of an app
 

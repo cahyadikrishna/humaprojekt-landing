@@ -5,7 +5,6 @@ import type { App } from './app-schema'
 export const PUBLISHER = 'Outside Work Hours'
 
 export const appJsonLd = (app: App) => ({
-  '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: app.name,
   description: app.description,

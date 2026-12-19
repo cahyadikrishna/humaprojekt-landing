@@ -10,6 +10,7 @@ interface Props {
   description: string
   ogImage?: string
   noindex?: boolean
+  // A schema.org object, without its @context
   jsonLd?: object
   // Full-screen sections that snap while scrolling (home page only)
   snap?: boolean
@@ -53,7 +54,7 @@ const symbolNames = (await getSymbolNames()).join(',')
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd })} />}
   </head>
   <body>
     <main class:list={[snap && 'snap-container']}>

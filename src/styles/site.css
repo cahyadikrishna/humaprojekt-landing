@@ -23,10 +23,6 @@
   --color-tertiary: #005bc4;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: var(--font-sans), sans-serif;
   background: var(--color-surface);
@@ -42,6 +38,7 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html,
   .snap-container { scroll-behavior: smooth; }
 }
 
@@ -55,6 +52,21 @@ body {
   width: 100%;
   position: relative;
   overflow: hidden;
+}
+
+/* Short windows: a smaller mockup, and room for the nav below the buttons. Unlayered, so
+   these win over the Tailwind classes on the same elements. */
+@media (max-height: 760px) {
+  .showcase { padding-bottom: 80px; }
+  .showcase-mockup { zoom: 0.7; }
+  .scroll-hint { display: none; }
+}
+
+/* A phone on its side: sections grow with their content and scroll normally */
+@media (max-height: 500px) {
+  .snap-container { scroll-snap-type: none; }
+  .snap-section { height: auto; min-height: 100dvh; }
+  .showcase { min-height: 100dvh; padding-top: 24px; }
 }
 
 /* Floating mockup perspective */

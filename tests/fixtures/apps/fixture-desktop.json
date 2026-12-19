@@ -14,6 +14,7 @@
     { "platform": "macos", "label": "Universal .dmg", "url": "https://fixture.example/app-2.3.4.dmg", "sizeBytes": 12000000 },
     { "platform": "windows", "label": ".exe installer", "url": "https://fixture.example/app-2.3.4.exe", "sizeBytes": 34000000 }
   ],
+  "openUrl": "https://fixture.example/web",
   "sourceUrl": "https://fixture.example/source",
   "features": [{ "title": "Fast", "text": "It is fast." }],
   "faq": [

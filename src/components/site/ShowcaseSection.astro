@@ -25,11 +25,11 @@ const glow = item.accentColor.replace(/[\d.]+\)$/, '0.18)')
     style={`background: radial-gradient(circle, ${glow} 0%, transparent 70%)`}
   ></div>
 
-  <div class:list={['relative h-full max-w-screen-2xl mx-auto px-5 flex flex-col items-center justify-center gap-6', !desktop && 'md:flex-row md:gap-20']}>
+  <div class:list={['showcase relative h-full max-w-screen-2xl mx-auto px-5 flex flex-col items-center justify-center gap-6', !desktop && 'md:flex-row md:gap-20']}>
     <div
       data-reveal
       class:list={[
-        'relative w-full flex items-center justify-center',
+        'showcase-mockup relative w-full flex items-center justify-center',
         desktop ? 'max-w-2xl h-[340px] md:h-[420px]' : 'order-1 md:order-2 max-w-sm h-[420px] md:h-[500px] perspective-1000'
       ]}
     >
