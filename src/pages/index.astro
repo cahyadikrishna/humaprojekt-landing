@@ -23,7 +23,7 @@ const work = await getWork()
   <main>
     <section id="top" class="wrap">
       <h1>Cahyadi <br />Krishna</h1>
-      <div class="portrait"><Portrait /></div>
+      <div class="photo"><Portrait /></div>
       <div class="hello">
         {/* Pictures instead of emoji: Windows has no flag emoji. Kept on the line of the word before. */}
         <p id="intro">I’m a fullstack developer based in <span class="place">Bali<img src={island} alt="" width="128" height="128" />,</span> currently working remotely for a Singapore <span class="place">company<img src={singapore} alt="" width="128" height="128" />.</span> Outside work hours, I design and build my own apps.</p>
@@ -79,7 +79,7 @@ const work = await getWork()
     line-height: 0.88;
     letter-spacing: -0.06em;
   }
-  .portrait {
+  .photo {
     position: absolute;
     right: calc(var(--margin) - 20px);
     bottom: 0;
@@ -157,7 +157,7 @@ const work = await getWork()
     h1 {
       font-size: min(23.6vw, 150px);
     }
-    .portrait {
+    .photo {
       position: static;
       align-self: center;
       margin-top: 12px;
