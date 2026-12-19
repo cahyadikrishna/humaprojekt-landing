@@ -1,0 +1,56 @@
+{
+  "order": 6,
+  "display": "desktop",
+  "title": "Evisa Landing & Dashboard",
+  "subtitle": "Visa application platform",
+  "tags": [
+    "Nuxt",
+    "Tailwind"
+  ],
+  "accentColor": "rgba(99,102,241,0.08)",
+  "accentGlow": "bg-indigo-500/15",
+  "gradientFrom": "from-indigo-500",
+  "gradientTo": "to-blue-500",
+  "icon": "flight",
+  "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774805207/evisa-landing_1_fijzn6.webp",
+  "featureCards": [
+    {
+      "icon": "description",
+      "title": "Smart Forms",
+      "description": "Step-by-step visa application with validation.",
+      "iconBg": "bg-indigo-100",
+      "iconColor": "text-indigo-600",
+      "position": "top-[8%] left-[0%]",
+      "rotation": "-rotate-3"
+    },
+    {
+      "icon": "track_changes",
+      "title": "Status Tracking",
+      "description": "Real-time progress updates from visa vendors.",
+      "iconBg": "bg-blue-100",
+      "iconColor": "text-blue-600",
+      "position": "bottom-[12%] right-[0%]",
+      "rotation": "rotate-3"
+    }
+  ],
+  "techCards": [
+    {
+      "icon": "web",
+      "label": "Nuxt",
+      "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
+      "rotation": "-rotate-6"
+    },
+    {
+      "icon": "style",
+      "label": "Tailwind",
+      "position": "-translate-y-48 translate-x-44 md:translate-x-72",
+      "rotation": "rotate-6"
+    },
+    {
+      "icon": "widgets",
+      "label": "Quasar",
+      "position": "translate-y-32 translate-x-52 md:translate-x-80",
+      "rotation": "rotate-12"
+    }
+  ]
+}

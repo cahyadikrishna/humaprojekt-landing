@@ -1,0 +1,133 @@
+{
+  "name": "Photo Helper",
+  "summary": "Copy your client’s picks from a photo list",
+  "description": "Paste the photo numbers your client picked. Photo Helper finds every RAW and JPG on the card and copies just those, without ever overwriting a file.",
+  "order": 1,
+  "featured": true,
+  "status": "available",
+  "platforms": [
+    "macos",
+    "windows"
+  ],
+  "symbol": "photo_library",
+  "icon": "/apps/owh-photo-helper/favicon.svg",
+  "version": "1.0.2",
+  "releaseNotesUrl": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/tag/v1.0.2",
+  "installNote": "The app still installs as “Kayana Photo Helper”. It is the same app.",
+  "downloads": [
+    {
+      "platform": "macos",
+      "label": "Universal .dmg",
+      "url": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/download/v1.0.2/photo-helper-1.0.2-universal.dmg",
+      "sizeBytes": 203680209
+    },
+    {
+      "platform": "windows",
+      "label": ".exe installer",
+      "url": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/download/v1.0.2/photo-helper-1.0.2-setup.exe",
+      "sizeBytes": 90227608
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it move or delete my originals?",
+      "a": "No. It only copies. The files on your card or source folder are never moved, renamed or deleted."
+    },
+    {
+      "q": "What if some files are already in the destination folder?",
+      "a": "It asks once before copying. Skip existing keeps the files already there; Replace them overwrites them safely, by writing to a temporary file first."
+    },
+    {
+      "q": "My client sent “3185” but the file is DSC03185.ARW. Will it match?",
+      "a": "Yes. Plain numbers match the trailing number of the file name, ignoring leading zeros, so 3185 finds DSC03185.ARW and DSC03185.JPG."
+    },
+    {
+      "q": "What if two cameras produced the same number?",
+      "a": "The row is flagged as a multiple match with the number of shots (for example “2 shots”), so you can check it before copying."
+    },
+    {
+      "q": "Does it upload my photos anywhere?",
+      "a": "No. Photo Helper works offline and your photos never leave your computer. The only network request is a check on GitHub for app updates."
+    },
+    {
+      "q": "Does it look inside subfolders?",
+      "a": "No. It scans the folder you choose, not its subfolders. Point it at the folder that holds the photos, for example DCIM/100CANON."
+    },
+    {
+      "q": "Is it free?",
+      "a": "Yes, Photo Helper is free to download and use on macOS and Windows."
+    },
+    {
+      "q": "macOS says the app “can’t be opened”. What do I do?",
+      "a": "The current build isn’t notarized by Apple yet. Right-click (or Control-click) the app and choose Open, then Open again. Or go to System Settings → Privacy & Security and click Open Anyway.",
+      "install": "macos"
+    },
+    {
+      "q": "Windows shows “Windows protected your PC”. Is that normal?",
+      "a": "Yes, Microsoft SmartScreen shows this for new apps. Click More info, then Run anyway to install.",
+      "install": "windows"
+    }
+  ],
+  "customPage": true,
+  "showcase": {
+    "display": "desktop",
+    "title": "Photo Helper",
+    "subtitle": "Desktop photo culling app",
+    "tags": [
+      "Electron",
+      "React"
+    ],
+    "accentColor": "rgba(168,85,247,0.08)",
+    "accentGlow": "bg-purple-500/15",
+    "gradientFrom": "from-purple-500",
+    "gradientTo": "to-fuchsia-500",
+    "icon": "photo_library",
+    "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774785464/Screenshot_2026-03-29_at_19.35.16_kigbft.webp",
+    "featureCards": [
+      {
+        "icon": "bolt",
+        "title": "Rapid Culling",
+        "description": "Keyboard-driven workflow to cull thousands of photos.",
+        "iconBg": "bg-purple-100",
+        "iconColor": "text-purple-600",
+        "position": "top-[8%] left-[0%]",
+        "rotation": "-rotate-3"
+      },
+      {
+        "icon": "folder_open",
+        "title": "Batch Export",
+        "description": "One-click copy of selected photos to any folder.",
+        "iconBg": "bg-fuchsia-100",
+        "iconColor": "text-fuchsia-600",
+        "position": "bottom-[12%] right-[0%]",
+        "rotation": "rotate-3"
+      }
+    ],
+    "techCards": [
+      {
+        "icon": "desktop_windows",
+        "label": "Electron",
+        "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
+        "rotation": "-rotate-6"
+      },
+      {
+        "icon": "code",
+        "label": "React",
+        "position": "-translate-y-48 translate-x-44 md:translate-x-72",
+        "rotation": "rotate-6"
+      },
+      {
+        "icon": "data_object",
+        "label": "Node.js",
+        "position": "translate-y-32 translate-x-52 md:translate-x-80",
+        "rotation": "rotate-12"
+      },
+      {
+        "icon": "image",
+        "label": "Sharp",
+        "position": "translate-y-32 -translate-x-52 md:-translate-x-80",
+        "rotation": "-rotate-12"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Censly Expense App",
+  "summary": "Mobile app expense tracker",
+  "description": "A mobile expense tracker for logging daily income and spending in seconds.",
+  "order": 2,
+  "featured": false,
+  "status": "in-development",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "symbol": "receipt_long",
+  "screenshots": [
+    {
+      "src": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774785465/IMG_0829_mnjc34.webp",
+      "alt": "Censly Expense App on a phone",
+      "width": 1179,
+      "height": 2556
+    }
+  ],
+  "sourceUrl": "https://github.com/cahyadikrishna/censly-expense-app",
+  "features": [
+    {
+      "title": "Spending Insights",
+      "text": "Visual breakdowns of expenses by category."
+    },
+    {
+      "title": "Quick Logging",
+      "text": "Add expenses in seconds with smart defaults."
+    }
+  ]
+}

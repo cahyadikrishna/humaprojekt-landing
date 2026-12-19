@@ -1,0 +1,62 @@
+{
+  "order": 1,
+  "display": "desktop",
+  "title": "Lokerian",
+  "subtitle": "Web Cari Lowongan Kerja Harian",
+  "tags": [
+    "Vue",
+    "Nuxt"
+  ],
+  "accentColor": "rgba(34,197,94,0.08)",
+  "accentGlow": "bg-green-500/15",
+  "gradientFrom": "from-green-500",
+  "gradientTo": "to-emerald-500",
+  "icon": "search",
+  "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774784579/lokerian-landing_wijpcr.webp",
+  "featureCards": [
+    {
+      "icon": "category",
+      "title": "Smart Cataloging",
+      "description": "Fresh daily listings from hotels and local businesses.",
+      "iconBg": "bg-green-100",
+      "iconColor": "text-green-600",
+      "position": "top-[8%] left-[0%]",
+      "rotation": "-rotate-3"
+    },
+    {
+      "icon": "qr_code_scanner",
+      "title": "Easy Management",
+      "description": "Post and manage job openings in a few clicks.",
+      "iconBg": "bg-emerald-100",
+      "iconColor": "text-emerald-600",
+      "position": "bottom-[12%] right-[0%]",
+      "rotation": "rotate-3"
+    }
+  ],
+  "techCards": [
+    {
+      "icon": "code",
+      "label": "Vue",
+      "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
+      "rotation": "-rotate-6"
+    },
+    {
+      "icon": "web",
+      "label": "Nuxt",
+      "position": "-translate-y-48 translate-x-44 md:translate-x-72",
+      "rotation": "rotate-6"
+    },
+    {
+      "icon": "storage",
+      "label": "Pinia",
+      "position": "translate-y-32 translate-x-52 md:translate-x-80",
+      "rotation": "rotate-12"
+    },
+    {
+      "icon": "style",
+      "label": "Tailwind",
+      "position": "translate-y-32 -translate-x-52 md:-translate-x-80",
+      "rotation": "-rotate-12"
+    }
+  ]
+}
