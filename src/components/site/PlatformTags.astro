@@ -1,0 +1,11 @@
+---
+import { PLATFORM_LABELS, type PlatformId } from '../../lib/app-paths'
+
+interface Props {
+  platforms: PlatformId[]
+}
+const { platforms } = Astro.props
+---
+{platforms.map((p) => (
+  <span class="inline-flex rounded-full bg-surface-container px-3 py-1 text-xs font-medium text-on-surface-variant">{PLATFORM_LABELS[p]}</span>
+))}

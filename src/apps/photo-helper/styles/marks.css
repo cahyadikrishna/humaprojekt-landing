@@ -1,0 +1,44 @@
+/* Grease-pencil marks (lib/marks.ts). The default state is fully drawn, so no-JS, reduced
+   motion (the global animation/transition: none) and print show the end state. A draw is
+   triggered by a state change: insertion (.pm-draw), a class, un-hiding, hover or a radio.
+   Hover/radio marks use a transition so they can erase as well as draw. Nothing loops.
+   No vector-effect: non-scaling-stroke here. With it, Chrome applies the pathLength="1"
+   dash in screen space, so a mark drawn bigger than its viewBox only ever showed part of
+   its path (Round 2, F1). The stroke width is therefore in viewBox units: --pm-w is set
+   per context so the pencil lands at about 2.5px on screen (3px on the hero circle). */
+.pm { position: absolute; max-width: none; pointer-events: none; overflow: visible; color: var(--color-mark); }
+.pm path {
+  fill: none; stroke: currentColor; stroke-width: var(--pm-w, 2.5);
+  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0;
+}
+/* Draw durations: long enough to see the pencil move */
+:root { --pm-dur: 550ms; --pm-erase: 500ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .pm-draw path, .is-drawing .pm path { animation: pm-draw var(--pm-dur) var(--ease-out) var(--pm-delay, 0ms) both; }
+  @keyframes pm-draw { from { stroke-dashoffset: 1; } }
+}
+
+/* Hero / OG headline: a loose circle around "picks" */
+.circled { position: relative; display: inline-block; }
+/* An absolutely positioned <svg> is a replaced element: insets alone don't size it */
+.circled .pm {
+  left: -12%; top: -18%; width: 126%; height: 140%;
+  /* The loop scales with the headline (about font-size / 37px), so divide 3px by that */
+  --pm-w: calc(3px / tan(atan2(1em, 37px)));
+}
+
+/* Demo match rows (lib/render.ts): tick a found row, strike "not found", circle "2 shots" */
+.m-row .m-mark { position: static; width: 14px; height: 14px; --pm-w: 4; }
+.m-files i, .m-shots { position: relative; display: inline-block; }
+.m-strike { left: -1px; top: calc(50% - 5px); width: calc(100% + 5px); height: 10px; --pm-w: 3.2; }
+.m-circle { left: -8px; top: -6px; width: calc(100% + 17px); height: calc(100% + 13px); --pm-w: 4.5; }
+
+/* Stroke widths for the marks styled in their components, in viewBox units, measured from
+   each mark's rendered size so all land at about 2.5px on screen */
+.s1-circle { --pm-w: 3.8; }
+.s3-strike { --pm-w: 2.9; }
+.kp-copied-tick { --pm-w: 3.7; }
+.lead .pm-tick { --pm-w: 4.3; }
+/* Graphite marks (not picks): a little lighter */
+.fmt-ul { --pm-w: 3.3; }
+.nav-ul { --pm-w: 2.8; }

@@ -1,0 +1,43 @@
+---
+// Primary download for the detected OS, with the other platform behind a ▾ popover.
+// Platform detection is the inline script in Base.astro (html[data-os]) plus the .os-mac /
+// .os-win rules; the popover is native (Esc, light-dismiss, top layer). Without JS the
+// primary is a plain link and the popover still opens with plain links.
+import DownloadButton from './DownloadButton.astro'
+import Icon from './Icon.astro'
+import { site } from '../../lib/site'
+
+interface Props {
+  // Keeps the popover id unique on the page
+  source: string
+}
+const { source } = Astro.props
+const id = `dl-alt-${source}`
+const { mac, win } = site.platforms
+---
+<div class="split" style={`anchor-name:--${id}`}>
+  <DownloadButton platform="auto" class="split-main">
+    <span>Download for <span class="os-mac">{mac.label}</span><span class="os-win">{win.label}</span></span>
+  </DownloadButton>
+  <button type="button" class="btn btn-filled split-more" popovertarget={id} aria-label="Other platforms"><Icon name="chevronDown" size={16} /></button>
+  <div popover id={id} class="split-menu" style={`position-anchor:--${id}`}>
+    <DownloadButton platform="win" class="os-mac" variant="ghost">Download for {win.label} <span class="split-file">{win.file}</span></DownloadButton>
+    <DownloadButton platform="mac" class="os-win" variant="ghost">Download for {mac.label} <span class="split-file">{mac.file}</span></DownloadButton>
+  </div>
+</div>
+
+<style>
+  .split { display: inline-flex; gap: 1px; }
+  .split :global(.split-main) { border-radius: var(--radius-2xl) 4px 4px var(--radius-2xl); }
+  .split-more { width: 44px; padding: 0; border-radius: 4px var(--radius-2xl) var(--radius-2xl) 4px; }
+  .split-menu {
+    min-width: 260px; padding: 6px; border: 1px solid var(--color-hairline-border); border-radius: var(--radius-2xl);
+    background: var(--color-page-canvas); color: var(--color-ink-black);
+  }
+  /* No display here: the .os-mac / .os-win rules hide the item for the current OS */
+  .split-menu :global(.btn) { justify-content: flex-start; width: 100%; min-height: 44px; border-color: transparent; }
+  .split-file { color: var(--color-pencil); font-size: 13px; }
+  @supports (position-area: bottom) {
+    .split-menu { inset: auto; margin: 6px 0 0; position-area: bottom span-left; }
+  }
+</style>

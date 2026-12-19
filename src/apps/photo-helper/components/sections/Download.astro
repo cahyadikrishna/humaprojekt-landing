@@ -1,0 +1,24 @@
+---
+import SplitDownload from '../ui/SplitDownload.astro'
+import { site } from '../../lib/site'
+---
+<section id="download" class="section" aria-labelledby="download-title">
+  <div class="container">
+    <div class="cta">
+      <h2 id="download-title">Ready for your next <span class="serif">delivery?</span></h2>
+      <p class="sub">{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}. Works offline; your photos never leave your computer.</p>
+      <SplitDownload source="download" />
+      <p class="meta">Version {site.version}. The Mac build is universal for Apple Silicon and Intel. Windows updates itself; on a Mac, the app tells you when a new version is out.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    display: grid; justify-items: center; gap: var(--spacing-24); padding: var(--spacing-64) var(--card-padding);
+    border-radius: var(--radius-3xl); background: var(--color-card-surface); text-align: center;
+  }
+  h2 { font-size: clamp(32px, 5vw, var(--text-heading)); line-height: var(--leading-heading); letter-spacing: -0.025em; font-weight: 700; }
+  .sub { max-width: 560px; font-size: var(--text-body); line-height: var(--leading-body); letter-spacing: -0.025em; color: var(--color-pencil); }
+  .meta { max-width: 520px; font-size: 13px; color: var(--color-pencil); }
+</style>

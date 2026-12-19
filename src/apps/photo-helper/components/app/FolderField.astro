@@ -1,0 +1,25 @@
+---
+import Icon from '../ui/Icon.astro'
+import { ltr } from '../../lib/render'
+
+interface Props {
+  path: string
+  // "source" gets the Rescan button, like the app
+  kind?: 'source' | 'destination'
+  pressed?: boolean
+}
+const { path, kind = 'source', pressed = false } = Astro.props
+---
+<div class="kp-field" data-has={path ? '' : undefined} data-k={`${kind}Field`}>
+  <button type="button" class="kp-btn kp-btn-primary kp-btn-choose" data-pressed={pressed ? '' : undefined} data-k={`${kind}Btn`}>
+    <Icon name="folderSearch" size={13} />
+    <span class="kp-when-empty">Choose folder</span><span class="kp-when-has">Change</span>
+  </button>
+  <span class="kp-path">
+    <span class="kp-when-empty">No folder selected</span><span class="kp-when-has" data-k={kind}>{ltr(path)}</span>
+  </span>
+  {kind === 'source' && (
+    <button type="button" class="kp-ibtn kp-rescan" aria-label="Rescan source folder"><Icon name="refresh" size={13} /></button>
+  )}
+  <button type="button" class="kp-ibtn kp-clear" aria-label={`Clear ${kind} folder`}><Icon name="x" size={13} /></button>
+</div>

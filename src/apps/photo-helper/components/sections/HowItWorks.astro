@@ -1,0 +1,328 @@
+---
+// Six steps, each with one small piece of the real app UI. The server renders every step
+// in its END state (no-JS and reduced motion show that); with JS and motion allowed,
+// scripts/steps.ts resets unseen steps to their start and plays each one once. What the
+// script needs from the logic is computed here and passed as data-* attributes.
+import FormRow from '../app/FormRow.astro'
+import FolderField from '../app/FolderField.astro'
+import DestinationToggle from '../app/DestinationToggle.astro'
+import FormatRadio from '../app/FormatRadio.astro'
+import NumbersInput from '../app/NumbersInput.astro'
+import AppFooter from '../app/AppFooter.astro'
+import ConflictDialog from '../app/ConflictDialog.astro'
+import ResultsPanel from '../app/ResultsPanel.astro'
+import Icon from '../ui/Icon.astro'
+import Mark from '../ui/Mark.astro'
+import { parseIdentifiers, selectFormats, type FormatPreference } from '../../lib/app/matching'
+import {
+  copyJobs,
+  deriveView,
+  previewOf,
+  progressAt,
+  resultsView,
+  simulateCopy,
+  SETTLED
+} from '../../lib/demo-machine'
+import { CLIENT_LIST, DOWNLOADS, SOURCE_FILES, SOURCE_PATH, STEPS_FOLDER } from '../../lib/demo-fixture'
+
+// Step 1: what the parser makes of the client's message
+const parsed = parseIdentifiers(CLIENT_LIST)
+
+// Step 3: which files each format rule keeps, per shot (3194 has no JPG: it falls back)
+const shots = ['DSC03185', 'DSC03194', 'DSC03201'].map((base) => {
+  const files = SOURCE_FILES.map((f) => f.name).filter((n) => n.startsWith(`${base}.`))
+  const keep = (pref: FormatPreference) => new Set(selectFormats(files, pref))
+  const sets = { raw: keep('raw'), jpg: keep('jpg'), both: keep('both') }
+  return { base, files: files.map((name) => ({ name, keep: (Object.keys(sets) as FormatPreference[]).filter((p) => sets[p].has(name)) })) }
+})
+
+// Steps 4-6: copying into an existing folder that already has 3 of the files
+const plan = { ...SETTLED, folderName: STEPS_FOLDER }
+const preview = previewOf(plan)!
+const ids = parsed.identifiers
+const jobs = copyJobs(preview, ids)
+const existing = jobs.map((j) => j.file).filter((f) => DOWNLOADS[STEPS_FOLDER].includes(f))
+const destView = deriveView(plan)
+// Step 5's end state: the conflict answered (Skip existing), the copy at 12 / 12
+const running = deriveView({ ...plan, job: 'running', progress: progressAt(preview, ids, jobs.length) })
+const results = resultsView(simulateCopy(preview, ids, existing, 'skip'), 3.1)
+// Step 5: the progress frames the copy goes through, one per file, by bytes
+const frames = Array.from({ length: jobs.length + 1 }, (_, done) => {
+  const v = deriveView({ ...plan, job: 'running', progress: progressAt(preview, ids, done) })
+  return [Math.round(v.progressPercent * 10) / 10, v.progressLabel]
+})
+
+const steps = [
+  { title: 'Paste the list', copy: 'Numbers, file names, bullets or numbered lists: paste it exactly as the client sent it.' },
+  { title: 'Choose the source', copy: 'Point it at the card or folder. It scans once and ignores system files.' },
+  { title: 'Set the format rule', copy: 'RAW only, JPG only, or both. If a shot is missing the format you asked for, it falls back to what exists, so nothing is dropped.' },
+  { title: 'Pick a destination', copy: 'Create a fresh folder in Downloads, or choose an existing one. It will never be the source folder.' },
+  { title: 'Copy, with progress', copy: 'Live progress by bytes, a free-space check before it starts, and Cancel whenever you like. Files already there? It asks once: skip or replace.' },
+  { title: 'Review the results', copy: 'An honest report: what copied, what was skipped, what wasn’t found. Copy the missing list straight back to the client.' }
+]
+const n = (i: number) => String(i + 1).padStart(2, '0')
+---
+<section id="how" class="section" aria-labelledby="how-title">
+  <div class="container">
+    <header class="section-head">
+      <h2 id="how-title">Six steps, zero scrolling</h2>
+      <p>From the client’s message to a delivery folder.</p>
+    </header>
+
+    <div class="stepper">
+      <nav class="rail" aria-label="Steps">
+        <ol role="list">
+          {steps.map((s, i) => (
+            <li><a href={`#step-${i + 1}`} data-step-link={i + 1}><span class="mono">{n(i)}</span>{s.title}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="panels">
+        {steps.map((s, i) => (
+          <article class="step" id={`step-${i + 1}`} data-step={i + 1} aria-labelledby={`step-${i + 1}-title`}>
+            <div class="step-copy">
+              <span class="step-n mono">Step {n(i)}</span>
+              <h3 id={`step-${i + 1}-title`}>{s.title}</h3>
+              <p>{s.copy}</p>
+            </div>
+            <div class="step-card">
+              {i === 0 && (
+                <div class="kp-scope s1" inert aria-hidden="true">
+                  <NumbersInput value={CLIENT_LIST} id="step-numbers" />
+                  <div class="s1-arrow"><Icon name="chevronRight" size={16} /></div>
+                  <div class="s1-out">
+                    <span class="kp-idx">{parsed.identifiers.length} IDENTIFIERS</span>
+                    <ul role="list" class="chips">
+                      {parsed.identifiers.map((id, j) => (
+                        <li style={`--i:${j}`}>
+                          {id}
+                          {parsed.duplicates.has(id) && <span class="m-dup">×{parsed.duplicates.get(id)} in list<Mark kind="circle" i={j + 1} class="s1-circle" /></span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              {i === 1 && (
+                <div class="kp-scope s2" inert aria-hidden="true">
+                  <FormRow index="01" title="Source" done>
+                    <Fragment slot="hint">The card or folder with the photos.</Fragment>
+                    <FolderField path={SOURCE_PATH} />
+                  </FormRow>
+                  <div class="kp-empty"><span data-count={SOURCE_FILES.length}>{SOURCE_FILES.length}</span> items, ignoring ._ companions and .DS_Store</div>
+                </div>
+              )}
+              {i === 2 && (
+                <div class="kp-scope s3">
+                  <FormatRadio name="step-format" value="both" />
+                  <div class="stacks" role="group" aria-label="Files kept for each shot">
+                    {shots.map((shot) => (
+                      <div class="stack">
+                        <span class="kp-idx">{shot.base}</span>
+                        <ul role="list">
+                          {shot.files.map((f, k) => (
+                            <li data-keep={f.keep.join(' ')}>
+                              <span class="fname">{f.name}<Mark kind="strike" i={k + shot.base.length} class="s3-strike" /></span>
+                              <span class="kept-tag"><span class="is-kept">kept</span><span class="is-skipped">skipped</span></span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {i === 3 && (
+                <div class="kp-scope s4" data-folder={STEPS_FOLDER}>
+                  <DestinationToggle
+                    name="step-dest"
+                    folderName={STEPS_FOLDER}
+                    destPreview={destView.destPreview}
+                    existingInfo={destView.existingInfo}
+                    selectPath={SOURCE_PATH}
+                    selectError="Destination cannot be the same as the source folder."
+                    decorative
+                  />
+                </div>
+              )}
+              {i === 4 && (
+                <div class="kp-scope s5" inert aria-hidden="true" data-frames={JSON.stringify(frames)} data-phase="copy">
+                  <div class="mini-frame">
+                    <ConflictDialog existing={existing} total={jobs.length} folderName={STEPS_FOLDER} />
+                  </div>
+                  <div class="mini-footer"><AppFooter view={running} standalone /></div>
+                </div>
+              )}
+              {i === 5 && (
+                <div class="kp-scope s6" data-stats={JSON.stringify(results.stats.map((st) => st.value))}>
+                  <ResultsPanel results={results} showLogs interactiveCopy maxLines={3} />
+                  <div class="kp-empty clip" data-clip><span data-clip-label>Missing list:</span> {results.missingText}</div>
+                  <span class="sr-only" aria-live="polite" data-copy-status></span>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // steps first: it resets unseen steps before the stepper's first intersection
+  import '../../scripts/steps'
+  import '../../scripts/stepper'
+</script>
+
+<style>
+  .stepper { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--spacing-64); align-items: start; }
+  .rail { position: sticky; top: 112px; }
+  .rail ol { display: grid; gap: 4px; border-left: 1px solid var(--color-hairline-border); }
+  .rail a {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px;
+    text-decoration: none; font-size: 15px; font-weight: 500; color: var(--color-pencil);
+    transition: color var(--dur-2) var(--ease-out);
+  }
+  .rail a::before {
+    content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 2px; background: var(--color-ink-black);
+    transform: scaleY(0); transition: transform var(--dur-3) var(--ease-out);
+  }
+  .rail a:hover, .rail a[aria-current] { color: var(--color-ink-black); }
+  .rail a[aria-current] { font-weight: 600; }
+  .rail a[aria-current]::before { transform: none; }
+  .rail .mono { font-size: 12px; }
+
+  .panels { display: grid; gap: var(--spacing-96); }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-24); scroll-margin-top: 96px; }
+  .step-copy { display: grid; gap: 8px; max-width: 560px; }
+  .step-n { font-size: 12px; color: var(--color-pencil); }
+  .step h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); letter-spacing: -0.025em; font-weight: 700; }
+  .step p { font-size: 16px; line-height: 1.5; color: var(--color-pencil); }
+  .step-card { container-type: inline-size; padding: var(--card-padding); border-radius: var(--radius-3xl); background: var(--color-card-surface); }
+  .kp-scope { display: grid; gap: 12px; }
+  .kp-scope :global(.kp-row) { border-bottom: 0; padding: 0; }
+  .kp-scope :global(.kp-dialog) { width: 100%; max-width: 100%; }
+  @container (max-width: 560px) {
+    .kp-scope :global(.kp-row) { grid-template-columns: 1fr; gap: 12px; }
+    .kp-scope :global(.kp-counters) { display: none; }
+    .kp-scope :global(.kp-footer) { grid-template-columns: minmax(0, 1fr); height: auto; padding: 10px 12px; gap: 8px; }
+    .kp-scope :global(.kp-actions) { justify-content: flex-end; flex-wrap: wrap; }
+    .kp-scope :global(.kp-go) { padding: 0 12px; font-size: 11px; }
+    .kp-scope :global(.kp-go) { min-width: 0; }
+    .kp-scope :global(.kp-dactions) { flex-wrap: wrap; }
+    .mini-frame { padding: 12px; }
+    .kp-scope :global(.kp-status b) { min-width: 0; }
+    .kp-scope :global(.kp-stats) { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* 1: paste → identifiers */
+  .s1 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  .s1-arrow { color: var(--color-pencil); }
+  .s1-out { display: grid; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full);
+    background: var(--color-page-canvas); border: 1px solid var(--color-hairline-border);
+    font-family: var(--font-fragment-mono); font-size: 12px; letter-spacing: -0.025em;
+  }
+  @container (max-width: 560px) { .s1 { grid-template-columns: 1fr; } .s1-arrow { transform: rotate(90deg); justify-self: center; } }
+
+  /* 3: format rule, CSS only */
+  .s3 { gap: 16px; }
+  .stacks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 560px) { .stacks { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 6px; align-content: start; }
+  .stack ul { display: grid; gap: 4px; }
+  .stack li {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px;
+    border-radius: 12px; background: var(--color-page-canvas); border: 1px solid var(--color-divider-mid);
+    font-family: var(--font-fragment-mono); font-size: 12px; letter-spacing: -0.025em;
+    transition: opacity var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  }
+  .kept-tag { font-family: var(--font-ui-monospace); font-size: 10px; color: var(--color-pencil); }
+  .is-skipped { display: none; }
+  .s3:has(input[value='raw']:checked) li:not([data-keep~='raw']),
+  .s3:has(input[value='jpg']:checked) li:not([data-keep~='jpg']),
+  .s3:has(input[value='both']:checked) li:not([data-keep~='both']) {
+    border-style: dashed; background: transparent; color: var(--color-pencil);
+  }
+  /* A skipped file gets a pencil strike; switching it back to kept erases the strike */
+  .fname { position: relative; }
+  .fname :global(.s3-strike) { left: -3px; top: calc(50% - 5px); width: calc(100% + 6px); height: 10px; }
+  .fname :global(.s3-strike path) { stroke-dashoffset: 1; transition: stroke-dashoffset var(--pm-erase) var(--ease-out); }
+  .s3:has(input[value='raw']:checked) li:not([data-keep~='raw']) :global(.s3-strike path),
+  .s3:has(input[value='jpg']:checked) li:not([data-keep~='jpg']) :global(.s3-strike path),
+  .s3:has(input[value='both']:checked) li:not([data-keep~='both']) :global(.s3-strike path) { stroke-dashoffset: 0; }
+  .s3:has(input[value='raw']:checked) li:not([data-keep~='raw']) .is-kept,
+  .s3:has(input[value='jpg']:checked) li:not([data-keep~='jpg']) .is-kept,
+  .s3:has(input[value='both']:checked) li:not([data-keep~='both']) .is-kept { display: none; }
+  .s3:has(input[value='raw']:checked) li:not([data-keep~='raw']) .is-skipped,
+  .s3:has(input[value='jpg']:checked) li:not([data-keep~='jpg']) .is-skipped,
+  .s3:has(input[value='both']:checked) li:not([data-keep~='both']) .is-skipped { display: inline; }
+
+  /* 5: conflict over a mini frame, footer mid-copy */
+  .mini-frame { display: grid; place-items: center; padding: 20px; border-radius: var(--radius-3xl); background: rgba(23, 23, 23, 0.24); }
+  .mini-footer { border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--color-hairline-border); }
+  .mini-footer :global(.kp-footer) { border-top: 0; background: var(--color-page-canvas); }
+  .mini-footer :global(.kp-meta) { display: none; }
+
+  .clip { padding-left: 4px; }
+
+  /* 1: the duplicate gets circled once the chips are out */
+  .m-dup { position: relative; }
+  .m-dup :global(.s1-circle) { left: -7px; top: -6px; width: calc(100% + 14px); height: calc(100% + 12px); }
+
+  /* 5: the conflict question, Skip existing chosen, then the copy (scripts/steps.ts sets
+     data-phase). The answered dialog stays in place while the bar fills below it. */
+  .s5 :global(.kp-dialog) { transition: opacity var(--dur-3) var(--ease-out); }
+  .s5 :global(.kp-dactions .kp-btn) { transition: opacity var(--dur-3) var(--ease-out); }
+  .s5[data-phase='start'] :global(.kp-dialog) { opacity: 0; }
+  .s5[data-phase='copy'] :global(.kp-dactions .kp-btn:not(.kp-btn-primary)) { opacity: 0.4; }
+  .s5[data-phase='copy'] :global(.kp-dactions .kp-btn-primary) { box-shadow: var(--shadow-press); background: var(--color-ink-black); }
+  @keyframes kp-press { 50% { transform: scale(0.94); box-shadow: var(--shadow-press); } }
+
+  /* 6: the clipboard line shows once the button is pressed (always shown without JS) */
+  :global(html.js) .clip:not([data-shown]) { visibility: hidden; }
+  :global(html:not(.js)) .s6 :global([data-copy-missing]) { display: none; }
+  .s6 :global(button.kp-copy-missing) { cursor: pointer; }
+  /* Graphite: a UI confirmation, not a pick (review r1 #6) */
+  .s6 :global(.kp-copied-tick) { color: var(--color-ink-black); position: relative; display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; }
+  .s6 :global(.kp-copied-tick path) { stroke-dashoffset: 1; transition: stroke-dashoffset var(--pm-erase) var(--ease-out); }
+  .s6:has(.kp-dactions[data-copied]) :global(.kp-copied-tick path) { stroke-dashoffset: 0; }
+
+  /* Each step arrives once, then plays once (scripts/steps.ts). Before that it is hidden
+     and in its start state, only with JS and motion allowed. The rise is a transform, so
+     nothing below moves (no layout shift). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .step.is-waiting .step-copy, :global(html.js) .step.is-waiting .step-card { opacity: 0; }
+    :global(html.js) .step.is-waiting .step-card { transform: translateY(24px); }
+    :global(html.js) .step.is-revealing .step-copy { animation: step-text-in 400ms var(--ease-out) both; }
+    :global(html.js) .step.is-revealing .step-card { animation: step-rise 500ms var(--ease-out) 150ms both; }
+    :global(html.js) .step.is-revealing.is-instant :is(.step-copy, .step-card) { animation: none; }
+    @keyframes step-text-in { from { opacity: 0; } }
+    @keyframes step-rise { from { opacity: 0; transform: translateY(24px); } }
+
+    :global(html.js) .step:is(.is-waiting, .is-revealing) .chips li { opacity: 0; }
+    :global(html.js) .step:is(.is-waiting, .is-revealing) :global(.pm path) { stroke-dashoffset: 1; }
+    /* 1: typing 28 ms/char (about 1.3 s), then the chips one by one */
+    .s1 { --chips-at: 1400ms; }
+    :global(html.js) .step.is-playing .chips li { animation: fadeUp 400ms var(--ease-out) both; animation-delay: calc(var(--i) * 90ms + var(--chips-at)); }
+    /* After the last of the 7 chips (1400 + 6 × 90 + 400 ms) */
+    :global(html.js) .step.is-playing .s1 :global(.s1-circle path) { animation: pm-draw 600ms var(--ease-out) 2350ms both; }
+    :global(html.js) .step.is-playing .s2 :global(.kp-when-has[data-k]) { animation: type-in 1.2s steps(34, end) both; }
+    :global(html.js) .step.is-playing .s2 :global(.kp-rescan .ic) { animation: spin 0.7s linear 2; }
+    :global(html.js) .step.is-playing .s2 :global(.kp-badge) { animation: fadeUp 240ms var(--ease-out) 1.2s both; }
+    :global(html.js) .step.is-playing .s4 :global(.kp-info) { animation: fadeUp 400ms var(--ease-out) both; }
+    .s5[data-phase='ask'] :global(.kp-dialog) { animation: fadeUp 400ms var(--ease-out) both; }
+    .s5[data-phase='press'] :global(.kp-dactions .kp-btn-primary) { animation: kp-press 360ms var(--ease-out) 1; }
+    :global(html.js) .step.is-playing .s6 :global(.kp-logs > div) { animation: fadeUp 400ms var(--ease-out) both; }
+    @keyframes type-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  }
+
+  @media (max-width: 900px) {
+    .stepper { grid-template-columns: minmax(0, 1fr); }
+    .rail { display: none; }
+    .panels { gap: var(--spacing-64); }
+  }
+</style>

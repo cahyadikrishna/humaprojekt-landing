@@ -1,0 +1,61 @@
+---
+// The whole app window, rebuilt from the renderer's App.tsx: titlebar, three form rows,
+// footer, and the results dialog as an overlay. Rendered from an AppView so the
+// markup always reflects what the real logic computes.
+import FormRow from './FormRow.astro'
+import FolderField from './FolderField.astro'
+import DestinationToggle from './DestinationToggle.astro'
+import FormatRadio from './FormatRadio.astro'
+import NumbersInput from './NumbersInput.astro'
+import MatchList from './MatchList.astro'
+import AppFooter from './AppFooter.astro'
+import ResultsPanel from './ResultsPanel.astro'
+import type { AppView, ResultsView } from '../../lib/demo-machine'
+import { site } from '../../lib/site'
+
+interface Props {
+  view: AppView
+  id: string
+  // Results shown in the overlay (also kept for when the demo reaches them)
+  results?: ResultsView | null
+}
+const { view, id, results = view.results } = Astro.props
+---
+<div
+  class="kp-window"
+  id={id}
+  data-scanning={view.scanning ? '' : undefined}
+  data-running={view.running ? '' : undefined}
+  data-results={view.results ? '' : undefined}
+>
+  <div class="kp-titlebar"><span class="kp-dot"></span>{site.name}</div>
+  <div class="kp-body">
+    <FormRow index="01" title="Source" done={view.sourceDone} bind="source">
+      <Fragment slot="hint">The card or folder with the photos.</Fragment>
+      <FolderField path={view.source} pressed={view.press === 'source'} />
+    </FormRow>
+    <FormRow index="02" title="Destination" done={view.destDone} bind="dest">
+      <Fragment slot="hint">Where the picked photos will be copied.</Fragment>
+      <DestinationToggle name={`${id}-dest`} folderName={view.folderName} destPreview={view.destPreview} existingInfo={view.existingInfo} />
+    </FormRow>
+    <FormRow index="03" title="Photo Numbers" done={view.numbersDone} bind="numbers">
+      <Fragment slot="hint">Paste numbers or file names, e.g. <code>3185, DSC_0012, IMG_1234.JPG</code>.</Fragment>
+      <FormatRadio name={`${id}-format`} value={view.format} />
+      <NumbersInput value={view.numbers} id={`${id}-numbers`} />
+      <MatchList preview={view.preview} summary={view.summary} emptyLine={view.emptyLine} />
+    </FormRow>
+  </div>
+  <AppFooter view={view} />
+  {results && (
+    <div class="kp-overlay" data-k="results">
+      <ResultsPanel results={results} />
+    </div>
+  )}
+</div>
+
+<style is:global>
+  .kp-window:not([data-results]) .kp-overlay { display: none; }
+  .kp-window[data-results] .kp-overlay { animation: fadeUp var(--dur-3) var(--ease-out) both; }
+  .kp-window[data-results] .kp-overlay .kp-dialog { animation: kp-rise var(--dur-4) var(--ease-out) both; }
+  @keyframes kp-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>

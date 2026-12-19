@@ -1,0 +1,10 @@
+{
+  "name": "Fixture Minimal",
+  "summary": "Only the required fields",
+  "description": "A fake app with only the required fields.",
+  "order": 103,
+  "featured": false,
+  "status": "in-development",
+  "platforms": ["android"],
+  "symbol": "bolt"
+}

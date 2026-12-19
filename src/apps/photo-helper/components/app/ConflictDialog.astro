@@ -1,0 +1,27 @@
+---
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  existing: string[]
+  total: number
+  folderName: string
+}
+const { existing, total, folderName } = Astro.props
+// Same preview rule as the app's ConflictDialog
+const PREVIEW_COUNT = 4
+const shown = existing.slice(0, PREVIEW_COUNT).join(', ')
+const more = existing.length - PREVIEW_COUNT
+---
+<div class="kp-dialog" role="group" aria-label="Files already exist">
+  <div class="kp-dicon"><Icon name="circleAlert" size={16} /></div>
+  <div>
+    <div class="kp-dtitle">{existing.length} of {total} files already exist in “{folderName}”</div>
+    <p class="kp-dlist">{shown}{more > 0 && ` … (+${more} more)`}</p>
+  </div>
+  <p class="kp-dsub">Skip keeps the files already there. Replace overwrites them with the ones from the source.</p>
+  <div class="kp-dactions">
+    <span class="kp-btn kp-push">Cancel</span>
+    <span class="kp-btn" style="background:var(--color-card-surface)">Replace them</span>
+    <span class="kp-btn kp-btn-primary">Skip existing</span>
+  </div>
+</div>

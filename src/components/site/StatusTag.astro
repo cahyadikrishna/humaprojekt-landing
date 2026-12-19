@@ -1,0 +1,15 @@
+---
+import type { App } from '../../lib/app-schema'
+
+interface Props {
+  status: App['status']
+}
+const { status } = Astro.props
+const looks = {
+  available: { label: 'Available', look: 'bg-emerald-100 text-emerald-900' },
+  beta: { label: 'Beta', look: 'bg-amber-100 text-amber-900' },
+  'in-development': { label: 'In development', look: 'bg-primary-container text-primary' }
+} as const
+const { label, look } = looks[status]
+---
+<span class:list={['inline-flex rounded-full px-3 py-1 text-xs font-bold', look]}>{label}</span>

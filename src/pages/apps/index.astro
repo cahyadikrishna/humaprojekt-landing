@@ -1,0 +1,24 @@
+---
+import AppCard from '../../components/site/AppCard.astro'
+import BottomNav from '../../components/site/BottomNav.astro'
+import SiteLayout from '../../layouts/SiteLayout.astro'
+import { getApps } from '../../lib/content'
+
+const apps = await getApps()
+---
+<SiteLayout
+  title="Apps | Cahyadi Krishna"
+  description="Apps Cahyadi Krishna builds outside work hours, free to use."
+>
+  <div class="mx-auto max-w-5xl px-5 pt-16 pb-32 md:pt-28">
+    <header class="max-w-2xl">
+      <p class="text-sm font-bold text-primary">Outside Work Hours</p>
+      <h1 class="mt-3 text-5xl font-black tracking-tight md:text-7xl">Apps</h1>
+      <p class="mt-4 text-lg text-on-surface-variant">Apps I build outside work hours, free to use.</p>
+    </header>
+    <ul class="mt-12 grid gap-5 md:grid-cols-2">
+      {apps.map((app, i) => <li><AppCard app={app} number={i + 1} /></li>)}
+    </ul>
+  </div>
+  <BottomNav slot="nav" current="apps" />
+</SiteLayout>

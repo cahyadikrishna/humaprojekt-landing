@@ -1,0 +1,75 @@
+---
+import Mark from '../ui/Mark.astro'
+import { formatGroups } from '../../lib/formats'
+const [raw, ...rest] = formatGroups
+---
+<section id="formats" class="section" aria-labelledby="formats-title">
+  <div class="container">
+    <header class="section-head">
+      <h2 id="formats-title">Every RAW you shoot</h2>
+      <p>Matched by file name, so formats are only used to pair RAW and JPG.</p>
+    </header>
+    <div class="group raw">
+      <h3>{raw.title} <span>{raw.note}</span></h3>
+      <div class="sheet">
+        <ul role="list">
+          {raw.exts.map((e, idx) => (
+            <li><code>{e.ext}<Mark kind="underline" i={idx} class="fmt-ul" /></code>{e.maker && <span>{e.maker}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="others">
+      {rest.map((g, gi) => (
+        <div class="group">
+          <h3>{g.title} <span>{g.note}</span></h3>
+          <ul role="list">
+            {g.exts.map((e, idx) => (
+              <li><code>{e.ext}<Mark kind="underline" i={idx + gi + 1} class="fmt-ul" /></code>{e.maker && <span>{e.maker}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="note">Dotfiles and macOS <code>._</code> companions are ignored.</p>
+  </div>
+</section>
+
+<style>
+  .group { display: grid; gap: 16px; align-content: start; }
+  h3 { display: grid; gap: 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.025em; }
+  h3 span { font-size: 13px; font-weight: 500; letter-spacing: -0.005em; color: var(--color-pencil); }
+  li { display: grid; gap: 2px; align-content: center; min-height: 40px; }
+  li code { position: relative; justify-self: start; font-size: 18px; }
+  li span { font-size: 12px; color: var(--color-pencil); }
+
+  /* RAW: a contact-sheet strip, frames between two sprocket bands */
+  .sheet {
+    position: relative; padding: 22px 0; border-radius: var(--radius-3xl); overflow: hidden;
+    background: var(--color-card-surface); border: 1px solid var(--color-hairline-border);
+  }
+  .sheet::before, .sheet::after {
+    content: ''; position: absolute; left: 12px; right: 12px; height: 8px;
+    background: repeating-linear-gradient(90deg, var(--color-divider-mid) 0 12px, transparent 12px 24px);
+    border-radius: 2px;
+  }
+  .sheet::before { top: 7px; }
+  .sheet::after { bottom: 7px; }
+  .sheet ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--color-hairline-border); border-block: 1px solid var(--color-hairline-border); }
+  .sheet li { min-height: 88px; padding: 12px 16px; background: var(--color-page-canvas); }
+
+  .others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); margin-top: var(--spacing-48); }
+  .others ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px 16px; }
+
+  /* Hover: a pencil underline under the extension (hover only, the rows aren't controls) */
+  li :global(.fmt-ul) { left: -2px; bottom: -5px; width: calc(100% + 6px); height: 8px; color: var(--color-ink-black); }
+  li :global(.fmt-ul path) { stroke-dashoffset: 1; transition: stroke-dashoffset var(--pm-erase) var(--ease-out); }
+  li:hover :global(.fmt-ul path) { stroke-dashoffset: 0; }
+
+  .note { margin-top: var(--spacing-32); font-size: 13px; color: var(--color-pencil); }
+  @media (max-width: 900px) { .sheet ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .sheet ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .others { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+import * as icons from '../../lib/icons'
+
+type Name = Exclude<keyof typeof icons, 'svg'>
+interface Props {
+  name: Name
+  size?: number
+  // Meaningful icons get a label; decorative ones stay aria-hidden
+  label?: string
+  class?: string
+}
+const { name, size = 16, label = '', class: cls = '' } = Astro.props
+---
+<Fragment set:html={icons.svg(icons[name], size, label, cls)} />

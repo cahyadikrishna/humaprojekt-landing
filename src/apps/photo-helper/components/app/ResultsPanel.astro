@@ -1,0 +1,60 @@
+---
+import Icon from '../ui/Icon.astro'
+import Mark from '../ui/Mark.astro'
+import type { ResultsView } from '../../lib/demo-machine'
+
+interface Props {
+  results: ResultsView
+  showLogs?: boolean
+  // "Copy missing list" is a real button (scripts/steps.ts copies results.missingText);
+  // everything else in the panel stays display-only (inert, hidden from assistive tech)
+  interactiveCopy?: boolean
+  // Max log lines per group, so the panel fits its frame
+  maxLines?: number
+}
+const { results, showLogs = false, interactiveCopy = false, maxLines = 4 } = Astro.props
+const ICON = { ok: 'check', cancelled: 'ban', none: 'x', failed: 'x', issues: 'circleAlert' } as const
+// Only the copy button is live; the rest of the mock is a picture
+const still = interactiveCopy ? { inert: true, 'aria-hidden': 'true' as const } : {}
+---
+<div class="kp-dialog kp-dialog-wide" role="group" aria-label="Copy results">
+  <div class="kp-dicon" {...still}><Icon name={ICON[results.outcome]} size={16} /></div>
+  <div {...still}>
+    <div class="kp-dtitle">{results.headline}{interactiveCopy && <Mark kind="tick" i={2} class="kp-copied-tick" />}</div>
+    <p class="kp-dsub">{results.summary}</p>
+  </div>
+  <dl class="kp-stats" {...still}>
+    {results.stats.map((s) => (
+      <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+    ))}
+  </dl>
+  <details class="kp-details" open={showLogs} {...still}>
+    <summary><Icon name="chevronRight" size={10} /><span class="kp-show">Show details</span><span class="kp-hide">Hide details</span></summary>
+    <div class="kp-logs">
+      {results.logs.map((g) => (
+        <div>
+          <b>{g.title} ({g.lines.length})</b>
+          {g.lines.slice(0, maxLines).map((l) => <div>{l}</div>)}
+          {g.lines.length > maxLines && <div>… +{g.lines.length - maxLines} more</div>}
+        </div>
+      ))}
+    </div>
+  </details>
+  <div class="kp-dactions">
+    <span class="kp-btn" {...still}><Icon name="folderOpen" size={13} />Show in Finder</span>
+    {results.missingText && (interactiveCopy ? (
+      <button type="button" class="kp-btn kp-copy-missing" data-copy-missing={results.missingText}>
+        <span class="kp-copy-label"><Icon name="copy" size={13} />Copy missing list</span>
+        <span class="kp-copied"><Icon name="check" size={13} />Copied</span>
+      </button>
+    ) : (
+      <span class="kp-btn kp-copy-missing">
+        <span class="kp-copy-label"><Icon name="copy" size={13} />Copy missing list</span>
+        <span class="kp-copied"><Icon name="check" size={13} />Copied</span>
+      </span>
+    ))}
+    <span style="flex:1"></span>
+    <span class="kp-btn" style="background:var(--color-card-surface)" {...still}>Restart</span>
+    <span class="kp-btn kp-btn-primary" {...still}>Done</span>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+---
+import type { FormatPreference } from '../../lib/app/matching'
+
+interface Props {
+  name: string
+  value: FormatPreference
+}
+const { name, value } = Astro.props
+// Same options and labels as FORMAT_OPTIONS in App.tsx
+const OPTIONS: { value: FormatPreference; label: string }[] = [
+  { value: 'raw', label: 'RAW only' },
+  { value: 'jpg', label: 'JPG only' },
+  { value: 'both', label: 'Both' }
+]
+---
+<div class="kp-seg" role="radiogroup" aria-label="Formats to copy" data-k="format">
+  {OPTIONS.map((o) => (
+    <label><input type="radio" name={name} value={o.value} checked={o.value === value} />{o.label}</label>
+  ))}
+</div>
