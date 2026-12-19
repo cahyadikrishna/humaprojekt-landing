@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets'
+---
+<section class="snap-section flex flex-col items-center justify-center bg-surface">
+  <div class="absolute inset-0 bg-grid"></div>
+  <div
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none rounded-full blur-3xl"
+    style="background: radial-gradient(circle, rgba(73, 75, 214, 0.18) 0%, transparent 70%)"
+  ></div>
+
+  <div class="relative z-10 text-center space-y-6">
+    <div class="flex justify-center mb-2">
+      <div
+        class="feature-card animate-float rounded-2xl bg-white/90 backdrop-blur-md p-2 shadow-xl shadow-zinc-200/50"
+        style="--rotation: -2deg; --float-duration: 4s"
+      >
+        <Image
+          src="https://res.cloudinary.com/dhtysfkix/image/upload/v1774801086/IMG_4706_hkeboo.jpg"
+          alt="Cahyadi Krishna"
+          width={144}
+          height={144}
+          densities={[1, 2, 3]}
+          fit="cover"
+          class="rounded-lg object-cover w-36 h-36"
+          priority
+        />
+      </div>
+    </div>
+
+    <span class="text-[10px] font-bold tracking-[0.25em] text-primary uppercase">Portfolio</span>
+    <h1 class="text-5xl md:text-8xl font-black tracking-[-0.04em] text-[#111]">Cahyadi Krishna</h1>
+    <p class="text-on-surface-variant text-base max-w-xs mx-auto font-light leading-snug tracking-tight">
+      Fullstack developer crafting digital experiences with care.
+    </p>
+  </div>
+
+  <div class="absolute bottom-24 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20">
+    <p class="text-[10px] font-medium text-on-surface-variant tracking-widest uppercase">Scroll to explore</p>
+    <div class="w-5 h-8 rounded-full border-2 border-outline-variant/30 flex justify-center p-1">
+      <div class="w-1 h-1 bg-primary rounded-full scroll-indicator"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+import type { Showcase } from '../../lib/app-schema'
+import Symbol from './Symbol.astro'
+
+interface Props {
+  cards: Showcase['techCards']
+}
+---
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+  {Astro.props.cards.map((tech, i) => (
+    <div
+      class:list={['float-in-view absolute flex flex-col items-center gap-1', tech.position, tech.rotation]}
+      style={`--float-delay: ${i * 0.7}s; --float-duration: ${3 + i * 0.3}s`}
+    >
+      <div class="w-11 h-11 md:w-12 md:h-12 bg-white rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-zinc-100 flex items-center justify-center">
+        <Symbol name={tech.icon} class="text-zinc-500 text-lg md:text-xl" />
+      </div>
+      <span class="text-[9px] font-semibold text-zinc-500 tracking-wide">{tech.label}</span>
+    </div>
+  ))}
+</div>

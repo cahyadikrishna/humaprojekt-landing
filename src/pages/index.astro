@@ -1,9 +1,26 @@
 ---
+import BottomNav from '../components/site/BottomNav.astro'
+import Landing from '../components/site/Landing.astro'
+import ShowcaseSection from '../components/site/ShowcaseSection.astro'
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { appPath } from '../lib/app-paths'
+import { getFeaturedApps, getWork } from '../lib/content'
+
+const apps = await getFeaturedApps()
+const work = await getWork()
 ---
 <SiteLayout
   title="Cahyadi Krishna | Projects Portfolio"
   description="Fullstack developer portfolio — crafted with care, built for impact."
+  snap
 >
-  <h1>Cahyadi Krishna</h1>
+  <Landing />
+  {apps.map((app) => app.showcase && <ShowcaseSection item={app.showcase} href={appPath(app.slug)} />)}
+  {work.map((item, i) => <ShowcaseSection item={item} id={i === 0 ? 'work' : undefined} />)}
+  <BottomNav slot="nav" current="home" />
 </SiteLayout>
+
+<script>
+  import '../scripts/reveal'
+  import '../scripts/home-nav'
+</script>
