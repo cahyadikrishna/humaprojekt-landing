@@ -1,0 +1,27 @@
+// URL, label and size helpers shared by pages, components, scripts and tests.
+export const SITE_URL = 'https://www.cahyadikrishna.com'
+
+export const PLATFORM_LABELS = {
+  macos: 'macOS',
+  windows: 'Windows',
+  linux: 'Linux',
+  android: 'Android',
+  ios: 'iOS',
+  web: 'Web'
+} as const
+
+export type PlatformId = keyof typeof PLATFORM_LABELS
+
+export const appPath = (slug: string) => `/apps/${slug}`
+
+export const downloadPath = (slug: string, platform?: PlatformId) =>
+  `${appPath(slug)}/download${platform ? `#${platform}` : ''}`
+
+// Astro.url can carry .html, /index or a trailing slash depending on the build format
+export const canonicalUrl = (pathname: string) => {
+  const clean = pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/+$/, '')
+  return `${SITE_URL}${clean || '/'}`
+}
+
+// Decimal megabytes, the same unit Finder and GitHub show
+export const formatSize = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`

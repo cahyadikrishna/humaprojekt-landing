@@ -1,7 +1,12 @@
-@import "tailwindcss";
+/* Portfolio look. Never import this on a Photo Helper page (see AGENTS.md). */
+@import "tailwindcss" source(none);
+@source "../components/site";
+@source "../layouts";
+@source "../pages";
+@source "../content";
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-inter-site);
   --color-surface: #f9f9f9;
   --color-surface-container: #ebeeef;
   --color-surface-container-low: #f2f4f4;

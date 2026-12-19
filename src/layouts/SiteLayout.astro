@@ -1,0 +1,62 @@
+---
+// Portfolio look: head tags, fonts and the page shell. Photo Helper has its own layout.
+import { Font } from 'astro:assets'
+import { canonicalUrl } from '../lib/app-paths'
+import '../styles/site.css'
+
+interface Props {
+  title: string
+  description: string
+  ogImage?: string
+  noindex?: boolean
+  jsonLd?: object
+  // Full-screen sections that snap while scrolling (home page only)
+  snap?: boolean
+}
+const {
+  title,
+  description,
+  ogImage = 'https://res.cloudinary.com/dhtysfkix/image/upload/w_1200,h_630,c_fill,g_auto/v1774801086/IMG_4706_hkeboo.jpg',
+  noindex = false,
+  jsonLd,
+  snap = false
+} = Astro.props
+const canonical = canonicalUrl(Astro.url.pathname)
+---
+<!doctype html>
+<html lang="en" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Start states of animations only apply when JS can end them -->
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-inter-site" preload />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cahyadi Krishna" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <main class:list={[snap && 'snap-container']}>
+      <slot />
+    </main>
+    <slot name="nav" />
+  </body>
+</html>
