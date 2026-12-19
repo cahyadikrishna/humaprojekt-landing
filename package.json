@@ -13,7 +13,8 @@
     "check": "astro check",
     "test": "vitest run",
     "e2e": "playwright test -c tests/playwright.config.ts",
-    "validate": "pnpm check && pnpm test && pnpm check:downloads && pnpm build:fixtures && pnpm build && pnpm e2e",
+    "validate": "pnpm check && pnpm test && pnpm check:downloads && pnpm build:fixtures && pnpm build && pnpm size && pnpm e2e",
+    "size": "node scripts/size-check.mjs",
     "check:downloads": "node scripts/check-downloads.mjs",
     "build:fixtures": "APPS_FIXTURES=1 astro build --outDir dist-fixtures"
   },
