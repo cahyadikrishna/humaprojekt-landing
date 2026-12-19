@@ -106,3 +106,17 @@ test('no console errors, no serious accessibility problems', async ({ page }) =>
   await expectAccessible(page)
   expect(errors).toEqual([])
 })
+
+test('button labels stay on one line on the smallest phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/')
+  const lines = await page.locator('.button').evaluateAll((all) =>
+    all.map((button) => {
+      const text = document.createRange()
+      text.selectNodeContents(button)
+      return new Set([...text.getClientRects()].map((r) => r.top)).size
+    })
+  )
+  expect(lines.length).toBeGreaterThan(0)
+  expect(new Set(lines)).toEqual(new Set([1]))
+})

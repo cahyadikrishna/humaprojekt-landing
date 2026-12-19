@@ -114,6 +114,7 @@ img {
   background: var(--blue);
   color: var(--white);
   font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 0.15s, color 0.15s;
 }
