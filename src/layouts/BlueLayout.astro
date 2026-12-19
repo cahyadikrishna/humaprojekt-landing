@@ -2,6 +2,7 @@
 // Blue look: the home page and the blog. Plain CSS, no Tailwind (see AGENTS.md).
 import { Font } from 'astro:assets'
 import Meta from '../components/Meta.astro'
+import { canonicalUrl } from '../lib/app-paths'
 import { getPosts } from '../lib/content'
 import '../styles/blue.css'
 
@@ -13,11 +14,7 @@ interface Props {
   jsonLd?: object
   lang?: 'en' | 'id'
 }
-const {
-  ogImage = 'https://res.cloudinary.com/dhtysfkix/image/upload/w_1200,h_630,c_fill,g_auto/v1774801086/IMG_4706_hkeboo.jpg',
-  lang = 'en',
-  ...meta
-} = Astro.props
+const { ogImage = canonicalUrl('/og.png'), lang = 'en', ...meta } = Astro.props
 const hasFeed = (await getPosts()).length > 0
 ---
 <!doctype html>

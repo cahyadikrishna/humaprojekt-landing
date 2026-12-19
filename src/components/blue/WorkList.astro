@@ -8,6 +8,13 @@ interface Props {
   work: Work[]
 }
 const { work } = Astro.props
+
+const isPhone = ({ width, height }: Work['image']) => height > width * 2 && width < 1200
+// Page screenshots are long and only their top shows, so the rest is cut off
+const size = ({ width, height }: Work['image']) => {
+  const w = Math.min(width, 1620)
+  return { width: w, height: Math.round(w * Math.min(height / width, 1.5)) }
+}
 ---
 <ul>
   {work.map((item, i) => (
@@ -18,8 +25,12 @@ const { work } = Astro.props
         <p>{item.summary}</p>
         {item.url && <a href={item.url}>Visit</a>}
       </div>
-      <div class:list={['preview', { phone: item.image.height > item.image.width * 2 && item.image.width < 1200 }]}>
-        <Image src={item.image.src} width={item.image.width} height={item.image.height} widths={[540, 1080]} sizes="40vw" alt={`${item.title} screenshot`} />
+      <div class:list={['preview', { phone: isPhone(item.image) }]}>
+        {isPhone(item.image) ? (
+          <Image src={item.image.src} width={item.image.width} height={item.image.height} widths={[540, 1080]} sizes="25vw" alt={`${item.title} screenshot`} />
+        ) : (
+          <Image src={item.image.src} {...size(item.image)} fit="cover" position="top" widths={[540, 1080, 1620]} sizes="60vw" alt={`${item.title} screenshot`} />
+        )}
       </div>
     </li>
   ))}

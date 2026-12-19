@@ -7,6 +7,15 @@ test('home has its title and canonical URL', async ({ page }) => {
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/')
 })
 
+test('home shares its own image', async ({ page, request }) => {
+  await page.goto('/')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://www.cahyadikrishna.com/og.png')
+  const res = await request.get('/og.png')
+  expect(res.status()).toBe(200)
+  const png = await res.body()
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+})
+
 test('unknown pages return a 404 with a way home', async ({ page }) => {
   const res = await page.goto('/nope')
   expect(res!.status()).toBe(404)
