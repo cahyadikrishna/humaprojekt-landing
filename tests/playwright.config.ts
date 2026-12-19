@@ -1,21 +1,28 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4329
-const baseURL = `http://localhost:${PORT}`
+// The real site, and a build that also contains the fake apps in tests/fixtures/apps
+const SITE = 4329
+const FIXTURES = 4330
+const url = (port: number) => `http://localhost:${port}`
+const preview = (port: number, outDir: string) => ({
+  command: `pnpm exec astro preview --ignore-lock --port ${port} --outDir ${outDir}`,
+  cwd: '..',
+  url: url(port),
+  reuseExistingServer: false
+})
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
+const mobile = devices['Pixel 7']
 
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL },
+  use: { baseURL: url(SITE) },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } }
+    { name: 'desktop', testIgnore: 'fixtures/**', use: desktop },
+    { name: 'mobile', testIgnore: 'fixtures/**', use: mobile },
+    { name: 'fixtures', testMatch: 'fixtures/**', use: { ...desktop, baseURL: url(FIXTURES) } },
+    { name: 'fixtures-mobile', testMatch: 'fixtures/**', use: { ...mobile, baseURL: url(FIXTURES) } }
   ],
-  webServer: {
-    command: `pnpm exec astro preview --ignore-lock --port ${PORT}`,
-    cwd: '..',
-    url: baseURL,
-    reuseExistingServer: false
-  }
+  webServer: [preview(SITE, 'dist'), preview(FIXTURES, 'dist-fixtures')]
 })

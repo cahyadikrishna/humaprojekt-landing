@@ -1,0 +1,11 @@
+{
+  "name": "Fixture Web",
+  "summary": "A fake web app",
+  "description": "A fake web app with nothing to install.",
+  "order": 102,
+  "featured": false,
+  "status": "available",
+  "platforms": ["web"],
+  "symbol": "public",
+  "openUrl": "https://fixture.example/app"
+}

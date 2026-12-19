@@ -13,8 +13,9 @@
     "check": "astro check",
     "test": "vitest run",
     "e2e": "playwright test -c tests/playwright.config.ts",
-    "validate": "pnpm check && pnpm test && pnpm check:downloads && pnpm build && pnpm e2e",
-    "check:downloads": "node scripts/check-downloads.mjs"
+    "validate": "pnpm check && pnpm test && pnpm check:downloads && pnpm build:fixtures && pnpm build && pnpm e2e",
+    "check:downloads": "node scripts/check-downloads.mjs",
+    "build:fixtures": "APPS_FIXTURES=1 astro build --outDir dist-fixtures"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

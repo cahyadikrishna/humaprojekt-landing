@@ -1,0 +1,44 @@
+---
+// One installer with its own install help. The script marks the one for the visitor's system;
+// it never hides the others, because the guess can be wrong.
+import { formatSize, PLATFORM_LABELS } from '../../lib/app-paths'
+import type { App } from '../../lib/app-schema'
+
+interface Props {
+  app: App
+  download: App['downloads'][number]
+}
+const { app, download } = Astro.props
+const label = PLATFORM_LABELS[download.platform]
+const help = app.faq.filter((f) => f.install === download.platform)
+---
+<section
+  id={download.platform}
+  data-installer={download.platform}
+  aria-labelledby={`${download.platform}-title`}
+  class="group flex scroll-mt-8 flex-col rounded-3xl border border-zinc-200/70 bg-white p-6 data-suggested:border-primary data-suggested:ring-1 data-suggested:ring-primary md:p-8"
+>
+  <div class="flex min-h-7 flex-wrap items-center justify-between gap-2">
+    <h2 id={`${download.platform}-title`} class="text-2xl font-black tracking-tight">{label}</h2>
+    <span class="hidden rounded-full bg-primary-container px-3 py-1 text-xs font-bold text-primary group-data-suggested:inline-flex">Suggested for you</span>
+  </div>
+  <p class="mt-1 text-on-surface-variant">{download.label} · {formatSize(download.sizeBytes)}</p>
+  <a
+    href={download.url}
+    class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-on-primary transition-opacity hover:opacity-80"
+  >
+    Download for {label}
+  </a>
+  {help.map((f) => (
+    <div class="mt-6 border-t border-zinc-200/70 pt-6">
+      <h3 class="font-bold">{f.q}</h3>
+      <p class="mt-1 text-on-surface-variant">{f.a}</p>
+    </div>
+  ))}
+</section>
+
+<script>
+  import { detectPlatform } from '../../scripts/detect-platform'
+  const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints)
+  document.querySelector(`[data-installer="${platform}"]`)?.setAttribute('data-suggested', '')
+</script>

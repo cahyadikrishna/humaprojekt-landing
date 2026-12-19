@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
 const sections = ['Photo Helper', 'Lokerian', 'Agung Bali Car Rental', 'Fundamental Codes', 'Censly Gen', 'Censly Fin', 'Evisa Landing & Dashboard']
 const link = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true })
@@ -91,10 +91,7 @@ test('no console errors, no sideways scroll, no serious accessibility problems',
     await showSection(page, i)
     await page.waitForTimeout(150)
   }
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-  expect(serious.map((v) => `${v.id} x${v.nodes.length}: ${v.nodes[0].html}`)).toEqual([])
+  await expectNoSidewaysScroll(page)
+  await expectAccessible(page)
   expect(errors).toEqual([])
 })

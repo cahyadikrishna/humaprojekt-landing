@@ -19,3 +19,14 @@ test('robots.txt points at the sitemap', async ({ request }) => {
   )
   expect((await request.get('/sitemap-index.xml')).status()).toBe(200)
 })
+
+test('every icon on the page is in the icon font request', async ({ page }) => {
+  for (const path of ['/', '/apps', '/apps/censly-expense-app']) {
+    await page.goto(path)
+    const href = (await page.locator('link[href*="icon_names="]').getAttribute('href'))!
+    const requested = new URL(href).searchParams.get('icon_names')!.split(',')
+    const used = await page.locator('.material-symbols-outlined').allTextContents()
+    expect(used.length).toBeGreaterThan(0)
+    expect(used.filter((name) => !requested.includes(name))).toEqual([])
+  }
+})

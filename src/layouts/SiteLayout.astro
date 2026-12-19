@@ -2,6 +2,7 @@
 // Portfolio look: head tags, fonts and the page shell. Photo Helper has its own layout.
 import { Font } from 'astro:assets'
 import { canonicalUrl } from '../lib/app-paths'
+import { getSymbolNames } from '../lib/content'
 import '../styles/site.css'
 
 interface Props {
@@ -22,6 +23,7 @@ const {
   snap = false
 } = Astro.props
 const canonical = canonicalUrl(Astro.url.pathname)
+const symbolNames = (await getSymbolNames()).join(',')
 ---
 <!doctype html>
 <html lang="en" class="h-full antialiased">
@@ -35,7 +37,7 @@ const canonical = canonicalUrl(Astro.url.pathname)
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      href={`https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=${symbolNames}&display=block`}
     />
     <title>{title}</title>
     <meta name="description" content={description} />
