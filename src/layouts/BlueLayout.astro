@@ -1,0 +1,31 @@
+---
+// Blue look: the home page and the blog. Plain CSS, no Tailwind (see AGENTS.md).
+import { Font } from 'astro:assets'
+import Meta from '../components/Meta.astro'
+import '../styles/blue.css'
+
+interface Props {
+  title: string
+  description: string
+  ogImage?: string
+  ogType?: 'website' | 'article'
+  jsonLd?: object
+  lang?: 'en' | 'id'
+}
+const {
+  ogImage = 'https://res.cloudinary.com/dhtysfkix/image/upload/w_1200,h_630,c_fill,g_auto/v1774801086/IMG_4706_hkeboo.jpg',
+  lang = 'en',
+  ...meta
+} = Astro.props
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Meta {...meta} ogImage={ogImage} />
+    <Font cssVariable="--font-geist" preload />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
