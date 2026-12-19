@@ -1,6 +1,6 @@
 # Landing page redesign and blog
 
-Status: waiting for approval. Layout: frames "A. Desktop" and "A. Phone" in `design/landing.figcraft`.
+Status: both open questions answered on 2026-12-19; plan written, build not started. Layout: frames "A. Desktop" and "A. Phone" in `design/landing.figcraft`.
 
 ## Why
 
@@ -107,7 +107,10 @@ Face in square dots, shirt in the letters CAHYADIKRISHNA. The script is kept in 
 Exact spacing between the two drawn widths, component split, how the menu and previews are coded,
 and the share image (portrait plus name, in the same look).
 
-## Needs the owner's answer
+## The owner's answers
 
-- Whether the email address may appear on the public page for "Email me".
-- Corrections to the intro and about text, which were drafted from the site and public GitHub.
+- "Email me" opens a message to the owner's Gmail address, which may be public.
+- Intro: "I’m a fullstack developer based in Bali 🏝️, currently working remotely for a Singapore
+  company 🇸🇬. Outside work hours, I design and build my own apps."
+- The island and the flag are small image files, not emoji characters: Windows has no flag emoji
+  and would show the letters "SG".
