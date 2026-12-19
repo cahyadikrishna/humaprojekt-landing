@@ -125,6 +125,9 @@ Photo Helper is custom. Its components, demo logic, scripts, styles and tests mo
   (in development, standard page). Two entries prove both page types.
 - **Other work:** Lokerian, Agung Bali Car Rental, Fundamental Codes, Censly Gen,
   Censly Fin, Evisa. Sections keep their existing design and order.
+- **On the home page:** Photo Helper's section moves from fourth to first, because it is
+  featured, and gains a link to its page. Censly Expense App moves from the home page to
+  `/apps`, because it isn't featured.
 
 Private projects such as CyComp are not listed until Cahyadi Krishna says so.
 
