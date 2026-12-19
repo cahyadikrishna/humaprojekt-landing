@@ -120,3 +120,16 @@ test('button labels stay on one line on the smallest phones', async ({ page }) =
   expect(lines.length).toBeGreaterThan(0)
   expect(new Set(lines)).toEqual(new Set([1]))
 })
+
+test('Censly Fin shows a drawing instead of a screenshot', async ({ page }) => {
+  await page.goto('/')
+  const row = page.locator('#work li').filter({ hasText: 'Censly Fin' })
+  await expect(row.locator('img')).toHaveCount(1)
+  await expect(row.locator('img')).toHaveAttribute('src', /receipt/)
+})
+
+test('the project choices have a group name', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones have no previews to choose')
+  await page.goto('/')
+  await expect(page.getByRole('radiogroup', { name: 'Projects' }).getByRole('radio')).toHaveCount(work.length)
+})

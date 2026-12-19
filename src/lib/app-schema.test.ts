@@ -55,6 +55,12 @@ describe('workSchema', () => {
     expect(workSchema.safeParse(work).success).toBe(true)
     expect(workSchema.safeParse({ ...work, url: 'https://example.com' }).success).toBe(true)
   })
+  it('needs either a screenshot or a drawing', () => {
+    const { image, ...bare } = work
+    expect(workSchema.safeParse({ ...bare, cover: 'tiny.webp' }).success).toBe(true)
+    expect(workSchema.safeParse({ ...work, cover: 'tiny.webp' }).success).toBe(false)
+    expect(workSchema.safeParse(bare).success).toBe(false)
+  })
   it('rejects the old decoration fields', () =>
     expect(workSchema.safeParse({ ...work, gradientFrom: 'from-sky-500' }).success).toBe(false))
 })

@@ -3,38 +3,43 @@
 // so the previews work from the keyboard and without JavaScript. Phones show the list alone.
 import { Image } from 'astro:assets'
 import type { Work } from '../../lib/app-schema'
+import { getCover } from '../../lib/covers'
 
 interface Props {
   work: Work[]
 }
 const { work } = Astro.props
 
-const isPhone = ({ width, height }: Work['image']) => height > width * 2 && width < 1200
+type Screenshot = NonNullable<Work['image']>
+const isPhone = ({ width, height }: Screenshot) => height > width * 2 && width < 1200
 // Page screenshots are long and only their top shows, so the rest is cut off
-const size = ({ width, height }: Work['image']) => {
+const size = ({ width, height }: Screenshot) => {
   const w = Math.min(width, 1620)
   return { width: w, height: Math.round(w * Math.min(height / width, 1.5)) }
 }
 ---
-<ul>
-  {work.map((item, i) => (
-    <li>
-      <input type="radio" name="work" id={`work-${i}`} checked={i === 0} />
-      <div class="row">
-        <h3><label for={`work-${i}`}>{item.title}</label></h3>
-        <p>{item.summary}</p>
-        {item.url && <a href={item.url}>Visit</a>}
-      </div>
-      <div class:list={['preview', { phone: isPhone(item.image) }]}>
-        {isPhone(item.image) ? (
-          <Image src={item.image.src} width={item.image.width} height={item.image.height} widths={[540, 1080]} sizes="25vw" alt={`${item.title} screenshot`} />
-        ) : (
-          <Image src={item.image.src} {...size(item.image)} fit="cover" position="top" widths={[540, 1080, 1620]} sizes="60vw" alt={`${item.title} screenshot`} />
-        )}
-      </div>
-    </li>
-  ))}
-</ul>
+<div role="radiogroup" aria-label="Projects">
+  <ul>
+    {work.map((item, i) => (
+      <li>
+        <input type="radio" name="work" id={`work-${i}`} checked={i === 0} />
+        <div class="row">
+          <h3><label for={`work-${i}`}>{item.title}</label></h3>
+          <p>{item.summary}</p>
+          {item.url && <a href={item.url}>Visit</a>}
+        </div>
+        <div class:list={['preview', { phone: item.image && isPhone(item.image), drawing: item.cover }]}>
+          {item.cover && <img src={getCover(item.cover).src} width={getCover(item.cover).width} height={getCover(item.cover).height} loading="lazy" alt="" />}
+          {item.image && (isPhone(item.image) ? (
+            <Image src={item.image.src} width={item.image.width} height={item.image.height} widths={[540, 1080]} sizes="25vw" alt={`${item.title} screenshot`} />
+          ) : (
+            <Image src={item.image.src} {...size(item.image)} fit="cover" position="top" widths={[540, 1080, 1620]} sizes="60vw" alt={`${item.title} screenshot`} />
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
 
 <script>
   import '../../scripts/work-preview'
@@ -136,6 +141,11 @@ const size = ({ width, height }: Work['image']) => {
       width: 62%;
       translate: -50%;
       border-radius: 28px 28px 0 0;
+    }
+    .drawing img {
+      left: 50%;
+      width: 62%;
+      translate: -50%;
     }
   }
 </style>

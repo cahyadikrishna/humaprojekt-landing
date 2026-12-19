@@ -5,7 +5,7 @@ Astro site on Vercel. Requires Node 22 and pnpm.
 
 ```sh
 pnpm install
-pnpm exec playwright install chromium   # once, for the browser tests
+pnpm exec playwright install chromium webkit   # once, for the browser tests
 pnpm dev
 pnpm validate                           # every check; run before pushing
 ```

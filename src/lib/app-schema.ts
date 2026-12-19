@@ -8,15 +8,20 @@ const httpsUrl = z.url({ protocol: /^https$/ })
 // A full https URL or a file in public/
 const asset = z.union([httpsUrl, z.string().startsWith('/')])
 
-export const workSchema = z.strictObject({
-  order: z.number(),
-  title: z.string(),
-  summary: z.string(),
-  tags: z.array(z.string()),
-  image: z.strictObject({ src: httpsUrl, width: z.number(), height: z.number() }),
-  // Where the project lives, if it is public
-  url: httpsUrl.optional()
-})
+export const workSchema = z
+  .strictObject({
+    order: z.number(),
+    title: z.string(),
+    summary: z.string(),
+    // Not shown yet
+    tags: z.array(z.string()).default([]),
+    // A screenshot, or a drawing (a file in src/assets/home/) when the real thing shows private data
+    image: z.strictObject({ src: httpsUrl, width: z.number(), height: z.number() }).optional(),
+    cover: z.string().optional(),
+    // Where the project lives, if it is public
+    url: httpsUrl.optional()
+  })
+  .refine((work) => !work.image !== !work.cover, 'give either an image or a cover')
 
 export const appSchema = z
   .strictObject({

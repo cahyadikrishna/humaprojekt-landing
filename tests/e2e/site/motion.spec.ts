@@ -68,6 +68,7 @@ test.describe('without JavaScript', () => {
   test('the portrait and the first screenshot are there', async ({ page, isMobile }) => {
     await page.goto('/')
     await expect(page.locator('[data-dots]')).toBeVisible()
+    await expect(portrait(page)).toHaveCount(0)
     if (!isMobile) await expect(page.getByAltText(`${work[0].title} screenshot`)).toBeVisible()
   })
 })

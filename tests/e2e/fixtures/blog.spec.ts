@@ -28,6 +28,7 @@ test('a post names its author and links onwards', async ({ page }) => {
   await expect(page).toHaveURL(/\/blog\/public$/)
   await expect(page).toHaveTitle('A public post | Cahyadi Krishna')
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
+  for (const part of ['header', '#contact']) await expect(page.locator(part).first()).toHaveAttribute('lang', 'en')
   await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.locator('article time').first()).toHaveAttribute('datetime', '2026-11-01')
   await expect(page.locator('article').getByRole('link', { name: 'Cahyadi Krishna' })).toHaveAttribute('href', '/')

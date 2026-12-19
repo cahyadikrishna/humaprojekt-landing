@@ -6,9 +6,5 @@
     "TypeScript",
     "Supabase"
   ],
-  "image": {
-    "src": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774805207/IMG_0959_siofof.webp",
-    "width": 590,
-    "height": 1278
-  }
+  "cover": "receipt.webp"
 }

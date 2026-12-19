@@ -8,7 +8,8 @@ import { PERSON } from '../../lib/person'
 <div class="portrait">
   <img data-dots src={dots.src} width={dots.width} height={dots.height} alt={PERSON.name} fetchpriority="high" />
   <img data-photo src={photo.src} width={photo.width} height={photo.height} alt="" fetchpriority="low" />
-  <button type="button" aria-pressed="false" aria-label="Show the real photo"></button>
+  {/* Useless without JavaScript, which shows it */}
+  <button hidden type="button" aria-pressed="false" aria-label="Show the real photo"></button>
 </div>
 
 <script>

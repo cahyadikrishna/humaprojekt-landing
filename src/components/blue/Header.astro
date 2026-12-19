@@ -16,7 +16,7 @@ const links = [
   { label: 'Contact', href: '/#contact' }
 ]
 ---
-<header class="wrap">
+<header class="wrap" lang="en">
   {showName && <a class="name" href="/">{PERSON.name}</a>}
   <nav aria-label="Main">
     <ul class="wide">{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
