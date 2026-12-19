@@ -1,62 +1,14 @@
 {
   "order": 3,
-  "display": "desktop",
   "title": "Fundamental Codes",
-  "subtitle": "Jasa Belajar Coding Online",
+  "summary": "Online coding courses",
   "tags": [
     "Next.js",
     "TypeScript"
   ],
-  "accentColor": "rgba(14,165,233,0.08)",
-  "accentGlow": "bg-sky-500/15",
-  "gradientFrom": "from-sky-500",
-  "gradientTo": "to-blue-600",
-  "icon": "terminal",
-  "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774784579/funcode-landing_oeeeni.webp",
-  "featureCards": [
-    {
-      "icon": "speed",
-      "title": "Online Course",
-      "description": "Structured coding modules with hands-on exercises.",
-      "iconBg": "bg-sky-100",
-      "iconColor": "text-sky-600",
-      "position": "top-[8%] left-[0%]",
-      "rotation": "-rotate-3"
-    },
-    {
-      "icon": "responsive_layout",
-      "title": "Latest Insight",
-      "description": "Curriculum aligned with current industry standards.",
-      "iconBg": "bg-blue-100",
-      "iconColor": "text-blue-600",
-      "position": "bottom-[12%] right-[0%]",
-      "rotation": "rotate-3"
-    }
-  ],
-  "techCards": [
-    {
-      "icon": "data_object",
-      "label": "Next.js",
-      "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
-      "rotation": "-rotate-6"
-    },
-    {
-      "icon": "code",
-      "label": "TypeScript",
-      "position": "-translate-y-48 translate-x-44 md:translate-x-72",
-      "rotation": "rotate-6"
-    },
-    {
-      "icon": "style",
-      "label": "Tailwind",
-      "position": "translate-y-32 translate-x-52 md:translate-x-80",
-      "rotation": "rotate-12"
-    },
-    {
-      "icon": "cloud",
-      "label": "Vercel",
-      "position": "translate-y-32 -translate-x-52 md:-translate-x-80",
-      "rotation": "-rotate-12"
-    }
-  ]
+  "image": {
+    "src": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774784579/funcode-landing_oeeeni.webp",
+    "width": 2160,
+    "height": 8936
+  }
 }

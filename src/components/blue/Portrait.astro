@@ -1,0 +1,18 @@
+---
+import dots from '../../assets/home/portrait-dots.webp'
+import { PERSON } from '../../lib/person'
+---
+<div class="portrait">
+  {/* Served as drawn: resizing would blur the dots */}
+  <img src={dots.src} width={dots.width} height={dots.height} alt={PERSON.name} fetchpriority="high" />
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+</style>

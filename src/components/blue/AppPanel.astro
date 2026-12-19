@@ -1,0 +1,126 @@
+---
+// A featured app: a folder with the app's window in it.
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+import { appPath, downloadPath, platformList } from '../../lib/app-paths'
+import type { App } from '../../lib/app-schema'
+
+interface Props {
+  app: App
+}
+const { app } = Astro.props
+const covers = import.meta.glob<{ default: ImageMetadata }>('../../assets/home/*.webp', { eager: true })
+const cover = covers[`../../assets/home/${app.cover}`]
+if (!cover) throw new Error(`${app.slug}: no cover named ${app.cover} in src/assets/home/`)
+---
+<article data-app={app.slug} class="on-blue">
+  <p class="tab">{platformList(app.platforms)}{app.status !== 'in-development' && ', free'}</p>
+  <div class="body">
+    <div class="text">
+      <h3>{app.name}</h3>
+      <p>{app.description}</p>
+      <div class="actions">
+        {app.downloads.length > 0 && <a class="button" href={downloadPath(app.slug)}>Download</a>}
+        {app.openUrl && <a class="button" href={app.openUrl}>Open app</a>}
+        <a class="button button-outline" href={appPath(app.slug)}>How it works</a>
+      </div>
+    </div>
+    <div class="window">
+      <Image src={cover.default} alt={`${app.name} window`} widths={[640, 960, 1600]} sizes="(max-width: 899px) 100vw, 60vw" quality={80} />
+    </div>
+  </div>
+</article>
+
+<style>
+  article {
+    --radius: clamp(20px, 2vw, 28px);
+    color: var(--white);
+  }
+  .tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-width: min(30vw, 480px);
+    max-width: calc(100% - 2 * var(--radius));
+    min-height: 60px;
+    padding: 12px clamp(20px, 2.5vw, 36px) 4px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--blue);
+    font-weight: 500;
+  }
+  /* The inner curve where the tab meets the folder */
+  .tab::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: 0;
+    width: var(--radius);
+    height: var(--radius);
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--radius) - 0.5px), var(--blue) var(--radius));
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: clamp(24px, 4vw, 64px);
+    margin-top: -1px;
+    padding: 0 clamp(20px, 2.5vw, 36px);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    background: var(--blue);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    padding-block: clamp(28px, 3.6vw, 52px) 36px;
+  }
+  h3 {
+    font-size: clamp(44px, 4.8vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .text p {
+    max-width: 26em;
+    margin-top: 24px;
+    font-size: clamp(18px, 1.5vw, 24px);
+    line-height: 1.4;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 32px;
+  }
+  .window {
+    align-self: end;
+    margin-top: 56px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+  }
+  .window img {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 899px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .window {
+      margin-top: 0;
+      aspect-ratio: 4 / 3;
+    }
+    .actions > * {
+      flex: 1 0 130px;
+      padding-inline: 12px;
+    }
+  }
+  @media (max-width: 599px) {
+    /* Zoomed in, so the app's text stays readable */
+    .window img {
+      width: 165%;
+      max-width: none;
+    }
+  }
+</style>

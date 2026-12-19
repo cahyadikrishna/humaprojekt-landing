@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('home has its title and canonical URL', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveTitle('Cahyadi Krishna | Projects Portfolio')
+  await expect(page).toHaveTitle('Cahyadi Krishna, fullstack developer in Bali')
   await expect(page.locator('h1')).toHaveText('Cahyadi Krishna')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/')
 })
@@ -21,7 +21,7 @@ test('robots.txt points at the sitemap', async ({ request }) => {
 })
 
 test('every icon on the page is in the icon font request', async ({ page }) => {
-  for (const path of ['/', '/apps', '/apps/censly-expense-app']) {
+  for (const path of ['/apps', '/apps/censly-expense-app']) {
     await page.goto(path)
     const href = (await page.locator('link[href*="icon_names="]').getAttribute('href'))!
     const requested = new URL(href).searchParams.get('icon_names')!.split(',')

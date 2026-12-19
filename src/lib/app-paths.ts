@@ -12,6 +12,10 @@ export const PLATFORM_LABELS = {
 
 export type PlatformId = keyof typeof PLATFORM_LABELS
 
+// "macOS, Windows and Linux"
+export const platformList = (platforms: PlatformId[]) =>
+  new Intl.ListFormat('en-GB').format(platforms.map((p) => PLATFORM_LABELS[p]))
+
 export const appPath = (slug: string) => `/apps/${slug}`
 
 export const downloadPath = (slug: string, platform?: PlatformId) =>

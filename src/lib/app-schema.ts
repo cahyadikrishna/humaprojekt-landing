@@ -8,40 +8,15 @@ const httpsUrl = z.url({ protocol: /^https$/ })
 // A full https URL or a file in public/
 const asset = z.union([httpsUrl, z.string().startsWith('/')])
 
-const featureCard = z.strictObject({
-  icon: z.string(),
+export const workSchema = z.strictObject({
+  order: z.number(),
   title: z.string(),
-  description: z.string(),
-  iconBg: z.string(),
-  iconColor: z.string(),
-  position: z.string(),
-  rotation: z.string()
-})
-
-const techCard = z.strictObject({
-  icon: z.string(),
-  label: z.string(),
-  position: z.string(),
-  rotation: z.string()
-})
-
-// A full-screen home page section. Colours, positions and rotations are Tailwind classes.
-export const showcaseSchema = z.strictObject({
-  display: z.enum(['mobile', 'desktop']),
-  title: z.string(),
-  subtitle: z.string(),
+  summary: z.string(),
   tags: z.array(z.string()),
-  accentColor: z.string(),
-  accentGlow: z.string(),
-  gradientFrom: z.string(),
-  gradientTo: z.string(),
-  icon: z.string(),
-  contentImage: httpsUrl.optional(),
-  featureCards: z.array(featureCard),
-  techCards: z.array(techCard)
+  image: z.strictObject({ src: httpsUrl, width: z.number(), height: z.number() }),
+  // Where the project lives, if it is public
+  url: httpsUrl.optional()
 })
-
-export const workSchema = showcaseSchema.extend({ order: z.number() })
 
 export const appSchema = z
   .strictObject({
@@ -51,8 +26,10 @@ export const appSchema = z
     // A sentence or two, for the details page and search results
     description: z.string(),
     order: z.number(),
-    // Featured apps get a home page section, built from `showcase`
+    // Featured apps get a large panel on the home page, the others a row
     featured: z.boolean(),
+    // The panel's picture: a file in src/assets/home/
+    cover: z.string().optional(),
     status: z.enum(['available', 'beta', 'in-development']),
     platforms: z.array(platform).min(1),
     // Material Symbol shown when there is no icon
@@ -75,15 +52,14 @@ export const appSchema = z
     // `install` marks an answer as install help for that platform
     faq: z.array(z.strictObject({ q: z.string(), a: z.string(), install: platform.optional() })).default([]),
     // The app has its own details page, and download page if it has downloads, in src/pages/apps/<slug>/
-    customPage: z.boolean().default(false),
-    showcase: showcaseSchema.optional()
+    customPage: z.boolean().default(false)
   })
   .superRefine((app, ctx) => {
     const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (app.downloads.length && !app.version) fail(['version'], 'an app with downloads needs a version')
     if (app.downloads.length && app.status === 'in-development')
       fail(['downloads'], 'an app in development has no downloads')
-    if (app.featured && !app.showcase) fail(['showcase'], 'a featured app needs showcase content')
+    if (app.featured && !app.cover) fail(['cover'], 'a featured app needs a cover')
     app.downloads.forEach((d, i) => {
       if (!app.platforms.includes(d.platform)) fail(['downloads', i, 'platform'], 'not listed in platforms')
       if (app.downloads.findIndex((other) => other.platform === d.platform) < i)
@@ -91,7 +67,6 @@ export const appSchema = z
     })
   })
 
-export type Showcase = z.infer<typeof showcaseSchema>
 export type Work = z.infer<typeof workSchema>
 export type AppEntry = z.infer<typeof appSchema>
 export type App = AppEntry & { slug: string }
