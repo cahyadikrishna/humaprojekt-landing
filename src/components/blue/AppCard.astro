@@ -151,6 +151,8 @@ const tags = [STATUS_LABELS[app.status], ...app.platforms.map((p) => PLATFORM_LA
   /* The whole card leads to the app's page */
   .details {
     position: static;
+    /* In a flex row even a static item is stacked by its z-index */
+    z-index: auto;
   }
   .details::after {
     content: '';
