@@ -1,0 +1,35 @@
+---
+import Icon from '../ui/Icon.astro'
+import FolderField from './FolderField.astro'
+import { ltr } from '../../lib/render'
+
+interface Props {
+  // Radio group name; must be unique per page
+  name: string
+  mode?: 'create' | 'select'
+  folderName: string
+  destPreview: string
+  existingInfo?: string
+  // Existing-path mode
+  selectPath?: string
+  selectError?: string
+  // Only the mode radios work; the folder-name input and folder picker are display-only
+  decorative?: boolean
+}
+const { name, mode = 'create', folderName, destPreview, existingInfo = '', selectPath = '', selectError = '', decorative = false } = Astro.props
+---
+<div class="kp-dest">
+  <div class="kp-seg kp-seg-left" role="radiogroup" aria-label="Destination">
+    <label><input type="radio" name={name} value="create" checked={mode === 'create'} /><Icon name="folderPlus" size={14} />Create new</label>
+    <label><input type="radio" name={name} value="select" checked={mode === 'select'} /><Icon name="folder" size={14} />Existing path</label>
+  </div>
+  <div class="kp-dest-create">
+    <div class="kp-preview" data-k="destPreview">{ltr(destPreview)}</div>
+    <input class="kp-input" type="text" value={folderName} placeholder="Enter folder name..." aria-label="New folder name" data-k="folder" readonly inert={decorative} />
+    <div class="kp-info" hidden={!existingInfo}><Icon name="folder" size={13} /><span>{existingInfo}</span></div>
+  </div>
+  <div class="kp-dest-select">
+    <div inert={decorative} aria-hidden={decorative ? 'true' : undefined}><FolderField path={selectPath} kind="destination" /></div>
+    {selectError && <div class="kp-error"><Icon name="circleAlert" size={13} /><span>{selectError}</span></div>}
+  </div>
+</div>

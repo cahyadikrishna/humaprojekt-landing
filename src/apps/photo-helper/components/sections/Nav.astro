@@ -1,0 +1,61 @@
+---
+import Logo from '../ui/Logo.astro'
+import DownloadButton from '../ui/DownloadButton.astro'
+import Mark from '../ui/Mark.astro'
+import { site } from '../../lib/site'
+
+interface Props {
+  // On the download page the section links lead back to the details page
+  onDownloadPage?: boolean
+}
+const { onDownloadPage = false } = Astro.props
+const details = onDownloadPage ? site.path : ''
+---
+<header class="nav">
+  <div class="container nav-inner">
+    <Logo />
+    <nav aria-label="Main">
+      <ul role="list" class="nav-links">
+        <li><a href={`${details}#how`}>How it works<Mark kind="underline" i={0} class="nav-ul" /></a></li>
+        <li><a href={`${details}#features`}>Features<Mark kind="underline" i={1} class="nav-ul" /></a></li>
+        <li><a href={`${details}#faq`}>FAQ<Mark kind="underline" i={2} class="nav-ul" /></a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-text" href="/apps">All apps</a>
+      {!onDownloadPage && <DownloadButton platform="auto" compact>Download</DownloadButton>}
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../../scripts/nav'
+</script>
+
+<style>
+  .nav { position: sticky; top: 0; z-index: 20; }
+  .nav::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: color-mix(in srgb, var(--color-page-canvas) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    /* Canvas over canvas is invisible at the top; it only shows once content scrolls under */
+  }
+  .nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 72px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a, .nav-text {
+    display: inline-flex; align-items: center; min-height: 44px; text-decoration: none;
+    font-size: 14px; font-weight: 500; color: var(--color-pencil); transition: color var(--dur-1) var(--ease-out);
+  }
+  .nav-links a:hover, .nav-links a:focus-visible, .nav-text:hover, .nav-text:focus-visible { color: var(--color-ink-black); }
+  /* Active-section underline: graphite pencil (red is only for picks), follows scroll */
+  .nav-links a { position: relative; }
+  .nav-links :global(.nav-ul) { left: -2px; bottom: 8px; width: calc(100% + 4px); height: 6px; color: var(--color-ink-black); }
+  .nav-links :global(.nav-ul path) { stroke-dashoffset: 1; transition: stroke-dashoffset 550ms var(--ease-out); }
+  .nav-links a[data-active] { color: var(--color-ink-black); }
+  .nav-links a[data-active] :global(.nav-ul path) { stroke-dashoffset: 0; }
+  .nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 24px; }
+  @media (max-width: 760px) {
+    .nav-inner { grid-template-columns: 1fr auto; }
+    nav { display: none; }
+  }
+</style>

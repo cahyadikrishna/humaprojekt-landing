@@ -1,0 +1,34 @@
+---
+import Icon from '../ui/Icon.astro'
+import type { AppView } from '../../lib/demo-machine'
+import { site } from '../../lib/site'
+
+interface Props {
+  view: AppView
+  // Standalone footer (outside a window) carries its own running flag
+  standalone?: boolean
+}
+const { view, standalone = false } = Astro.props
+---
+<div class="kp-footer" data-running={standalone && view.running ? '' : undefined}>
+  <div class="kp-status">
+    <span class="kp-sdot" data-tone={view.status.tone} data-k="tone" aria-hidden="true"></span>
+    <b data-k="status">{view.status.label}</b>
+  </div>
+  <div class="kp-counters">
+    <span>Identifiers <b data-k="identifiers">{view.identifierCount}</b></span>
+    <span>Matched <b data-k="matched">{view.matched}</b></span>
+  </div>
+  <div class="kp-meta">
+    <span class="kp-ibtn" aria-hidden="true"><Icon name="sun" size={14} /></span>
+    <span class="kp-ver">v{site.version}</span>
+  </div>
+  <div class="kp-actions">
+    <button type="button" class="kp-btn kp-cancel"><Icon name="ban" size={13} />Cancel</button>
+    <button type="button" class="kp-btn kp-go" aria-disabled={view.ready || view.running ? 'false' : 'true'} data-pressed={view.press === 'copy' ? '' : undefined} data-k="go">
+      <span class="kp-fill" style={`width:${view.progressPercent}%`} data-k="fill"></span>
+      <span class="kp-go-idle"><Icon name="play" size={12} /><span data-k="copyLabel">{view.copyLabel}</span></span>
+      <span class="kp-go-run"><Icon name="loader" size={13} /><span data-k="progress">{view.progressLabel}</span></span>
+    </button>
+  </div>
+</div>

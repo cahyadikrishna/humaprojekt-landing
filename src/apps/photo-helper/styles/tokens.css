@@ -1,0 +1,33 @@
+/* Baseline tokens (baseline.md, verbatim). The three brand font variables
+   (--font-inter, --font-instrument-serif, --font-fragment-mono) are defined by the
+   Astro Fonts API with metric-matched fallbacks, so they are not redeclared here. */
+:root {
+  --color-page-canvas: #fafafa; --color-hairline-border: #e5e7eb; --color-card-surface: #ededed;
+  --color-divider-mid: #dadada; --color-graphite: #242424; --color-ink-black: #171717;
+  --color-pencil: #5c5c5c; --color-faint-graphite: #a3a3a3;
+  --font-ui-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-caption: 12px; --leading-caption: 1; --tracking-caption: -0.06px;
+  --text-body-sm: 14px; --leading-body-sm: 1.43; --tracking-body-sm: -0.07px;
+  --text-body: 18px; --leading-body: 1.33; --tracking-body: -0.45px;
+  --text-subheading: 24px; --leading-subheading: 1.17; --tracking-subheading: -0.6px;
+  --text-heading-sm: 28px; --leading-heading-sm: 1.14; --tracking-heading-sm: -0.7px;
+  --text-heading: 48px; --leading-heading: 1.13; --tracking-heading: -1.2px;
+  --text-display: 128px; --leading-display: 1; --tracking-display: -6.4px;
+  --spacing-8: 8px; --spacing-16: 16px; --spacing-24: 24px; --spacing-32: 32px; --spacing-48: 48px;
+  --spacing-64: 64px; --spacing-96: 96px; --spacing-128: 128px; --spacing-192: 192px;
+  --page-max-width: 1200px; --section-gap: 64px; --card-padding: 24px; --element-gap: 8px;
+  --radius-2xl: 16px; --radius-3xl: 24px; --radius-full: 9999px;
+  --shadow-sm: rgba(255,255,255,0.25) 0px 4px 4px -2px inset, rgba(0,0,0,0.25) 0px -4px 4px -2px inset, rgba(255,255,255,0.1) -2px 0px 2px -2px inset;
+  /* Pressed filled button: the same inset bevel, deeper */
+  --shadow-press: rgba(255,255,255,0.25) 0px 6px 4px -3px inset, rgba(0,0,0,0.25) 0px -6px 4px -3px inset, rgba(255,255,255,0.1) -2px 0px 2px -2px inset;
+
+  /* Grease-pencil red: the one accent. A deliberate exception to the baseline's
+     "no chromatic colour" (design-plan Decision 1, user, 2026-11-02). It marks picks and
+     their state only: never buttons, links, backgrounds or text. */
+  --color-mark: #D7261E;
+
+  /* Motion, matching the app's 120 ms buttons / 160 ms badges / 320 ms fadeUp */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-1: 120ms; --dur-2: 160ms; --dur-3: 240ms; --dur-4: 480ms;
+  --gutter: clamp(16px, 4vw, 32px);
+}

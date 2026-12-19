@@ -1,0 +1,13 @@
+---
+// A grease-pencil mark (lib/marks.ts). Always decorative: aria-hidden, the meaning stays in text.
+import { mark, type MarkKind } from '../../lib/marks'
+
+interface Props {
+  kind: MarkKind
+  // Picks the hand-drawn variant (deterministic)
+  i?: number
+  class?: string
+}
+const { kind, i = 0, class: cls = '' } = Astro.props
+---
+<Fragment set:html={mark(kind, i, cls)} />

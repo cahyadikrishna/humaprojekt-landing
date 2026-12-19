@@ -1,0 +1,24 @@
+---
+import Icon from '../ui/Icon.astro'
+import type { Preview } from '../../lib/app/preview'
+import { matchRowsHtml } from '../../lib/render'
+
+interface Props {
+  preview: Preview | null
+  summary: string
+  emptyLine?: string
+  copied?: boolean
+}
+const { preview, summary, emptyLine = '', copied = false } = Astro.props
+---
+<div class="kp-empty" hidden={!!preview} data-k="empty">{emptyLine}</div>
+<div class="kp-match" hidden={!preview} data-k="match">
+  <div class="kp-match-head" data-copied={copied ? '' : undefined}>
+    <span class="kp-summary" data-k="summary">{summary}</span>
+    <button type="button" class="kp-btn" hidden={!preview?.missing} data-k="copyMissing">
+      <span class="kp-copy-label"><Icon name="copy" size={12} />Copy missing list</span>
+      <span class="kp-copied"><Icon name="check" size={12} />Copied</span>
+    </button>
+  </div>
+  <ul class="kp-rows" aria-label="Matched files" data-k="rows" set:html={preview ? matchRowsHtml(preview.rows) : ''} />
+</div>

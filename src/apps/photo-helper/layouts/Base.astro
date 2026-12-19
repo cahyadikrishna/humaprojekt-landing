@@ -1,0 +1,36 @@
+---
+import { Font } from 'astro:assets'
+import Seo from '../components/Seo.astro'
+import { site } from '../lib/site'
+import '../styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+  jsonLd?: boolean
+}
+const props = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Gate JS-only start states (steps, marks) and pick the visitor's platform before first paint -->
+    <script is:inline>
+      document.documentElement.classList.add('js')
+      if (/Win/i.test(navigator.userAgent)) document.documentElement.dataset.os = 'win'
+    </script>
+    <link rel="icon" href={`${site.path}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${site.path}/favicon.ico`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${site.path}/apple-touch-icon.png`} />
+    <Font cssVariable="--font-inter" preload={[{ weight: '700' }]} />
+    <Font cssVariable="--font-instrument-serif" />
+    <Font cssVariable="--font-fragment-mono" />
+    <Seo {...props} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

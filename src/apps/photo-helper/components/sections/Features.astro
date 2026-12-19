@@ -1,0 +1,99 @@
+---
+import Mark from '../ui/Mark.astro'
+import { missingListText } from '../../lib/app/preview'
+import { DOWNLOADS, STEPS_FOLDER } from '../../lib/demo-fixture'
+
+// The lead feature's file: one that already exists in the demo destination
+const file = DOWNLOADS[STEPS_FOLDER][0]
+const features = [
+  { title: 'Smart parsing', body: 'Bullets, numbering, <code>IMG_1234 (1).jpg</code>, and <code>0012</code> vs <code>12</code> are all understood.' },
+  { title: 'Live match preview', body: 'See every number, its files and size before you copy. Problems are listed first.' },
+  { title: 'RAW + JPG aware', body: 'One shot, two files? Copy one or both. Different cameras with the same number? It warns you (<code>2 shots</code>).' },
+  { title: 'Free-space check', body: 'Knows the size before it starts and stops you if the drive can’t fit it.' },
+  { title: 'Copy missing list', body: `One click puts <code>${missingListText(['3301', '3302'])}</code> on your clipboard for the client chat.` }
+]
+---
+<section id="features" class="section" aria-labelledby="features-title">
+  <div class="container">
+    <header class="section-head">
+      <h2 id="features-title">Built for the delivery crunch</h2>
+      <p>The small things that make a fifty-photo selection a two-minute job.</p>
+    </header>
+
+    <article class="lead" aria-labelledby="feat-lead-title">
+      <div class="lead-copy">
+        <h3 id="feat-lead-title">Never overwrites</h3>
+        <p>Copies, never moves. Existing files are skipped or replaced only when you say so, and a failed copy leaves nothing half-written.</p>
+      </div>
+      <div class="kp-scope lead-visual">
+        <p class="lead-q" id="feat-conflict-label">If a file already exists:</p>
+        <div class="kp-seg" role="radiogroup" aria-labelledby="feat-conflict-label">
+          <label><input type="radio" name="feat-conflict" value="skip" checked />Skip existing</label>
+          <label><input type="radio" name="feat-conflict" value="replace" />Replace them</label>
+        </div>
+        <ul role="list" class="files">
+          <li>
+            <span>On the card: <code>{file}</code></span>
+            <span class="state"><span class="tick"><Mark kind="tick" i={0} /></span>untouched</span>
+          </li>
+          <li>
+            <span>In {STEPS_FOLDER}: <code>{file}</code></span>
+            <span class="state" aria-live="polite"><span class="when-skip">kept as is</span><span class="when-replace">replaced safely (written to a temp file first)</span></span>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+    <dl class="flist">
+      {features.map((f) => (
+        <div>
+          <dt>{f.title}</dt>
+          <dd set:html={f.body} />
+        </div>
+      ))}
+    </dl>
+    <p class="keys">Press <kbd class="os-mac">⌘</kbd><kbd class="os-win">Ctrl</kbd> <kbd>↵</kbd> to start the copy, and <kbd>Esc</kbd> to close.</p>
+  </div>
+</section>
+
+<style>
+  .lead {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--spacing-32); align-items: center;
+    padding: var(--spacing-32); border-radius: var(--radius-3xl); background: var(--color-card-surface);
+  }
+  .lead-copy { display: grid; gap: 12px; }
+  .lead h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); letter-spacing: -0.025em; font-weight: 700; }
+  .lead p { color: var(--color-pencil); font-size: 16px; line-height: 1.5; }
+  .lead-visual { display: grid; gap: 10px; padding: 16px; border-radius: var(--radius-2xl); background: var(--color-page-canvas); border: 1px solid var(--color-hairline-border); }
+  .lead-visual .lead-q { font-size: 13px; font-weight: 600; color: var(--color-ink-black); }
+  .lead-visual .kp-seg label { min-height: 40px; font-size: 13px; }
+  .files { display: grid; gap: 6px; }
+  .files li {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 10px;
+    border-radius: 12px; border: 1px solid var(--color-hairline-border);
+    font-family: var(--font-fragment-mono); font-size: 12px; letter-spacing: -0.025em; color: var(--color-pencil);
+  }
+  .files code { color: var(--color-ink-black); }
+  .state { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-black); }
+  .tick { position: relative; display: inline-block; width: 14px; height: 14px; }
+  .tick :global(.pm) { inset: 0; width: 100%; height: 100%; }
+  .when-replace { display: none; }
+  .lead-visual:has(input[value='replace']:checked) .when-skip { display: none; }
+  .lead-visual:has(input[value='replace']:checked) .when-replace { display: inline; }
+
+  .flist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32) var(--spacing-48); margin-top: var(--spacing-48); }
+  dt { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; }
+  dd { margin-top: 6px; color: var(--color-pencil); font-size: 15px; line-height: 1.5; }
+  dd :global(code) { font-size: 13px; color: var(--color-ink-black); }
+  .keys { margin-top: var(--spacing-48); font-size: 13px; line-height: 2; color: var(--color-pencil); }
+  .keys kbd + kbd { margin-left: 4px; }
+  /* ⌘ and ↵ come from the system UI font (the mono and Inter fallbacks drew them tiny) */
+  kbd {
+    display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: var(--radius-full);
+    border: 1px solid var(--color-divider-mid); background: var(--color-page-canvas);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 500; font-size: 14px; line-height: 1; color: var(--color-ink-black);
+    vertical-align: middle;
+  }
+  @media (max-width: 900px) { .lead { grid-template-columns: 1fr; padding: var(--card-padding); } }
+  @media (max-width: 700px) { .flist { grid-template-columns: 1fr; } }
+</style>

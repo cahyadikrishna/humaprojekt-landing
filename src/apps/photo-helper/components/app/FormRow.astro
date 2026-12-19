@@ -1,0 +1,23 @@
+---
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  index: string
+  title: string
+  done?: boolean
+  // Hook for the hero demo script
+  bind?: string
+}
+const { index, title, done = false, bind } = Astro.props
+---
+<div class="kp-row" data-done={done ? '' : undefined} data-row={bind}>
+  <div class="kp-label">
+    <span class="kp-idx">{index}</span>
+    <div class="kp-title">
+      {title}
+      <span class="kp-badge" aria-hidden="true"><Icon name="check" size={8} /></span>
+    </div>
+    <span class="kp-hint"><slot name="hint" /><span class="kp-req">REQUIRED</span></span>
+  </div>
+  <div class="kp-ctl"><slot /></div>
+</div>

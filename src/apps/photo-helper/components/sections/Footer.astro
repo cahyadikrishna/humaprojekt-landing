@@ -1,0 +1,32 @@
+---
+import Logo from '../ui/Logo.astro'
+import { site } from '../../lib/site'
+---
+<footer class="footer">
+  <div class="container inner">
+    <div class="brand">
+      <Logo />
+      <p>Made for photographers and photo editors by {site.publisher}.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul role="list">
+        <li><a href="/apps">All apps</a></li>
+        <li><a href={site.downloadPath}>Download</a></li>
+        <li><a href={site.releaseNotesUrl} rel="noopener">Release notes</a></li>
+        <li><a href={site.releasesUrl} rel="noopener">All releases</a></li>
+      </ul>
+    </nav>
+    <p class="legal">© {site.year} {site.publisher}. Version {site.version}.</p>
+  </div>
+</footer>
+
+<style>
+  .footer { margin-top: var(--section-gap); border-top: 1px solid var(--color-hairline-border); }
+  .inner { display: grid; grid-template-columns: 1fr auto; gap: var(--spacing-24) var(--spacing-48); padding-block: var(--spacing-48); }
+  .brand p { margin-top: 4px; color: var(--color-pencil); }
+  ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--color-pencil); }
+  a:hover, a:focus-visible { color: var(--color-ink-black); }
+  .legal { grid-column: 1 / -1; font-size: 12px; color: var(--color-pencil); }
+  @media (max-width: 700px) { .inner { grid-template-columns: 1fr; } }
+</style>

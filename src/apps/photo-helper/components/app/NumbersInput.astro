@@ -1,0 +1,18 @@
+---
+import Icon from '../ui/Icon.astro'
+
+interface Props {
+  value: string
+  id: string
+  label?: string
+}
+const { value, id, label = 'Photo numbers' } = Astro.props
+---
+<div class="kp-numbers" data-has={value ? '' : undefined} data-k="numbersBox">
+  <label class="sr-only" for={id} data-k="numbersLabel">{label}</label>
+  <textarea class="kp-textarea" id={id} rows="4" spellcheck="false" autocomplete="off" placeholder="Paste numbers: commas, spaces or newlines all work." data-k="numbers">{value}</textarea>
+  <div class="kp-mini">
+    <button type="button" class="kp-ibtn kp-clear-list" aria-label="Clear photo numbers" data-k="clearNumbers"><Icon name="trash" size={13} /></button>
+    <button type="button" class="kp-ibtn" aria-label="Paste from clipboard"><Icon name="clipboardPaste" size={13} /></button>
+  </div>
+</div>

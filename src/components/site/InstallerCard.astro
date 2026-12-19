@@ -1,6 +1,5 @@
 ---
-// One installer with its own install help. The script marks the one for the visitor's system;
-// it never hides the others, because the guess can be wrong.
+// One installer with its own install help
 import { formatSize, PLATFORM_LABELS } from '../../lib/app-paths'
 import type { App } from '../../lib/app-schema'
 
@@ -38,7 +37,5 @@ const help = app.faq.filter((f) => f.install === download.platform)
 </section>
 
 <script>
-  import { detectPlatform } from '../../scripts/detect-platform'
-  const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints)
-  document.querySelector(`[data-installer="${platform}"]`)?.setAttribute('data-suggested', '')
+  import '../../scripts/suggest-installer'
 </script>

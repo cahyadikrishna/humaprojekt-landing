@@ -1,0 +1,32 @@
+---
+// 1200×630 Open Graph composition; screenshotted to public/apps/owh-photo-helper/og.png by scripts/og.mjs.
+import Base from '../../../apps/photo-helper/layouts/Base.astro'
+import AppWindow from '../../../apps/photo-helper/components/app/AppWindow.astro'
+import Mark from '../../../apps/photo-helper/components/ui/Mark.astro'
+import { site } from '../../../apps/photo-helper/lib/site'
+import { deriveView, SETTLED } from '../../../apps/photo-helper/lib/demo-machine'
+import '../../../apps/photo-helper/styles/app.css'
+---
+<Base title={`${site.name}: Open Graph image`} noindex>
+  <div class="og">
+    <div class="copy">
+      <p class="brand">{site.name}</p>
+      <h1>Your <span class="nw">client’s <span class="circled">picks<Mark kind="circle" i={0} /></span>,</span> copied in seconds.</h1>
+      <p class="sub">{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}.</p>
+    </div>
+    <div class="shot"><AppWindow view={deriveView(SETTLED)} id="og-app" results={null} /></div>
+  </div>
+</Base>
+
+<style>
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--color-page-canvas); padding: 64px; }
+  .copy { position: relative; z-index: 1; width: 470px; height: 100%; display: grid; align-content: center; gap: 24px; }
+  .brand { font-weight: 600; font-size: 20px; }
+  h1 { font-size: 64px; line-height: 1; letter-spacing: -0.05em; font-weight: 700; }
+  .nw { white-space: nowrap; }
+  .sub { color: var(--color-pencil); font-size: 20px; }
+  .shot {
+    position: absolute; left: 580px; bottom: 48px; border: 1px solid var(--color-hairline-border); border-radius: var(--radius-3xl);
+    overflow: hidden; transform-origin: 0 0;
+  }
+</style>
