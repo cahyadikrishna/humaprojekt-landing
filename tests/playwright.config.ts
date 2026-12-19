@@ -21,6 +21,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', testIgnore: 'fixtures/**', use: desktop },
     { name: 'mobile', testIgnore: 'fixtures/**', use: mobile },
+    // Safari reports taps differently from Chromium
+    { name: 'iphone', testMatch: 'site/motion.spec.ts', use: devices['iPhone 14'] },
     { name: 'fixtures', testMatch: 'fixtures/**', use: { ...desktop, baseURL: url(FIXTURES) } },
     { name: 'fixtures-mobile', testMatch: 'fixtures/**', use: { ...mobile, baseURL: url(FIXTURES) } }
   ],

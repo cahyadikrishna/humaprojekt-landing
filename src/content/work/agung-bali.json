@@ -1,62 +1,14 @@
 {
   "order": 2,
-  "display": "desktop",
   "title": "Agung Bali Car Rental",
-  "subtitle": "Company profile & booking via WhatsApp",
+  "summary": "Car rental site with WhatsApp booking",
   "tags": [
     "Nuxt",
     "Tailwind"
   ],
-  "accentColor": "rgba(245,158,11,0.08)",
-  "accentGlow": "bg-amber-500/15",
-  "gradientFrom": "from-amber-500",
-  "gradientTo": "to-orange-500",
-  "icon": "directions_car",
-  "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774784579/carrental-landing_ejho4v.webp",
-  "featureCards": [
-    {
-      "icon": "event_available",
-      "title": "Booking via WA",
-      "description": "Pre-filled WhatsApp message for instant inquiry.",
-      "iconBg": "bg-amber-100",
-      "iconColor": "text-amber-600",
-      "position": "top-[8%] left-[0%]",
-      "rotation": "-rotate-3"
-    },
-    {
-      "icon": "language",
-      "title": "Responsive Display",
-      "description": "Seamless layout across desktop and mobile views.",
-      "iconBg": "bg-orange-100",
-      "iconColor": "text-orange-600",
-      "position": "bottom-[12%] right-[0%]",
-      "rotation": "rotate-3"
-    }
-  ],
-  "techCards": [
-    {
-      "icon": "web",
-      "label": "Nuxt",
-      "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
-      "rotation": "-rotate-6"
-    },
-    {
-      "icon": "style",
-      "label": "Tailwind",
-      "position": "-translate-y-48 translate-x-44 md:translate-x-72",
-      "rotation": "rotate-6"
-    },
-    {
-      "icon": "cloud",
-      "label": "Vercel",
-      "position": "translate-y-32 translate-x-52 md:translate-x-80",
-      "rotation": "rotate-12"
-    },
-    {
-      "icon": "chat",
-      "label": "WhatsApp",
-      "position": "translate-y-32 -translate-x-52 md:-translate-x-80",
-      "rotation": "-rotate-12"
-    }
-  ]
+  "image": {
+    "src": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774784579/carrental-landing_ejho4v.webp",
+    "width": 2160,
+    "height": 8321
+  }
 }

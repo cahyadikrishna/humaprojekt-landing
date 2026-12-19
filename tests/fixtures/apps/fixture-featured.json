@@ -1,0 +1,12 @@
+{
+  "name": "Fixture Featured Extraordinarily Uninterruptible Photographer",
+  "summary": "A fake featured app with a very long name",
+  "description": "A fake featured app that proves long names wrap on the home page.",
+  "order": 104,
+  "featured": true,
+  "cover": "photo-helper-window.webp",
+  "status": "beta",
+  "platforms": ["web"],
+  "symbol": "bolt",
+  "openUrl": "https://fixture.example/web"
+}

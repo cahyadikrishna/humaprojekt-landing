@@ -19,6 +19,7 @@
     "build:fixtures": "APPS_FIXTURES=1 astro build --outDir dist-fixtures"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.2"
   },
@@ -27,6 +28,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

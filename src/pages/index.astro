@@ -1,26 +1,196 @@
 ---
-import BottomNav from '../components/site/BottomNav.astro'
-import Landing from '../components/site/Landing.astro'
-import ShowcaseSection from '../components/site/ShowcaseSection.astro'
-import SiteLayout from '../layouts/SiteLayout.astro'
-import { appPath } from '../lib/app-paths'
-import { getFeaturedApps, getWork } from '../lib/content'
+import island from '../assets/home/island.svg?url'
+import singapore from '../assets/home/singapore.svg?url'
+import AppPanel from '../components/blue/AppPanel.astro'
+import AppRow from '../components/blue/AppRow.astro'
+import Contact from '../components/blue/Contact.astro'
+import Header from '../components/blue/Header.astro'
+import PostCards from '../components/blue/PostCards.astro'
+import Portrait from '../components/blue/Portrait.astro'
+import WorkList from '../components/blue/WorkList.astro'
+import BlueLayout from '../layouts/BlueLayout.astro'
+import { getApps, getPosts, getWork } from '../lib/content'
+import { PERSON, personJsonLd } from '../lib/person'
 
-const apps = await getFeaturedApps()
+const apps = await getApps()
 const work = await getWork()
+const posts = (await getPosts()).slice(0, 3)
 ---
-<SiteLayout
-  title="Cahyadi Krishna | Projects Portfolio"
-  description="Fullstack developer portfolio — crafted with care, built for impact."
-  snap
+<BlueLayout
+  title="Cahyadi Krishna, fullstack developer in Bali"
+  description="Cahyadi Krishna is a fullstack developer based in Bali who designs and builds apps outside work hours. See the apps, other work and how to get in touch."
+  jsonLd={{ '@type': 'ProfilePage', mainEntity: personJsonLd() }}
 >
-  <Landing />
-  {apps.map((app) => app.showcase && <ShowcaseSection item={app.showcase} href={appPath(app.slug)} />)}
-  {work.map((item, i) => <ShowcaseSection item={item} id={i === 0 ? 'work' : undefined} />)}
-  <BottomNav slot="nav" current="home" />
-</SiteLayout>
+  <Header />
+  <main>
+    <section id="top" class="wrap">
+      <h1>Cahyadi <br />Krishna</h1>
+      <div class="photo"><Portrait /></div>
+      <div class="hello">
+        {/* Pictures instead of emoji: Windows has no flag emoji. Kept on the line of the word before. */}
+        <p id="intro">I’m a fullstack developer based in <span class="place">Bali<img src={island} alt="" width="128" height="128" />,</span> currently working remotely for a Singapore <span class="place">company<img src={singapore} alt="" width="128" height="128" />.</span> Outside work hours, I design and build my own apps.</p>
+        <div class="actions">
+          <a class="button" href="#apps">See my apps</a>
+          <a class="button button-outline" href={`mailto:${PERSON.email}`}>Email me</a>
+        </div>
+      </div>
+    </section>
 
-<script>
-  import '../scripts/reveal'
-  import '../scripts/home-nav'
-</script>
+    <section id="about" class="wrap">
+      <h2>About</h2>
+      <p>I build for the web with TypeScript, Vue and React, from the interface down to the server. So far: job listings, car rental, online courses and visa applications.</p>
+      <p>Outside Work Hours is the name I release my own apps under. In Indonesian it’s <span lang="id">Diluar Jam Kerja</span>. They’re small tools that each do one job.</p>
+    </section>
+
+    <section id="apps" class="wrap">
+      <div class="title-row">
+        <h2 class="title">Apps I’ve built</h2>
+        <a class="more" href="/apps">See all apps</a>
+      </div>
+      {apps.filter((a) => a.featured).map((app) => <AppPanel app={app} />)}
+      {apps.filter((a) => !a.featured).map((app) => <AppRow app={app} />)}
+    </section>
+
+    <section id="work" class="wrap">
+      <h2 class="title">Other work</h2>
+      <WorkList work={work} />
+    </section>
+
+    {posts.length > 0 && (
+      <section id="blog" class="wrap">
+        <div class="title-row">
+          <h2 class="title">Blog</h2>
+          <a class="more" href="/blog">Read all posts</a>
+        </div>
+        <PostCards posts={posts} />
+      </section>
+    )}
+
+    <Contact />
+  </main>
+</BlueLayout>
+
+<style>
+  #top {
+    --portrait: min(55vw, 1000px, 100svh - 90px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    /* The header lies over the top of this section */
+    margin-top: -84px;
+    padding-top: clamp(24px, 2vw, 36px);
+    padding-bottom: clamp(28px, 3.6vw, 56px);
+    min-height: calc(var(--portrait) + 90px);
+  }
+  h1 {
+    margin-left: -0.04em;
+    color: var(--blue);
+    font-size: min(12.2vw, 26svh, 236px);
+    line-height: 0.88;
+    letter-spacing: -0.06em;
+  }
+  .photo {
+    position: absolute;
+    right: calc(var(--margin) - 20px);
+    bottom: 0;
+    width: var(--portrait);
+  }
+  .hello {
+    position: relative;
+    width: min(41%, 680px);
+  }
+  #intro {
+    font-size: clamp(23px, 2.2vw, 38px);
+    font-weight: 500;
+    line-height: 1.19;
+    letter-spacing: -0.03em;
+  }
+  .place {
+    white-space: nowrap;
+  }
+  .place img {
+    display: inline;
+    width: auto;
+    height: 1em;
+    margin-left: 0.22em;
+    vertical-align: -0.13em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(24px, 4svh, 56px);
+  }
+
+  #about {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 24px clamp(20px, 2vw, 40px);
+    padding-block: 36px clamp(60px, 8vw, 130px);
+    font-size: clamp(18px, 1.5vw, 23px);
+  }
+  #about::before {
+    content: '';
+    grid-column: 1 / -1;
+    height: 1px;
+    margin-top: -36px;
+    background: var(--line);
+  }
+  #about h2 {
+    font-size: 20px;
+  }
+
+  #apps,
+  #work,
+  #blog {
+    padding-block: clamp(48px, 5vw, 88px);
+  }
+  #apps > :global(article) {
+    margin-top: var(--gap);
+  }
+  .title-row {
+    margin-bottom: clamp(28px, 3.4vw, 56px);
+  }
+  #work .title {
+    margin-bottom: clamp(28px, 3.8vw, 60px);
+  }
+
+  @media (max-width: 899px) {
+    #top {
+      --portrait: clamp(220px, 100svh - 530px, min(96vw, 560px));
+      justify-content: flex-start;
+      gap: 0;
+      margin-top: -20px;
+      padding-top: 0;
+      padding-bottom: 48px;
+      min-height: 0;
+    }
+    h1 {
+      font-size: min(23.6vw, 150px);
+    }
+    .photo {
+      position: static;
+      align-self: center;
+      margin-top: 12px;
+    }
+    .hello {
+      width: auto;
+      max-width: 32em;
+      margin-top: 20px;
+    }
+    .actions > * {
+      flex: 1 0 130px;
+      padding-inline: 16px;
+    }
+    #about {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      padding-block: 24px 56px;
+    }
+    #about::before {
+      margin-top: -24px;
+    }
+  }
+</style>

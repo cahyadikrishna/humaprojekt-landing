@@ -4,6 +4,7 @@
   "description": "Paste the photo numbers your client picked. Photo Helper finds every RAW and JPG on the card and copies just those, without ever overwriting a file.",
   "order": 1,
   "featured": true,
+  "cover": "photo-helper-window.webp",
   "status": "available",
   "platforms": [
     "macos",
@@ -68,66 +69,5 @@
       "install": "windows"
     }
   ],
-  "customPage": true,
-  "showcase": {
-    "display": "desktop",
-    "title": "Photo Helper",
-    "subtitle": "Desktop photo culling app",
-    "tags": [
-      "Electron",
-      "React"
-    ],
-    "accentColor": "rgba(168,85,247,0.08)",
-    "accentGlow": "bg-purple-500/15",
-    "gradientFrom": "from-purple-500",
-    "gradientTo": "to-fuchsia-500",
-    "icon": "photo_library",
-    "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774785464/Screenshot_2026-03-29_at_19.35.16_kigbft.webp",
-    "featureCards": [
-      {
-        "icon": "bolt",
-        "title": "Rapid Culling",
-        "description": "Keyboard-driven workflow to cull thousands of photos.",
-        "iconBg": "bg-purple-100",
-        "iconColor": "text-purple-600",
-        "position": "top-[8%] left-[0%]",
-        "rotation": "-rotate-3"
-      },
-      {
-        "icon": "folder_open",
-        "title": "Batch Export",
-        "description": "One-click copy of selected photos to any folder.",
-        "iconBg": "bg-fuchsia-100",
-        "iconColor": "text-fuchsia-600",
-        "position": "bottom-[12%] right-[0%]",
-        "rotation": "rotate-3"
-      }
-    ],
-    "techCards": [
-      {
-        "icon": "desktop_windows",
-        "label": "Electron",
-        "position": "-translate-y-48 -translate-x-44 md:-translate-x-72",
-        "rotation": "-rotate-6"
-      },
-      {
-        "icon": "code",
-        "label": "React",
-        "position": "-translate-y-48 translate-x-44 md:translate-x-72",
-        "rotation": "rotate-6"
-      },
-      {
-        "icon": "data_object",
-        "label": "Node.js",
-        "position": "translate-y-32 translate-x-52 md:translate-x-80",
-        "rotation": "rotate-12"
-      },
-      {
-        "icon": "image",
-        "label": "Sharp",
-        "position": "translate-y-32 -translate-x-52 md:-translate-x-80",
-        "rotation": "-rotate-12"
-      }
-    ]
-  }
+  "customPage": true
 }

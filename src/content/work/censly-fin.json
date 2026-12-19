@@ -1,56 +1,10 @@
 {
   "order": 5,
-  "display": "mobile",
   "title": "Censly Fin",
-  "subtitle": "Financial Helper",
+  "summary": "Expense logging by Telegram bot",
   "tags": [
     "TypeScript",
     "Supabase"
   ],
-  "accentColor": "rgba(16,185,129,0.08)",
-  "accentGlow": "bg-emerald-500/10",
-  "gradientFrom": "from-emerald-500",
-  "gradientTo": "to-teal-500",
-  "icon": "account_balance",
-  "contentImage": "https://res.cloudinary.com/dhtysfkix/image/upload/v1774805207/IMG_0959_siofof.webp",
-  "featureCards": [
-    {
-      "icon": "trending_up",
-      "title": "Telegram",
-      "description": "Log transactions instantly via Telegram bot.",
-      "iconBg": "bg-emerald-100",
-      "iconColor": "text-emerald-600",
-      "position": "top-[16%] left-[2%]",
-      "rotation": "-rotate-6"
-    },
-    {
-      "icon": "security",
-      "title": "Reporting",
-      "description": "Live financial reports synced to Google Sheets.",
-      "iconBg": "bg-teal-100",
-      "iconColor": "text-teal-600",
-      "position": "bottom-[20%] right-[2%]",
-      "rotation": "rotate-3"
-    }
-  ],
-  "techCards": [
-    {
-      "icon": "database",
-      "label": "Supabase",
-      "position": "-translate-y-44 translate-x-4",
-      "rotation": "-rotate-6"
-    },
-    {
-      "icon": "table_chart",
-      "label": "SpreadSheet",
-      "position": "translate-y-40 translate-x-28",
-      "rotation": "rotate-6"
-    },
-    {
-      "icon": "search",
-      "label": "Google",
-      "position": "-translate-y-16 translate-x-44",
-      "rotation": "rotate-12"
-    }
-  ]
+  "cover": "receipt.webp"
 }

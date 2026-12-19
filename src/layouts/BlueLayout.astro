@@ -1,0 +1,30 @@
+---
+// Blue look: the home page and the blog. Plain CSS, no Tailwind (see AGENTS.md).
+import { Font } from 'astro:assets'
+import Meta from '../components/Meta.astro'
+import { canonicalUrl } from '../lib/app-paths'
+import { getPosts } from '../lib/content'
+import '../styles/blue.css'
+
+interface Props {
+  title: string
+  description: string
+  ogImage?: string
+  ogType?: 'website' | 'article'
+  jsonLd?: object
+  lang?: 'en' | 'id'
+}
+const { ogImage = canonicalUrl('/og.png'), lang = 'en', ...meta } = Astro.props
+const hasFeed = (await getPosts()).length > 0
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Meta {...meta} ogImage={ogImage} />
+    <Font cssVariable="--font-geist" preload />
+    {hasFeed && <link rel="alternate" type="application/rss+xml" title="Cahyadi Krishna" href="/rss.xml" />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

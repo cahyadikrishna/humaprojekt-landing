@@ -11,13 +11,23 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   prefetch: false,
+  markdown: { shikiConfig: { theme: 'github-light-high-contrast' } },
   integrations: [sitemap({ filter: (page) => listed(new URL(page).pathname.replace(/\/$/, '')) })],
   image: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/dhtysfkix/**' }]
   },
-  // Two looks share Inter until the shared design system: the portfolio uses the whole
-  // weight range, Photo Helper three static weights. Each layout loads only its own.
+  // Geist is the blue look's (home page and blog). The other two share Inter: the app pages
+  // use the whole weight range, Photo Helper three static weights. Each layout loads only its own.
   fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Geist',
+      cssVariable: '--font-geist',
+      weights: ['100 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif']
+    },
     {
       provider: fontProviders.fontsource(),
       name: 'Inter',

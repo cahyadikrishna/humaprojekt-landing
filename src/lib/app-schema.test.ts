@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appSchema } from './app-schema'
+import { appSchema, workSchema } from './app-schema'
 
 const minimal = {
   name: 'Tiny',
@@ -29,8 +29,11 @@ describe('appSchema', () => {
     expect(messages({ ...released, version: undefined })).toEqual(['version: an app with downloads needs a version']))
   it('rejects downloads on an app in development', () =>
     expect(messages({ ...released, status: 'in-development' })).toEqual(['downloads: an app in development has no downloads']))
-  it('rejects a featured app without showcase content', () =>
-    expect(messages({ ...minimal, featured: true })).toEqual(['showcase: a featured app needs showcase content']))
+  it('rejects a featured app without a cover', () => {
+    expect(messages({ ...minimal, featured: true })).toEqual(['cover: a featured app needs a cover'])
+    expect(messages({ ...minimal, featured: true, cover: 'tiny.webp' })).toEqual([])
+  })
+  it('rejects the old showcase content', () => expect(messages({ ...minimal, showcase: {} })).toHaveLength(1))
   it('rejects a download for a platform the app does not list', () =>
     expect(messages({ ...released, downloads: [{ ...download, platform: 'windows' }] })).toEqual([
       'downloads.0.platform: not listed in platforms'
@@ -44,4 +47,20 @@ describe('appSchema', () => {
     expect(messages({ ...minimal, sourceUrl: 'http://example.com' })).toHaveLength(1)
     expect(messages({ ...minimal, sorceUrl: 'https://example.com' })).toHaveLength(1)
   })
+})
+
+describe('workSchema', () => {
+  const work = { order: 1, title: 'Site', summary: 'A site', tags: ['Vue'], image: { src: 'https://example.com/a.webp', width: 10, height: 20 } }
+  it('accepts a project with or without a public address', () => {
+    expect(workSchema.safeParse(work).success).toBe(true)
+    expect(workSchema.safeParse({ ...work, url: 'https://example.com' }).success).toBe(true)
+  })
+  it('needs either a screenshot or a drawing', () => {
+    const { image, ...bare } = work
+    expect(workSchema.safeParse({ ...bare, cover: 'tiny.webp' }).success).toBe(true)
+    expect(workSchema.safeParse({ ...work, cover: 'tiny.webp' }).success).toBe(false)
+    expect(workSchema.safeParse(bare).success).toBe(false)
+  })
+  it('rejects the old decoration fields', () =>
+    expect(workSchema.safeParse({ ...work, gradientFrom: 'from-sky-500' }).success).toBe(false))
 })

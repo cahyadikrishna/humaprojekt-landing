@@ -1,128 +1,135 @@
-import { expect, test, type Page } from '@playwright/test'
-import { apps, featured, work } from '../content'
+import { expect, test } from '@playwright/test'
+import { PERSON } from '../../../src/lib/person'
+import { apps, featured, posts, work } from '../content'
 import { expectAccessible, expectNoSidewaysScroll } from '../helpers'
 
-const sections = [...featured.map((a) => a.showcase!.title), ...work.map((w) => w.title)]
-const link = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true })
-// Instant, so tests don't race the smooth scrolling
-const showSection = (page: Page, i: number) =>
-  page.locator('.snap-section').nth(i).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-
-test('shows the person first, then the featured app, then other work', async ({ page }) => {
+test('says who this is and what to do next', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.snap-section').first().locator('h1')).toHaveText('Cahyadi Krishna')
-  await expect(page.locator('h2')).toHaveText(sections)
-  for (const { name } of apps.filter((a) => !a.featured)) await expect(page.locator('body')).not.toContainText(name)
-  await expect(page.locator('body')).not.toContainText('Kayana')
+  await expect(page.locator('h1')).toHaveText('Cahyadi Krishna')
+  await expect(page.locator('#intro')).toHaveText(
+    'I’m a fullstack developer based in Bali, currently working remotely for a Singapore company. Outside work hours, I design and build my own apps.'
+  )
+  await expect(page.getByRole('link', { name: 'See my apps' })).toHaveAttribute('href', '#apps')
+  await expect(page.getByRole('link', { name: 'Email me' }).first()).toHaveAttribute('href', `mailto:${PERSON.email}`)
+  for (const { label, url } of PERSON.profiles) await expect(page.locator('#contact').getByRole('link', { name: label })).toHaveAttribute('href', url)
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id))).toEqual(['top', 'about', 'apps', 'work', ...(posts.length ? ['blog'] : []), 'contact'])
 })
 
-test('the featured app links to its page and to all apps', async ({ page }) => {
+test('the first screen holds the name, the intro and both buttons', async ({ page }) => {
   await page.goto('/')
-  const featured = page.locator('.snap-section', { has: page.getByRole('heading', { name: 'Photo Helper' }) })
-  await expect(featured.getByRole('link', { name: 'View app' })).toHaveAttribute('href', '/apps/owh-photo-helper')
-  await expect(featured.getByRole('link', { name: 'All apps' })).toHaveAttribute('href', '/apps')
+  for (const el of [page.locator('h1'), page.locator('#intro'), page.getByRole('link', { name: 'See my apps' })])
+    await expect(el).toBeInViewport({ ratio: 1 })
 })
 
-test('the nav is three real links and follows the scroll', async ({ page }) => {
+test('shows every app once, the featured ones in full', async ({ page }) => {
   await page.goto('/')
-  const links = page.getByRole('navigation').getByRole('link')
-  await expect(links).toHaveCount(3)
-  await expect(link(page, 'Home')).toHaveAttribute('href', '/')
-  await expect(link(page, 'Apps')).toHaveAttribute('href', '/apps')
-  await expect(link(page, 'Work')).toHaveAttribute('href', '/#work')
-  await expect(link(page, 'Home')).toHaveAttribute('aria-current', 'true')
-  await showSection(page, featured.length + 1)
-  await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
-  await expect(link(page, 'Home')).not.toHaveAttribute('aria-current')
+  const section = page.locator('#apps')
+  await expect(section.getByRole('heading', { level: 3 })).toHaveText([...featured, ...apps.filter((a) => !a.featured)].map((a) => a.name))
+  for (const app of apps) {
+    const card = section.locator(`[data-app="${app.slug}"]`)
+    await expect(card.locator(`a[href="/apps/${app.slug}"]`)).toHaveCount(1)
+    if (!app.featured) await expect(card).toContainText(app.status === 'in-development' ? 'In development' : /Available|Beta/)
+  }
+  const photoHelper = section.locator('[data-app="owh-photo-helper"]')
+  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper/download')
+  await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
+  await expect(section.getByRole('link', { name: 'See all apps' })).toHaveAttribute('href', '/apps')
 })
 
-test('/#work opens on the first work section, also after going back', async ({ page }) => {
+test('lists the other work in order', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#work').getByRole('heading', { level: 3 })).toHaveText(work.map((w) => w.title))
+})
+
+test('never shows an unreleased app’s screenshots', async ({ page }) => {
+  await page.goto('/')
+  const html = await page.content()
+  const ids = apps.filter((a) => a.status === 'in-development').flatMap((a) => a.screenshots ?? []).map((s) => s.src.split('/').at(-1)!.replace(/\.\w+$/, ''))
+  expect(ids.length).toBeGreaterThan(0)
+  for (const id of ids) expect(html).not.toContain(id)
+})
+
+test('/#work opens on the work section, and Back returns there', async ({ page }) => {
   await page.goto('/#work')
-  const firstWork = page.getByRole('heading', { name: work[0].title })
-  await expect(firstWork).toBeInViewport()
-  await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
-  await page.goto('/nope')
-  await page.goBack()
-  await expect(firstWork).toBeInViewport()
-  await expect(link(page, 'Work')).toHaveAttribute('aria-current', 'true')
-})
-
-test('Back from another page returns to the section that was on screen', async ({ page }) => {
-  await page.goto('/')
-  await showSection(page, 1)
-  const app = page.getByRole('heading', { name: 'Photo Helper' })
-  await expect(app).toBeInViewport()
+  const heading = page.locator('#work h2')
+  await expect(heading).toBeInViewport()
   await page.waitForTimeout(400)
   await page.goto('/nope')
   await page.goBack()
-  await expect(app).toBeInViewport()
+  await expect(heading).toBeInViewport()
 })
 
-test('Back after following Work in the nav returns to the top', async ({ page }) => {
+test('tells search engines whose page this is', async ({ page }) => {
   await page.goto('/')
-  await link(page, 'Work').click()
-  await expect(page.getByRole('heading', { name: work[0].title })).toBeInViewport()
-  await page.waitForTimeout(400)
-  await page.goBack()
-  await expect(page.locator('h1')).toBeInViewport()
-  await expect(link(page, 'Home')).toHaveAttribute('aria-current', 'true')
-  await page.goForward()
-  await expect(page.getByRole('heading', { name: work[0].title })).toBeInViewport()
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+  expect(ld).toMatchObject({ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: PERSON.name } })
 })
 
-// Small laptops, a small phone, and a phone on its side
-for (const [width, height] of [[1366, 625], [1280, 600], [375, 553], [320, 568], [844, 390]]) {
-  test(`the nav never covers the app buttons at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
-    await showSection(page, 1)
-    const button = page.locator('.snap-section').nth(1).getByRole('link', { name: 'View app' })
-    if (height < 500) await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    const [b, nav] = [(await button.boundingBox())!, (await page.getByRole('navigation').boundingBox())!]
-    expect(b.y).toBeGreaterThanOrEqual(0)
-    expect(b.y + b.height).toBeLessThanOrEqual(nav.y)
-    await button.click()
-    await expect(page).toHaveURL(/\/apps\/owh-photo-helper$/)
-  })
-}
+test('the menu links to every section', async ({ page, isMobile }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation')
+  if (isMobile) await nav.getByText('Menu').click()
+  for (const [name, href] of [['About', '/#about'], ['Apps', '/#apps'], ['Work', '/#work'], ['Contact', '/#contact']])
+    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+  await nav.getByRole('link', { name: 'Work', exact: true }).click()
+  await expect(page.locator('#work h2')).toBeInViewport()
+  if (isMobile) await expect(nav.getByRole('link', { name: 'Work', exact: true })).toBeHidden()
+})
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
-  test('every section is readable', async ({ page }) => {
+  test('the menu still opens', async ({ page, isMobile }) => {
     await page.goto('/')
-    const reveals = page.locator('[data-reveal]')
-    expect(await reveals.count()).toBe(sections.length * 2)
-    for (const el of await reveals.all()) await expect(el).toHaveCSS('opacity', '1')
+    const nav = page.getByRole('navigation')
+    if (isMobile) await nav.getByText('Menu').click()
+    await expect(nav.getByRole('link', { name: 'Apps', exact: true })).toBeVisible()
   })
 })
 
-test.describe('reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' })
-  test('nothing keeps moving, and content still appears', async ({ page }) => {
+for (const width of [320, 375, 768, 900, 1024, 1440, 1920])
+  test(`fits a ${width}px wide screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
-    for (let i = 0; i <= sections.length; i++) {
-      await showSection(page, i)
-      if (i > 0) await expect(page.locator('.snap-section').nth(i).locator('[data-reveal]').first()).toHaveCSS('opacity', '1')
-    }
-    // Short colour transitions may still finish; floating or looping motion never would
-    await expect
-      .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length))
-      .toBe(0)
+    await expectNoSidewaysScroll(page)
+    // Text may not run out of its own box either, which clipping would hide
+    // (the folder tab has a drawn corner outside its box)
+    const cut = await page.locator('h1, h2, h3, p:not(.tab), a').evaluateAll((els) => els.filter((e) => e.checkVisibility() && e.clientWidth && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))
+    expect(cut).toEqual([])
   })
-})
 
-test('no console errors, no sideways scroll, no serious accessibility problems', async ({ page }) => {
+test('no console errors, no serious accessibility problems', async ({ page }) => {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('pageerror', (e) => errors.push(e.message))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  for (let i = 0; i <= sections.length; i++) {
-    await showSection(page, i)
-    await page.waitForTimeout(150)
-  }
-  await expectNoSidewaysScroll(page)
   await expectAccessible(page)
   expect(errors).toEqual([])
+})
+
+test('button labels stay on one line on the smallest phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/')
+  const lines = await page.locator('.button').evaluateAll((all) =>
+    all.map((button) => {
+      const text = document.createRange()
+      text.selectNodeContents(button)
+      return new Set([...text.getClientRects()].map((r) => r.top)).size
+    })
+  )
+  expect(lines.length).toBeGreaterThan(0)
+  expect(new Set(lines)).toEqual(new Set([1]))
+})
+
+test('Censly Fin shows a drawing instead of a screenshot', async ({ page }) => {
+  await page.goto('/')
+  const row = page.locator('#work li').filter({ hasText: 'Censly Fin' })
+  await expect(row.locator('img')).toHaveCount(1)
+  await expect(row.locator('img')).toHaveAttribute('src', /receipt/)
+})
+
+test('the project choices have a group name', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones have no previews to choose')
+  await page.goto('/')
+  await expect(page.getByRole('radiogroup', { name: 'Projects' }).getByRole('radio')).toHaveCount(work.length)
 })

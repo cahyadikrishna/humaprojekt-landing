@@ -1,0 +1,96 @@
+---
+// Any app that isn't featured.
+import { appPath, platformList } from '../../lib/app-paths'
+import type { App } from '../../lib/app-schema'
+import receipt from '../../assets/home/receipt.webp'
+
+interface Props {
+  app: App
+}
+const { app } = Astro.props
+const status = { available: 'Available', beta: 'Beta', 'in-development': 'In development' }[app.status]
+// Dotted art stands in for screenshots
+const art = { receipt_long: receipt }[app.symbol]
+---
+<article data-app={app.slug}>
+  <div>
+    <h3><a href={appPath(app.slug)}>{app.name}</a></h3>
+    <p>{app.description}</p>
+  </div>
+  <p class="status">{status} for {platformList(app.platforms)}</p>
+  {art && <img src={art.src} width={art.width} height={art.height} alt="" loading="lazy" />}
+</article>
+
+<style>
+  article {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 12px clamp(24px, 4vw, 64px);
+    min-height: 200px;
+    padding: clamp(24px, 2.8vw, 40px) clamp(20px, 2.5vw, 36px);
+    overflow: hidden;
+    border-radius: clamp(20px, 2vw, 28px);
+    background: var(--pale);
+  }
+  h3 {
+    color: var(--blue);
+    font-size: clamp(30px, 2.8vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  a {
+    text-decoration: none;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  article:hover a {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  article:has(a:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  div p {
+    max-width: 24em;
+    margin-top: 14px;
+  }
+  .status {
+    padding-top: 0.4em;
+    font-weight: 500;
+  }
+  img {
+    position: absolute;
+    top: -20px;
+    right: 3%;
+    width: 240px;
+    height: auto;
+  }
+  article:has(img) .status {
+    padding-right: 240px;
+  }
+  @media (max-width: 899px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    article:has(img) {
+      padding-right: 130px;
+    }
+    article:has(img) .status {
+      padding-right: 0;
+    }
+    img {
+      top: 16px;
+      right: -10px;
+      width: 140px;
+    }
+  }
+</style>

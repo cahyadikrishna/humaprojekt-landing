@@ -1,0 +1,63 @@
+---
+// The portrait in dots and letters. Hover, tap or Enter fades in the real photo.
+import dots from '../../assets/home/portrait-dots.webp'
+import photo from '../../assets/home/portrait-photo.webp'
+import { PERSON } from '../../lib/person'
+---
+{/* Both served as drawn: resizing would blur the dots */}
+<div class="portrait">
+  <img data-dots src={dots.src} width={dots.width} height={dots.height} alt={PERSON.name} fetchpriority="high" />
+  <img data-photo src={photo.src} width={photo.width} height={photo.height} alt="" fetchpriority="low" />
+  {/* Useless without JavaScript, which shows it */}
+  <button hidden type="button" aria-pressed="false" aria-label="Show the real photo"></button>
+</div>
+
+<script>
+  import '../../scripts/portrait'
+</script>
+
+<style>
+  .portrait {
+    position: relative;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  [data-photo] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  /* Covers the head and shoulders, not the empty corners */
+  button {
+    position: absolute;
+    inset: 5% 8% 0;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    cursor: pointer;
+  }
+  .portrait[data-real] [data-photo] {
+    opacity: 1;
+  }
+  .portrait[data-real] [data-dots] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    img {
+      transition: opacity 0.35s ease-out;
+    }
+    [data-dots] {
+      animation: print 0.9s steps(36) both;
+    }
+    @keyframes print {
+      from {
+        clip-path: inset(0 0 100%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+</style>

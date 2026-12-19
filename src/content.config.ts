@@ -1,12 +1,15 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { appSchema, workSchema } from './lib/app-schema'
+import { postSchema } from './lib/posts'
 
-// APPS_FIXTURES=1 adds fake apps that exercise the standard pages in tests
+const fixtures = process.env.APPS_FIXTURES === '1'
+
+// APPS_FIXTURES=1 adds the fake apps and posts in tests/fixtures/
 const apps = defineCollection({
   loader: glob({
     base: '.',
-    pattern: ['src/content/apps/*.json', ...(process.env.APPS_FIXTURES === '1' ? ['tests/fixtures/apps/*.json'] : [])],
+    pattern: ['src/content/apps/*.json', ...(fixtures ? ['tests/fixtures/apps/*.json'] : [])],
     generateId: ({ entry }) => entry.split('/').at(-1)!.replace(/\.json$/, '')
   }),
   schema: appSchema
@@ -17,4 +20,13 @@ const work = defineCollection({
   schema: workSchema
 })
 
-export const collections = { apps, work }
+const blog = defineCollection({
+  loader: glob({
+    base: '.',
+    pattern: ['src/content/blog/*.md', ...(fixtures ? ['tests/fixtures/blog/*.md'] : [])],
+    generateId: ({ entry }) => entry.split('/').at(-1)!.replace(/\.md$/, '')
+  }),
+  schema: postSchema
+})
+
+export const collections = { apps, work, blog }
