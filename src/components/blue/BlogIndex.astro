@@ -11,9 +11,9 @@ const posts = await getPosts()
   <Header showName />
   <main>
     <div class="wrap page">
-      <h1 class="title">Blog</h1>
+      <h1 class="title print">Blog</h1>
       {posts.map((post) => (
-        <article lang={post.lang}>
+        <article class="print" lang={post.lang}>
           <time datetime={isoDay(post.date)}>{formatDate(post.date, post.lang)}</time>
           <div>
             <h2><a href={postPath(post.slug)}>{post.title}</a></h2>

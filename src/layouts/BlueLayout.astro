@@ -27,5 +27,8 @@ const hasFeed = (await getPosts()).length > 0
   </head>
   <body>
     <slot />
+    <script>
+      import '../scripts/print'
+    </script>
   </body>
 </html>

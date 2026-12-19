@@ -170,8 +170,53 @@ img {
   outline-color: var(--white);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Motion: things print in, top to bottom in steps, like the portrait. The boxes reach past
+   the element so that letters and outlines outside it aren't cut. */
+@keyframes print {
+  from {
+    clip-path: inset(-20% -5% 100%);
+  }
+  to {
+    clip-path: inset(-20% -5%);
+  }
+}
+
+@keyframes print-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  .print {
+    animation: print 0.7s steps(16) var(--delay, 0s) backwards;
+  }
+
+  .print.up {
+    animation-name: print-up;
+  }
+
+  /* Set by print.ts until the element is in view */
+  .print[data-wait] {
+    clip-path: inset(0 0 100%);
+    animation: none;
+  }
+
+  /* Pages blend into each other, and an app's name moves to its place on the next page */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.35s;
   }
 }

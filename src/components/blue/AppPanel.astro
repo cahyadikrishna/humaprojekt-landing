@@ -12,11 +12,11 @@ const { app } = Astro.props
 // The schema requires a cover for featured apps
 const cover = getCover(app.cover!)
 ---
-<article data-app={app.slug} class="on-blue">
+<article data-app={app.slug} class="on-blue print">
   <p class="tab">{app.status === 'available' ? `${platformList(app.platforms)}, free` : availability(app)}</p>
   <div class="body">
     <div class="text">
-      <h3>{app.name}</h3>
+      <h3 style={`view-transition-name: app-${app.slug}`}>{app.name}</h3>
       <p>{app.description}</p>
       <div class="actions">
         {app.downloads.length > 0 && <a class="button" href={downloadPath(app.slug)}>Download</a>}
@@ -66,6 +66,7 @@ const cover = getCover(app.cover!)
     padding: 0 clamp(20px, 2.5vw, 36px);
     border-radius: 0 var(--radius) var(--radius) var(--radius);
     background: var(--blue);
+    overflow: hidden;
   }
   .text {
     display: flex;
@@ -100,6 +101,16 @@ const cover = getCover(app.cover!)
   .window img {
     width: 100%;
     height: auto;
+  }
+  /* Sits a little low, and rises when the panel is pointed at */
+  @media (prefers-reduced-motion: no-preference) {
+    .window {
+      translate: 0 14px;
+      transition: translate 0.35s ease-out;
+    }
+    article:hover .window {
+      translate: 0;
+    }
   }
   @media (max-width: 899px) {
     .body {

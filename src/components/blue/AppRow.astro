@@ -11,9 +11,9 @@ const { app } = Astro.props
 // Dotted art stands in for screenshots
 const art = app.cover && getCover(app.cover)
 ---
-<article data-app={app.slug}>
+<article data-app={app.slug} class="print">
   <div>
-    <h3><a href={appPath(app.slug)}>{app.name}</a></h3>
+    <h3 style={`view-transition-name: app-${app.slug}`}><a href={appPath(app.slug)}>{app.name}</a></h3>
     <p>{app.description}</p>
   </div>
   <p class="status">{availability(app)}</p>
@@ -71,6 +71,15 @@ const art = app.cover && getCover(app.cover)
     right: 3%;
     width: 240px;
     height: auto;
+  }
+  /* Pointing at the row pulls the drawing out further */
+  @media (prefers-reduced-motion: no-preference) {
+    img {
+      transition: translate 0.35s steps(6);
+    }
+    article:hover img {
+      translate: 0 18px;
+    }
   }
   article:has(img) .status {
     padding-right: 240px;

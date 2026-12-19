@@ -99,6 +99,11 @@ const here = (href: string) => (canonicalUrl(href) === canonicalUrl(Astro.url.pa
     background: var(--blue);
     color: var(--white);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] ul {
+      animation: print 0.25s steps(8);
+    }
+  }
   details[open] summary {
     color: var(--white);
   }

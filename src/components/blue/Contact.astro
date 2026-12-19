@@ -4,10 +4,10 @@ import { PUBLISHER } from '../../lib/app-jsonld'
 import { PERSON } from '../../lib/person'
 ---
 <section id="contact" lang="en">
-  <div class="edge" style={`background-image: url(${edge.src})`}></div>
+  <div class="edge print up" style={`background-image: url(${edge.src})`}></div>
   <div class="blue on-blue">
     <div class="wrap">
-      <h2>Let’s talk.</h2>
+      <h2 class="print">Let’s talk.</h2>
       <div class="ways">
         <a class="button" href={`mailto:${PERSON.email}`}>Email me</a>
         <ul>{PERSON.profiles.map((p) => <li><a href={p.url} rel="me">{p.label}</a></li>)}</ul>

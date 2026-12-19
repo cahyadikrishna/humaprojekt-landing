@@ -24,26 +24,26 @@ const posts = (await getPosts()).slice(0, 3)
   <Header />
   <main>
     <section id="top" class="wrap">
-      <h1>Cahyadi <br />Krishna</h1>
+      <h1 class="print">Cahyadi <br />Krishna</h1>
       <div class="photo"><Portrait /></div>
       <div class="hello">
         {/* Pictures instead of emoji: Windows has no flag emoji. Kept on the line of the word before. */}
-        <p id="intro">I’m a fullstack developer based in <span class="place">Bali<img src={island} alt="" width="128" height="128" />,</span> currently working remotely for a Singapore <span class="place">company<img src={singapore} alt="" width="128" height="128" />.</span> Outside work hours, I design and build my own apps.</p>
-        <div class="actions">
+        <p id="intro" class="print" style="--delay: 0.15s">I’m a fullstack developer based in <span class="place">Bali<img src={island} alt="" width="128" height="128" />,</span> currently working remotely for a Singapore <span class="place">company<img src={singapore} alt="" width="128" height="128" />.</span> Outside work hours, I design and build my own apps.</p>
+        <div class="actions print" style="--delay: 0.25s">
           <a class="button" href="#apps">See my apps</a>
           <a class="button button-outline" href={`mailto:${PERSON.email}`}>Email me</a>
         </div>
       </div>
     </section>
 
-    <section id="about" class="wrap">
+    <section id="about" class="wrap print">
       <h2>About</h2>
       <p>I build for the web with TypeScript, Vue and React, from the interface down to the server. So far: job listings, car rental, online courses and visa applications.</p>
       <p>Outside Work Hours is the name I release my own apps under. In Indonesian it’s <span lang="id">Diluar Jam Kerja</span>. They’re small tools that each do one job.</p>
     </section>
 
     <section id="apps" class="wrap">
-      <div class="title-row">
+      <div class="title-row print">
         <h2 class="title">Apps I’ve built</h2>
         <a class="more" href="/apps">See all apps</a>
       </div>
@@ -52,13 +52,13 @@ const posts = (await getPosts()).slice(0, 3)
     </section>
 
     <section id="work" class="wrap">
-      <h2 class="title">Other work</h2>
+      <h2 class="title print">Other work</h2>
       <WorkList work={work} />
     </section>
 
     {posts.length > 0 && (
       <section id="blog" class="wrap">
-        <div class="title-row">
+        <div class="title-row print">
           <h2 class="title">Blog</h2>
           <a class="more" href="/blog">Read all posts</a>
         </div>
