@@ -7,6 +7,5 @@
   "cover": "photo-helper-window.webp",
   "status": "beta",
   "platforms": ["web"],
-  "symbol": "bolt",
   "openUrl": "https://fixture.example/web"
 }

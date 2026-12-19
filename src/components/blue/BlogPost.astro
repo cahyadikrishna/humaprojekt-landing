@@ -20,9 +20,9 @@ const words = { en: { by: 'By', updated: 'updated' }, id: { by: 'Oleh', updated:
   <main>
     <article class="wrap">
       <header>
-        <h1>{post.title}</h1>
-        <p class="lead">{post.description}</p>
-        <p class="by">
+        <h1 class="print">{post.title}</h1>
+        <p class="lead print" style="--delay: 0.1s">{post.description}</p>
+        <p class="by print" style="--delay: 0.15s">
           {words.by} <a href="/" rel="author">{PERSON.name}</a>, <time datetime={isoDay(post.date)}>{formatDate(post.date, post.lang)}</time>{post.updated && <>, {words.updated} <time datetime={isoDay(post.updated)}>{formatDate(post.updated, post.lang)}</time></>}
         </p>
       </header>
@@ -46,14 +46,6 @@ const words = { en: { by: 'By', updated: 'updated' }, id: { by: 'Oleh', updated:
     font-size: clamp(40px, 6vw, 104px);
     line-height: 0.98;
     letter-spacing: -0.05em;
-  }
-  .lead {
-    max-width: 30em;
-    margin-top: clamp(20px, 2.4vw, 40px);
-    font-size: clamp(21px, 1.9vw, 32px);
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
   }
   .by {
     margin-top: 24px;

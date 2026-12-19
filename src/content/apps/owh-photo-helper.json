@@ -10,8 +10,6 @@
     "macos",
     "windows"
   ],
-  "symbol": "photo_library",
-  "icon": "/apps/owh-photo-helper/favicon.svg",
   "version": "1.0.2",
   "releaseNotesUrl": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/tag/v1.0.2",
   "installNote": "The app still installs as “Kayana Photo Helper”. It is the same app.",

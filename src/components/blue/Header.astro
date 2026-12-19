@@ -1,28 +1,30 @@
 ---
 // The menu of the home page and the blog. Phones get a Menu button that needs no JavaScript.
 import { getPosts } from '../../lib/content'
+import { canonicalUrl } from '../../lib/app-paths'
 import { PERSON } from '../../lib/person'
 
 interface Props {
-  // Pages other than the home page show the name, as the way back
+  // Pages other than the home page show the name, as the way back, and link to /apps
   showName?: boolean
 }
 const { showName = false } = Astro.props
 const links = [
   { label: 'About', href: '/#about' },
-  { label: 'Apps', href: '/#apps' },
+  { label: 'Apps', href: showName ? '/apps' : '/#apps' },
   { label: 'Work', href: '/#work' },
   ...((await getPosts()).length ? [{ label: 'Blog', href: '/blog' }] : []),
   { label: 'Contact', href: '/#contact' }
 ]
+const here = (href: string) => (canonicalUrl(href) === canonicalUrl(Astro.url.pathname) ? 'page' : undefined)
 ---
 <header class="wrap" lang="en">
   {showName && <a class="name" href="/">{PERSON.name}</a>}
   <nav aria-label="Main">
-    <ul class="wide">{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    <ul class="wide">{links.map((l) => <li><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul>
     <details>
       <summary>Menu</summary>
-      <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      <ul>{links.map((l) => <li><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul>
     </details>
   </nav>
 </header>
@@ -77,6 +79,9 @@ const links = [
     color: var(--blue);
     text-decoration: underline;
   }
+  .wide [aria-current] {
+    color: var(--blue);
+  }
   details {
     display: none;
   }
@@ -93,6 +98,11 @@ const links = [
     padding: 76px var(--margin) 24px;
     background: var(--blue);
     color: var(--white);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] ul {
+      animation: print 0.25s steps(8);
+    }
   }
   details[open] summary {
     color: var(--white);

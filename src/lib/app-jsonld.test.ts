@@ -6,7 +6,7 @@ import { PERSON_ID } from './person'
 it('links the publisher of an app to the person behind it', () => {
   const app = appSchema.parse({
     name: 'Tiny', summary: 'A tiny app', description: 'A tiny app.', order: 1, featured: false,
-    status: 'beta', platforms: ['macos'], symbol: 'bolt'
+    status: 'beta', platforms: ['macos']
   })
   expect(appJsonLd({ slug: 'tiny', ...app }).publisher).toEqual({
     '@type': 'Organization',

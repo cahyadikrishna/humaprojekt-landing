@@ -15,8 +15,9 @@ pnpm validate                           # every check; run before pushing
 1. Create `src/content/apps/<slug>.json`. The file name becomes the URL, so treat it as
    permanent. `src/lib/app-schema.ts` documents and checks every field.
 2. That gives you the `/apps` listing, a details page and, if it has `downloads`, a
-   download page. `featured: true` also puts it in a large panel on the home page (needs a
-   `cover`, a picture in `src/assets/home/`).
+   download page. `featured: true` shows it as a large panel on the home page and `/apps`,
+   and needs a `cover`, a picture in `src/assets/home/`. Other apps get a row, where a `cover`
+   is optional.
 3. For pages of its own, set `customPage: true` and add `src/pages/apps/<slug>/index.astro`,
    plus `download.astro` if it has `downloads`. Photo Helper is the example.
 

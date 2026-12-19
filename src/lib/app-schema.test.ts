@@ -8,8 +8,7 @@ const minimal = {
   order: 1,
   featured: false,
   status: 'in-development',
-  platforms: ['macos'],
-  symbol: 'bolt'
+  platforms: ['macos']
 }
 const download = { platform: 'macos', label: '.dmg', url: 'https://example.com/tiny-1.0.0.dmg', sizeBytes: 1000000 }
 const released = { ...minimal, status: 'available', version: '1.0.0', downloads: [download] }

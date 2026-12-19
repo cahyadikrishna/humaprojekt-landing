@@ -18,7 +18,7 @@ const size = ({ width, height }: Screenshot) => {
   return { width: w, height: Math.round(w * Math.min(height / width, 1.5)) }
 }
 ---
-<div role="radiogroup" aria-label="Projects">
+<div class="print" role="radiogroup" aria-label="Projects">
   <ul>
     {work.map((item, i) => (
       <li>
@@ -127,6 +127,11 @@ const size = ({ width, height }: Screenshot) => {
     }
     :checked ~ .preview {
       visibility: visible;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :checked ~ .preview {
+        animation: print 0.4s steps(12);
+      }
     }
     .preview img {
       position: absolute;

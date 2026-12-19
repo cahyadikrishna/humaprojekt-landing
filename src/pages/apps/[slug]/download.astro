@@ -1,8 +1,9 @@
 ---
 // Standard download page, only for apps that have installers
-import BottomNav from '../../../components/site/BottomNav.astro'
-import InstallerCard from '../../../components/site/InstallerCard.astro'
-import SiteLayout from '../../../layouts/SiteLayout.astro'
+import Contact from '../../../components/blue/Contact.astro'
+import Header from '../../../components/blue/Header.astro'
+import InstallerCard from '../../../components/blue/InstallerCard.astro'
+import BlueLayout from '../../../layouts/BlueLayout.astro'
 import { appPath } from '../../../lib/app-paths'
 import type { App } from '../../../lib/app-schema'
 import { getApps } from '../../../lib/content'
@@ -17,20 +18,47 @@ interface Props {
 }
 const { app } = Astro.props
 ---
-<SiteLayout title={`Download ${app.name} | Outside Work Hours`} description={`Download ${app.name}. ${app.summary}.`}>
-  <div class="mx-auto max-w-5xl px-5 pt-10 pb-32 md:pt-16">
-    <header class="max-w-2xl">
-      <a href={appPath(app.slug)} class="inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline">About {app.name}</a>
-      <h1 class="mt-8 text-4xl font-black tracking-tight md:text-6xl">Download {app.name}</h1>
-      <div class="mt-4 flex flex-wrap items-center gap-x-6 text-on-surface-variant">
-        <p>Version {app.version}</p>
-        {app.releaseNotesUrl && <a href={app.releaseNotesUrl} class="inline-flex min-h-11 items-center font-bold text-primary hover:underline">Release notes</a>}
+<BlueLayout title={`Download ${app.name} | Outside Work Hours`} description={`Download ${app.name}. ${app.summary}.`}>
+  <Header showName />
+  <main>
+    <div class="wrap page">
+      <a class="more" href={appPath(app.slug)}>About {app.name}</a>
+      <h1 class="title print">Download {app.name}</h1>
+      <p class="version print" style="--delay: 0.1s">
+        Version {app.version}
+        {app.releaseNotesUrl && <a class="more" href={app.releaseNotesUrl}>Release notes</a>}
+      </p>
+      {app.installNote && <p class="lead print" style="--delay: 0.1s">{app.installNote}</p>}
+      <div class="cards">
+        {app.downloads.map((download) => <InstallerCard app={app} download={download} />)}
       </div>
-      {app.installNote && <p class="mt-4">{app.installNote}</p>}
-    </header>
-    <div class="mt-12 grid items-start gap-5 md:grid-cols-2">
-      {app.downloads.map((download) => <InstallerCard app={app} download={download} />)}
     </div>
-  </div>
-  <BottomNav slot="nav" current="apps" />
-</SiteLayout>
+    <Contact />
+  </main>
+</BlueLayout>
+
+<style>
+  h1 {
+    margin-top: clamp(24px, 3vw, 48px);
+  }
+  .version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    margin-top: 20px;
+    font-size: 20px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
+    margin-top: clamp(36px, 4vw, 64px);
+  }
+  @media (max-width: 899px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-// Blue look: the home page and the blog. Plain CSS, no Tailwind (see AGENTS.md).
+// Every page but Photo Helper's, which has its own layout (see AGENTS.md).
 import { Font } from 'astro:assets'
 import Meta from '../components/Meta.astro'
 import { canonicalUrl } from '../lib/app-paths'
@@ -11,6 +11,7 @@ interface Props {
   description: string
   ogImage?: string
   ogType?: 'website' | 'article'
+  noindex?: boolean
   jsonLd?: object
   lang?: 'en' | 'id'
 }
@@ -26,5 +27,8 @@ const hasFeed = (await getPosts()).length > 0
   </head>
   <body>
     <slot />
+    <script>
+      import '../scripts/print'
+    </script>
   </body>
 </html>

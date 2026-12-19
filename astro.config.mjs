@@ -16,8 +16,7 @@ export default defineConfig({
   image: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/dhtysfkix/**' }]
   },
-  // Geist is the blue look's (home page and blog). The other two share Inter: the app pages
-  // use the whole weight range, Photo Helper three static weights. Each layout loads only its own.
+  // Geist is the blue look's, the others are Photo Helper's. Each layout loads only its own.
   fonts: [
     {
       provider: fontProviders.fontsource(),
@@ -27,15 +26,6 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif']
-    },
-    {
-      provider: fontProviders.fontsource(),
-      name: 'Inter',
-      cssVariable: '--font-inter-site',
-      weights: ['100 900'],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif']
     },
     {
       provider: fontProviders.fontsource(),

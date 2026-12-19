@@ -8,9 +8,8 @@ const DIST = 'dist'
 const KB = 1024
 // Gzipped, per page
 const PAGE = { js: 12 * KB, css: 20 * KB, html: 35 * KB }
-// Raw, per file. The portfolio loads Inter's whole weight range in one file.
+// Raw, per file
 const FONT = 40 * KB
-const SITE_FONT = 120 * KB
 const PUBLIC_IMAGE = 120 * KB
 const GENERATED_IMAGE = 250 * KB
 
@@ -53,8 +52,7 @@ for (const page of files.filter((f) => f.endsWith('.html')).sort()) {
   check(`${page} JS`, total(js) + gz(inline('script')), PAGE.js)
   check(`${page} CSS`, total(css) + gz(inline('style')), PAGE.css)
   check(`${page} HTML`, gz(html), PAGE.html)
-  const photoHelper = page.startsWith('apps/owh-photo-helper')
-  for (const f of used) if (/\.woff2?$/.test(f)) check(`${page} font ${basename(f)}`, read(f).length, photoHelper ? FONT : SITE_FONT)
+  for (const f of used) if (/\.woff2?$/.test(f)) check(`${page} font ${basename(f)}`, read(f).length, FONT)
 }
 
 for (const f of files.filter((f) => ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.ico', '.svg'].includes(extname(f))))

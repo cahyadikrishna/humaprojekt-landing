@@ -7,7 +7,7 @@ const DOWNLOAD = '/apps/fixture-desktop/download'
 test('details lead to the download page', async ({ page }) => {
   await page.goto('/apps/fixture-desktop')
   for (const name of ['Features', 'FAQ']) await expect(page.getByRole('heading', { name })).toBeVisible()
-  await expect(page.getByText('Beta', { exact: true })).toBeVisible()
+  await expect(page.getByText('Beta for macOS and Windows')).toBeVisible()
   // Install help belongs on the download page
   await expect(page.getByText('Mac warning?')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://fixture.example/source')

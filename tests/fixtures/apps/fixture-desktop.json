@@ -6,7 +6,6 @@
   "featured": false,
   "status": "beta",
   "platforms": ["macos", "windows"],
-  "symbol": "bolt",
   "version": "2.3.4",
   "releaseNotesUrl": "https://fixture.example/notes",
   "installNote": "A note to read before installing.",
