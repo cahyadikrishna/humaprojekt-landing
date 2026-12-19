@@ -1,44 +1,50 @@
 ---
-import AppPanel from '../../components/blue/AppPanel.astro'
-import AppRow from '../../components/blue/AppRow.astro'
+import AppCard from '../../components/blue/AppCard.astro'
 import Contact from '../../components/blue/Contact.astro'
 import Header from '../../components/blue/Header.astro'
 import BlueLayout from '../../layouts/BlueLayout.astro'
 import { getApps } from '../../lib/content'
 
-const apps = await getApps()
-const groups = [
-  { title: 'Out now', apps: apps.filter((a) => a.status !== 'in-development') },
-  { title: 'In the works', apps: apps.filter((a) => a.status === 'in-development') }
-].filter((group) => group.apps.length)
+// What you can use today comes first
+const all = await getApps()
+const apps = [...all.filter((a) => a.status !== 'in-development'), ...all.filter((a) => a.status === 'in-development')]
 ---
 <BlueLayout title="Apps | Cahyadi Krishna" description="Apps Cahyadi Krishna builds outside work hours, free to use.">
   <Header showName />
   <main>
     <div class="wrap page">
-      <h1 class="title print">Apps</h1>
-      <p class="lead print" style="--delay: 0.1s">Apps I build outside work hours, free to use.</p>
-      {groups.map((group) => (
-        <section>
-          <h2 class="print">{group.title}</h2>
-          {group.apps.map((app) => (app.featured ? <AppPanel app={app} /> : <AppRow app={app} />))}
-        </section>
-      ))}
+      <div class="top">
+        <h1 class="title print">Apps</h1>
+        <p class="lead print" style="--delay: 0.1s">Small tools I build outside work hours. Free to use, each one does one job.</p>
+      </div>
+      <div class="cards">
+        {apps.map((app, i) => <AppCard app={app} number={i + 1} />)}
+      </div>
     </div>
     <Contact />
   </main>
 </BlueLayout>
 
 <style>
-  section {
-    margin-top: clamp(44px, 5vw, 88px);
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+    margin-top: clamp(32px, 4vw, 64px);
   }
-  h2 {
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    font-size: 20px;
-  }
-  section > :global(article) {
-    margin-top: var(--gap);
+  @media (min-width: 900px) {
+    .top,
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .top {
+      align-items: end;
+    }
+    .lead {
+      max-width: 24em;
+      margin: 0 0 0.35em;
+    }
   }
 </style>

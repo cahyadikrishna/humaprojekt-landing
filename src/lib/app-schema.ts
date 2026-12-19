@@ -28,10 +28,14 @@ export const appSchema = z
     summary: z.string(),
     // A sentence or two, for the details page and search results
     description: z.string(),
+    // What it's about or who it's for, in a word or two
+    kind: z.string().optional(),
+    // A square SVG in src/assets/icons/. Without one, the first letter of the name stands in.
+    icon: z.string().optional(),
     order: z.number(),
     // Featured apps get a large panel on the home page, the others a row
     featured: z.boolean(),
-    // A file in src/assets/home/: the window in a featured app's panel, or the drawing in a row
+    // A file in src/assets/home/: a featured app's window, or another app's drawing
     cover: z.string().optional(),
     status: z.enum(['available', 'beta', 'in-development']),
     platforms: z.array(platform).min(1),

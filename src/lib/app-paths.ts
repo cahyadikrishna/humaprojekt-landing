@@ -18,6 +18,9 @@ export const platformList = (platforms: PlatformId[]) =>
 
 const STATUS = { available: 'Available', beta: 'Beta', 'in-development': 'In development' } as const
 
+// On a tag, next to the platforms
+export const STATUS_LABELS = { ...STATUS, available: 'Out now' } as const
+
 // "Beta for macOS and Windows"
 export const availability = (app: { status: keyof typeof STATUS; platforms: PlatformId[] }) =>
   `${STATUS[app.status]} for ${platformList(app.platforms)}`

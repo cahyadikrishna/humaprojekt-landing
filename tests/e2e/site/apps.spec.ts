@@ -6,18 +6,17 @@ test('/apps lists every app with its status and platforms', async ({ page, isMob
   await page.goto('/apps')
   await expect(page).toHaveTitle('Apps | Cahyadi Krishna')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://www.cahyadikrishna.com/apps')
-  await expect(page.getByText('Apps I build outside work hours, free to use.')).toBeVisible()
+  await expect(page.getByText('Small tools I build outside work hours.')).toBeVisible()
 
-  const group = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
   await expect(page.locator('[data-app]')).toHaveCount(apps.length)
-  const photoHelper = group('Out now').locator('[data-app="owh-photo-helper"]')
+  const photoHelper = page.locator('[data-app="owh-photo-helper"]')
   await expect(photoHelper.getByRole('heading', { name: 'Photo Helper' })).toBeVisible()
-  await expect(photoHelper.getByText('macOS and Windows, free')).toBeVisible()
+  await expect(photoHelper.getByRole('listitem')).toHaveText(['Out now', 'macOS', 'Windows'])
   await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper/download')
   await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
-  const censly = group('In the works').locator('[data-app="censly-expense-app"]')
-  await expect(censly.getByText('In development for Android and iOS')).toBeVisible()
-  await expect(censly.getByRole('link', { name: 'Censly Expense App' })).toHaveAttribute('href', '/apps/censly-expense-app')
+  const censly = page.locator('[data-app="censly-expense-app"]')
+  await expect(censly.getByRole('listitem')).toHaveText(['In development', 'Android', 'iOS'])
+  await expect(censly.getByRole('link')).toHaveCount(1)
 
   const nav = page.getByRole('navigation')
   if (isMobile) await nav.getByText('Menu').click()
@@ -25,6 +24,15 @@ test('/apps lists every app with its status and platforms', async ({ page, isMob
   if (isMobile) await nav.getByText('Menu').click()
   await expectNoSidewaysScroll(page)
   await expectAccessible(page)
+})
+
+test('a card leads to its app, and Download still downloads', async ({ page }) => {
+  await page.goto('/apps')
+  await page.locator('[data-app="censly-expense-app"]').click({ position: { x: 60, y: 90 } })
+  await expect(page).toHaveURL(/\/apps\/censly-expense-app$/)
+  await page.goto('/apps')
+  await page.locator('[data-app="owh-photo-helper"]').getByRole('link', { name: 'Download' }).click()
+  await expect(page).toHaveURL(/\/apps\/owh-photo-helper\/download$/)
 })
 
 test('an app in development has a page but nothing to download', async ({ page, request }) => {

@@ -1,0 +1,186 @@
+---
+// An app on /apps. Every card has the same size and parts, so the page stays even as it grows.
+import { Image } from 'astro:assets'
+import { appPath, downloadPath, PLATFORM_LABELS, STATUS_LABELS } from '../../lib/app-paths'
+import type { App } from '../../lib/app-schema'
+import { getCover, getIcon } from '../../lib/covers'
+
+interface Props {
+  app: App
+  number: number
+}
+const { app, number } = Astro.props
+const cover = app.cover && getCover(app.cover)
+const icon = app.icon && getIcon(app.icon)
+const out = app.status !== 'in-development'
+const tags = [STATUS_LABELS[app.status], ...app.platforms.map((p) => PLATFORM_LABELS[p])]
+---
+<article data-app={app.slug} class="print">
+  <p class="head"><span>{String(number).padStart(2, '0')}</span>{app.kind && <span>{app.kind}</span>}</p>
+  <div class:list={['picture', app.featured ? 'window' : 'drawing']}>
+    {cover && <Image src={cover} alt={app.featured ? `${app.name} window` : ''} widths={app.featured ? [480, 800, 1200] : undefined} sizes="(max-width: 899px) 90vw, 42vw" quality={80} loading="eager" />}
+  </div>
+  <div class="icon" aria-hidden="true">{icon ? <img src={icon.src} width="96" height="96" alt="" /> : app.name[0]}</div>
+  <div class="text">
+    <h2 style={`view-transition-name: app-${app.slug}`}>{app.name}</h2>
+    <p>{app.summary}</p>
+    <ul class:list={{ out }}>{tags.map((tag) => <li>{tag}</li>)}</ul>
+    <div class="actions">
+      {app.downloads.length > 0 && <a class="button" href={downloadPath(app.slug)}>Download</a>}
+      {app.openUrl && <a class="button" href={app.openUrl}>Open app</a>}
+      <a class="button button-outline details" href={appPath(app.slug)} aria-label={`${out ? 'How it works' : 'About the app'}: ${app.name}`}>{out ? 'How it works' : 'About the app'}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  article {
+    --pad: clamp(20px, 2.3vw, 36px);
+    --icon: clamp(68px, 6.2vw, 96px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1.5px solid var(--line);
+    border-radius: clamp(20px, 2vw, 28px);
+    background: var(--white);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px var(--pad);
+    color: var(--muted);
+  }
+  .head span:first-child {
+    color: var(--blue);
+    font-weight: 500;
+  }
+  .picture {
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: var(--pale);
+  }
+  .window {
+    padding: 8% 7% 0;
+    background: var(--blue);
+  }
+  .window img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px 10px 0 0;
+  }
+  .drawing img {
+    width: 45%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: var(--icon);
+    height: var(--icon);
+    margin: calc(var(--icon) * -0.52) 0 0 var(--pad);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 23%;
+    background: var(--blue);
+    color: var(--white);
+    font-size: calc(var(--icon) * 0.55);
+    font-weight: 500;
+    line-height: 1;
+    /* Above the picture, which moves */
+    position: relative;
+  }
+  .icon img {
+    width: 100%;
+    height: 100%;
+  }
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px var(--pad) var(--pad);
+  }
+  h2 {
+    max-width: 100%;
+    color: var(--blue);
+    font-size: clamp(32px, 3.1vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .text p {
+    margin-top: 12px;
+    font-size: clamp(18px, 1.4vw, 22px);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 20px 32px;
+    list-style: none;
+    font-size: 16px;
+  }
+  li {
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+  }
+  li:first-child {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+    font-weight: 500;
+  }
+  .out li:first-child {
+    border-color: var(--blue);
+    background: var(--blue);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-top: auto;
+  }
+  .button {
+    position: relative;
+    z-index: 1;
+  }
+  /* The whole card leads to the app's page */
+  .details {
+    position: static;
+    /* In a flex row even a static item is stacked by its z-index */
+    z-index: auto;
+  }
+  .details::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:hover .details:not(:hover) {
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .window img {
+      translate: 0 12px;
+      transition: translate 0.35s ease-out;
+    }
+    article:hover .window img {
+      translate: 0;
+    }
+    .drawing img {
+      transition: translate 0.35s steps(6);
+    }
+    article:hover .drawing img {
+      translate: 0 -14px;
+    }
+  }
+  @media (max-width: 599px) {
+    .actions > * {
+      flex: 1 0 auto;
+      padding-inline: 12px;
+    }
+  }
+</style>

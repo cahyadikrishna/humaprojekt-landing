@@ -52,7 +52,7 @@ test('tabbing to a link further down shows it', async ({ page }) => {
 
 test('an app name carries over to its own page', async ({ page }) => {
   await page.goto('/apps')
-  const name = await page.locator('[data-app="censly-expense-app"] h3').evaluate((e) => getComputedStyle(e).viewTransitionName)
+  const name = await page.locator('[data-app="censly-expense-app"] h2').evaluate((e) => getComputedStyle(e).viewTransitionName)
   await page.goto('/apps/censly-expense-app')
   expect(name).not.toBe('none')
   expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).viewTransitionName)).toBe(name)

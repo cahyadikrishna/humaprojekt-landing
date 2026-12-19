@@ -1,7 +1,9 @@
 {
   "name": "Censly Expense App",
-  "summary": "Mobile app expense tracker",
+  "summary": "Log your daily income and spending in seconds",
   "description": "A mobile expense tracker for logging daily income and spending in seconds.",
+  "kind": "Money",
+  "icon": "censly.svg",
   "order": 2,
   "featured": false,
   "cover": "receipt.webp",
