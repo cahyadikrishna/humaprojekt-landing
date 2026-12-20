@@ -14,19 +14,20 @@ const features = [
 ]
 ---
 <section id="features" class="section" aria-labelledby="features-title">
-  <div class="container">
-    <header class="section-head">
-      <h2 id="features-title">Built for the delivery crunch</h2>
-      <p>The small things that make a fifty-photo selection a two-minute job.</p>
-    </header>
+  <header class="section-head">
+    <h2 id="features-title" class="title print">Built for the delivery crunch</h2>
+    <p>The small things that make a fifty-photo selection a two-minute job.</p>
+  </header>
 
-    <article class="lead" aria-labelledby="feat-lead-title">
-      <div class="lead-copy">
+  <article class="folder never print" aria-labelledby="feat-lead-title">
+    <p class="tab">On your card</p>
+    <div class="body">
+      <div>
         <h3 id="feat-lead-title">Never overwrites</h3>
         <p>Copies, never moves. Existing files are skipped or replaced only when you say so, and a failed copy leaves nothing half-written.</p>
       </div>
-      <div class="kp-scope lead-visual">
-        <p class="lead-q" id="feat-conflict-label">If a file already exists:</p>
+      <div class="kp-scope visual">
+        <p class="question" id="feat-conflict-label">If a file already exists:</p>
         <div class="kp-seg" role="radiogroup" aria-labelledby="feat-conflict-label">
           <label><input type="radio" name="feat-conflict" value="skip" checked />Skip existing</label>
           <label><input type="radio" name="feat-conflict" value="replace" />Replace them</label>
@@ -42,58 +43,60 @@ const features = [
           </li>
         </ul>
       </div>
-    </article>
+    </div>
+  </article>
 
-    <dl class="flist">
-      {features.map((f) => (
-        <div>
-          <dt>{f.title}</dt>
-          <dd set:html={f.body} />
-        </div>
-      ))}
-    </dl>
-    <p class="keys">Press <kbd class="os-mac">⌘</kbd><kbd class="os-win">Ctrl</kbd> <kbd>↵</kbd> to start the copy, and <kbd>Esc</kbd> to close.</p>
-  </div>
+  <dl class="flist">
+    {features.map((f) => (
+      <div>
+        <dt>{f.title}</dt>
+        <dd set:html={f.body} />
+      </div>
+    ))}
+  </dl>
+  <p class="keys">Press <kbd class="os-mac">⌘</kbd><kbd class="os-win">Ctrl</kbd> <kbd>↵</kbd> to start the copy, and <kbd>Esc</kbd> to close.</p>
 </section>
 
 <style>
-  .lead {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--spacing-32); align-items: center;
-    padding: var(--spacing-32); border-radius: var(--radius-3xl); background: var(--color-card-surface);
+  .never { margin-top: clamp(28px, 3.4vw, 56px); }
+  .body {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 36px var(--gap);
+    padding: clamp(32px, 4.4vw, 72px) clamp(20px, 2.5vw, 36px);
   }
-  .lead-copy { display: grid; gap: 12px; }
-  .lead h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); letter-spacing: -0.025em; font-weight: 700; }
-  .lead p { color: var(--color-pencil); font-size: 16px; line-height: 1.5; }
-  .lead-visual { display: grid; gap: 10px; padding: 16px; border-radius: var(--radius-2xl); background: var(--color-page-canvas); border: 1px solid var(--color-hairline-border); }
-  .lead-visual .lead-q { font-size: 13px; font-weight: 600; color: var(--color-ink-black); }
-  .lead-visual .kp-seg label { min-height: 40px; font-size: 13px; }
+  h3 { font-size: clamp(40px, 5.4vw, 92px); line-height: 0.98; letter-spacing: -0.05em; }
+  h3 + p { max-width: 26em; margin-top: 24px; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.4; }
+  .visual { display: grid; gap: 10px; padding: 18px; border-radius: var(--radius-3xl); background: var(--color-page-canvas); }
+  .question { font-size: 13px; font-weight: 600; }
+  .visual .kp-seg label { min-height: 44px; font-size: 13px; }
   .files { display: grid; gap: 6px; }
   .files li {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 10px;
     border-radius: 12px; border: 1px solid var(--color-hairline-border);
-    font-family: var(--font-fragment-mono); font-size: 12px; letter-spacing: -0.025em; color: var(--color-pencil);
+    font-family: var(--font-fragment-mono); font-weight: 400; font-size: 12px; letter-spacing: -0.025em; color: var(--color-pencil);
   }
-  .files code { color: var(--color-ink-black); }
+  .files code { font-size: inherit; color: var(--color-ink-black); }
   .state { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-black); }
   .tick { position: relative; display: inline-block; width: 14px; height: 14px; }
   .tick :global(.pm) { inset: 0; width: 100%; height: 100%; }
   .when-replace { display: none; }
-  .lead-visual:has(input[value='replace']:checked) .when-skip { display: none; }
-  .lead-visual:has(input[value='replace']:checked) .when-replace { display: inline; }
+  .visual:has(input[value='replace']:checked) .when-skip { display: none; }
+  .visual:has(input[value='replace']:checked) .when-replace { display: inline; }
 
-  .flist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32) var(--spacing-48); margin-top: var(--spacing-48); }
-  dt { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; }
-  dd { margin-top: 6px; color: var(--color-pencil); font-size: 15px; line-height: 1.5; }
-  dd :global(code) { font-size: 13px; color: var(--color-ink-black); }
-  .keys { margin-top: var(--spacing-48); font-size: 13px; line-height: 2; color: var(--color-pencil); }
+  .flist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 var(--gap); margin-top: clamp(28px, 3.4vw, 56px); }
+  .flist > div { grid-column: span 2; padding-block: 24px 32px; border-top: 1px solid var(--line); }
+  .flist > div:nth-child(n + 4) { grid-column: span 3; }
+  dt { color: var(--blue); font-size: clamp(24px, 2vw, 32px); font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; }
+  dd { max-width: 28em; margin-top: 10px; }
+  .keys { margin-top: 12px; line-height: 2; color: var(--muted); }
   .keys kbd + kbd { margin-left: 4px; }
-  /* ⌘ and ↵ come from the system UI font (the mono and Inter fallbacks drew them tiny) */
+  /* ⌘ and ↵ come from the system font: Geist has no glyphs for them */
   kbd {
-    display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: var(--radius-full);
-    border: 1px solid var(--color-divider-mid); background: var(--color-page-canvas);
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 500; font-size: 14px; line-height: 1; color: var(--color-ink-black);
-    vertical-align: middle;
+    display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px;
+    border: 1px solid var(--line); font: 500 15px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); vertical-align: middle;
   }
-  @media (max-width: 900px) { .lead { grid-template-columns: 1fr; padding: var(--card-padding); } }
-  @media (max-width: 700px) { .flist { grid-template-columns: 1fr; } }
+  @media (max-width: 899px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    .flist { grid-template-columns: minmax(0, 1fr); }
+    .flist > div, .flist > div:nth-child(n + 4) { grid-column: auto; }
+  }
 </style>

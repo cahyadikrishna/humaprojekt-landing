@@ -26,15 +26,6 @@ test('no serious or critical axe violations in the hero takeover', async ({ page
   expect(serious(violations), JSON.stringify(serious(violations), null, 2)).toEqual([])
 })
 
-test('no serious or critical axe violations with the split popover open', async ({ page }) => {
-  await page.goto(site.path)
-  await page.locator('.hero .split-more').click()
-  await expect(page.locator('#dl-alt-hero')).toBeVisible()
-  await settle(page)
-  const { violations } = await new AxeBuilder({ page }).include('.hero .split').analyze()
-  expect(serious(violations), JSON.stringify(serious(violations), null, 2)).toEqual([])
-})
-
 test('no serious or critical axe violations in How it works after every step played', async ({ page }) => {
   await page.goto(site.path)
   for (const n of [1, 2, 3, 4, 5, 6]) {

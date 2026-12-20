@@ -1,5 +1,5 @@
 // Marks the installer for the visitor's system, or the one a link asked for (#windows). It
-// never hides the others, because the guess can be wrong. Used by every download page.
+// never hides the others, because the guess can be wrong.
 import { detectPlatform } from './detect-platform'
 
 const cards = [...document.querySelectorAll<HTMLElement>('[data-installer]')]

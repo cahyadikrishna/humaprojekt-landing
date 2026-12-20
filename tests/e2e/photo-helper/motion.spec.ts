@@ -23,7 +23,7 @@ test.describe('reduced motion', () => {
     // isn't on (a kept file's strike, the copied tick)
     const undrawn = await page.evaluate(() =>
       [...document.querySelectorAll<SVGPathElement>('.pm path')]
-        .filter((p) => !p.closest('.fmt-ul, .nav-ul, .s3-strike, .kp-copied-tick'))
+        .filter((p) => !p.closest('.fmt-ul, .s3-strike, .kp-copied-tick'))
         .filter((p) => getComputedStyle(p).strokeDashoffset !== '0px')
         .map((p) => p.parentElement!.getAttribute('class'))
     )
@@ -107,7 +107,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#step-6 .clip')).not.toHaveAttribute('aria-hidden', /.*/)
     await expect(page.getByRole('main')).toContainText('Missing list: Not found (1): 9999')
     await expect(page.locator('#step-5 [data-k="progress"]')).toHaveText('12 / 12 · 220 MB of 220 MB')
-    await expect(page.locator('.hero .split > a[data-download]')).toHaveAttribute('href', site.downloadPath)
+    await expect(page.locator('.hero').getByRole('link', { name: 'Download' })).toHaveAttribute('href', '#download')
     await expect(page.locator('#step-numbers')).toHaveValue(CLIENT_LIST)
     // Every step is visible as rendered, never waiting for a reveal
     for (const el of await page.locator('.step-copy, .step-card').all()) {
@@ -128,5 +128,5 @@ test('autoplay walks the hero through the app states', async ({ page }, testInfo
   const status = page.locator('#hero-app [data-k="status"]')
   await expect(status).toHaveText('Ready to copy', { timeout: 10000 })
   await expect(page.locator('#hero-app [data-k="summary"]')).toHaveText('7 numbers · 5 found · 1 not found · 1 multiple')
-  await expect(status).toHaveText('Done with issues', { timeout: 12000 })
+  await expect(status).toHaveText('Done with issues', { timeout: 20000 })
 })

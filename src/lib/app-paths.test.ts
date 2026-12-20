@@ -4,8 +4,7 @@ import { appPath, canonicalUrl, downloadPath, formatSize } from './app-paths'
 describe('app paths', () => {
   it('builds details and download URLs', () => {
     expect(appPath('x')).toBe('/apps/x')
-    expect(downloadPath('x')).toBe('/apps/x/download')
-    expect(downloadPath('x', 'windows')).toBe('/apps/x/download#windows')
+    expect(downloadPath('x')).toBe('/apps/x#download')
   })
 })
 

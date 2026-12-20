@@ -2,9 +2,10 @@
 
 - Static Astro 7 site. No React and no client router: Photo Helper's scripts assume a
   fresh page load on every navigation.
-- **Two looks, never on the same page.** `src/layouts/BlueLayout.astro` loads the blue look
-  (`src/styles/blue.css`, plain CSS, components in `src/components/blue/`). Photo Helper, in
-  `src/apps/photo-helper/`, has its own layout and plain CSS.
+- **One look.** Every page uses `src/layouts/BlueLayout.astro` (`src/styles/blue.css`, plain CSS,
+  components in `src/components/blue/`). Photo Helper's page adds its own sections from
+  `src/apps/photo-helper/`. The app window and step demos there (`app.css`, `tokens.css`) copy the
+  desktop app as it is today, so they stay neutral with a red pencil until the app itself changes.
 - **Motion.** In the blue look, give an element the class `print` and it prints in when it comes
   into view (`blue.css`, `src/scripts/print.ts`). Not for article text. Nothing may depend on it:
   without JavaScript, with reduced motion and on paper everything is simply there. An app's name

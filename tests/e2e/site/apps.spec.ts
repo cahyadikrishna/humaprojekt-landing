@@ -12,7 +12,7 @@ test('/apps lists every app with its status and platforms', async ({ page, isMob
   const photoHelper = page.locator('[data-app="owh-photo-helper"]')
   await expect(photoHelper.getByRole('heading', { name: 'Photo Helper' })).toBeVisible()
   await expect(photoHelper.getByRole('listitem')).toHaveText(['Out now', 'macOS', 'Windows'])
-  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper/download')
+  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper#download')
   await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
   const censly = page.locator('[data-app="censly-expense-app"]')
   await expect(censly.getByRole('listitem')).toHaveText(['In development', 'Android', 'iOS'])
@@ -32,7 +32,7 @@ test('a card leads to its app, and Download still downloads', async ({ page }) =
   await expect(page).toHaveURL(/\/apps\/censly-expense-app$/)
   await page.goto('/apps')
   await page.locator('[data-app="owh-photo-helper"]').getByRole('link', { name: 'Download' }).click()
-  await expect(page).toHaveURL(/\/apps\/owh-photo-helper\/download$/)
+  await expect(page).toHaveURL(/\/apps\/owh-photo-helper#download$/)
 })
 
 test('an app in development has a page but nothing to download', async ({ page, request }) => {

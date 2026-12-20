@@ -2,8 +2,8 @@
 import AppWindow from '../app/AppWindow.astro'
 import Icon from '../ui/Icon.astro'
 import Mark from '../ui/Mark.astro'
-import SplitDownload from '../ui/SplitDownload.astro'
-import { site } from '../../lib/site'
+import { getIcon } from '../../../../lib/covers'
+import { app, site } from '../../lib/site'
 import { buildTimeline, deriveView, SETTLED } from '../../lib/demo-machine'
 
 const settled = deriveView(SETTLED)
@@ -12,37 +12,42 @@ const timeline = buildTimeline()
 const finalResults = deriveView(timeline[timeline.length - 1].state).results
 ---
 <section class="hero" aria-labelledby="hero-title">
-  <div class="container hero-stack">
-    <h1 id="hero-title">Your <span class="nw">client’s <span class="circled">picks<Mark kind="circle" i={0} /></span>,</span> copied in seconds.</h1>
-    <p class="sub">Paste the list of photo numbers. {site.name} finds every RAW and JPG on the card and copies just those, without ever overwriting a file.</p>
-    <div class="ctas">
-      <SplitDownload source="hero" />
-      <a class="btn btn-ghost" href="#how"><Icon name="play" size={10} />See how it works</a>
+  <a class="more" href="/apps">All apps</a>
+  <h1 id="hero-title" class="print">Your <span class="nw">client’s <span class="circled">picks<Mark kind="circle" i={0} /></span>,</span> copied in seconds.</h1>
+  <div class="intro">
+    <p class="lead print" style="--delay: 0.1s">Paste the list of photo numbers. {site.name} finds every RAW and JPG on the card and copies just those, without ever overwriting a file.</p>
+    <div class="print" style="--delay: 0.2s">
+      <div class="ctas">
+        <a class="button" href="#download"><Icon name="download" size={18} />Download</a>
+        <a class="button button-outline" href="#how"><Icon name="play" size={12} />See how it works</a>
+      </div>
+      <p class="micro">{site.price}. Version {site.version} for {site.platforms.mac.label} and {site.platforms.win.label}.</p>
     </div>
-    <p class="micro">{site.price}. Version {site.version} for {site.platforms.mac.label} and {site.platforms.win.label}.</p>
   </div>
 
-  <div class="container">
-    <figure class="showcase" id="demo">
-      <div class="scaler" data-hero-scaler>
-        <div class="window-slot" role="img" aria-label={`${site.name} app: a pasted list of ${settled.identifierCount} photo numbers matched against a memory card, ready to copy ${settled.matched} files.`} data-hero-frame>
-          <div inert data-hero-inert>
-            <AppWindow view={settled} id="hero-app" results={finalResults} />
+  <figure class="folder on-blue" id="demo">
+    <p class="tab"><img src={getIcon(app.icon!).src} width="36" height="36" alt="" /><span style={`view-transition-name: app-${app.slug}`}>{site.name}</span></p>
+    <div class="body">
+      <div class="showcase">
+        <div class="scaler" data-hero-scaler>
+          <div class="window-slot" role="img" aria-label={`${site.name} app: a pasted list of ${settled.identifierCount} photo numbers matched against a memory card, ready to copy ${settled.matched} files.`} data-hero-frame>
+            <div inert data-hero-inert>
+              <AppWindow view={settled} id="hero-app" results={finalResults} />
+            </div>
           </div>
         </div>
       </div>
-      <figcaption class="demo-bar">
-        <span class="demo-hint" data-demo-hint>Live demo running the app’s real matching logic.</span>
+      <figcaption>
+        <span data-demo-hint>Live demo running the app’s real matching logic.</span>
         <span class="demo-actions">
-          <button type="button" class="chip" data-demo="try">Try it with your own numbers</button>
-          <button type="button" class="chip" data-demo="play" hidden><Icon name="play" size={10} />Play demo</button>
-          <button type="button" class="chip" data-demo="replay" hidden><Icon name="refresh" size={12} />Replay demo</button>
+          <button type="button" class="button" data-demo="try">Try it with your own numbers</button>
+          <button type="button" class="button button-outline" data-demo="play" hidden><Icon name="play" size={12} />Play demo</button>
+          <button type="button" class="button button-outline" data-demo="replay" hidden><Icon name="refresh" size={14} />Replay demo</button>
         </span>
       </figcaption>
       <p class="sr-only" aria-live="polite" data-demo-live></p>
-    </figure>
-  </div>
-
+    </div>
+  </figure>
 </section>
 
 <script>
@@ -50,26 +55,26 @@ const finalResults = deriveView(timeline[timeline.length - 1].state).results
 </script>
 
 <style>
-  .hero { padding-top: var(--spacing-48); }
-  .hero-stack { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-24); }
   h1 {
-    max-width: 1100px; font-size: clamp(40px, 9.5vw, 96px); font-weight: 700; line-height: 1.0; letter-spacing: -0.05em; text-wrap: balance;
+    max-width: 10.5em; margin: clamp(24px, 3vw, 48px) 0 0 -0.04em; color: var(--blue);
+    font-size: clamp(54px, 8.6vw, 148px); line-height: 0.96; letter-spacing: -0.055em;
   }
   /* "client’s picks," never breaks, so "picks," can't stand alone on small screens */
   .nw { white-space: nowrap; }
-  @media (max-width: 480px) { h1 { max-width: 12ch; } }
-  /* Load sequence (once): the H1 sets in (320 ms), the pencil circles "picks" (900 ms,
-     ends at 1220 ms), then the demo's first beat (1250 ms, buildTimeline) starts */
+  /* Once the headline has printed, the pencil circles "picks" */
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) h1 { animation: fadeUp 320ms var(--ease-out) both; }
-    :global(html.js) h1 :global(.pm-circle) { --pm-delay: 320ms; --pm-dur: 900ms; }
-    :global(html.js) h1 :global(.pm-circle path) { animation: pm-draw var(--pm-dur) var(--ease-out) var(--pm-delay) both; }
+    h1 :global(.pm-circle path) { animation: pm-draw 900ms var(--ease-out) 600ms both; }
   }
-  .sub { max-width: 620px; font-size: var(--text-body); line-height: var(--leading-body); letter-spacing: -0.025em; color: var(--color-pencil); text-wrap: pretty; }
-  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .micro { font-size: 12px; color: var(--color-pencil); }
+  .intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 28px var(--gap); margin-top: clamp(28px, 3.4vw, 56px); }
+  .lead { margin: 0; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .micro { margin-top: 12px; color: var(--muted); }
 
-  .showcase { container-type: inline-size; max-width: 1040px; margin: var(--spacing-64) auto 0; border: 1px solid var(--color-hairline-border); border-radius: var(--radius-3xl); overflow: hidden; background: var(--color-page-canvas); }
+  .folder { margin-top: clamp(40px, 5vw, 80px); }
+  .tab { gap: 14px; font-size: clamp(20px, 1.7vw, 26px); }
+  .tab img { border-radius: 23%; }
+  .body { padding: clamp(16px, 4vw, 64px) clamp(12px, 2.5vw, 36px) clamp(16px, 2vw, 28px); }
+  .showcase { container-type: inline-size; max-width: 1040px; margin-inline: auto; border-radius: 14px; overflow: hidden; background: var(--color-page-canvas); }
   .scaler { position: relative; aspect-ratio: 900 / 820; overflow: hidden; }
   .window-slot { position: absolute; inset: 0; }
   .window-slot :global(.kp-window) {
@@ -77,18 +82,13 @@ const finalResults = deriveView(timeline[timeline.length - 1].state).results
     --s: tan(atan2(100cqw, 900px));
     transform: scale(var(--s)); transform-origin: 0 0;
   }
-  .demo-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-    padding: 10px 16px; border-top: 1px solid var(--color-hairline-border); background: var(--color-card-surface);
-    font-size: 12px; color: var(--color-pencil);
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: clamp(16px, 3vw, 48px); }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 899px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 599px) {
+    .ctas > *, .demo-actions > * { flex: 1 0 auto; padding-inline: 16px; }
+    .demo-actions { width: 100%; }
   }
-  .demo-actions { display: flex; gap: 8px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-2xl);
-    border: 1px solid var(--color-divider-mid); background: var(--color-page-canvas); font-size: 13px; font-weight: 500; cursor: pointer;
-  }
-  .chip:hover { border-color: var(--color-pencil); }
-  .chip[hidden] { display: none; }
 
   /* Small frames: an unscaled slice (Photo Numbers, matches, footer) instead of a 5px-text window.
      hero-demo.ts uses the same 640px showcase width to decide on autoplay. */

@@ -132,42 +132,6 @@ test('step 6: Copy missing list really copies', async ({ page, context }) => {
   await expect(page.locator('#step-6 .kp-copy-label')).toBeVisible({ timeout: 4000 })
 })
 
-test.describe('on a Mac', () => {
-  test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' })
-
-  test('split download: macOS first, the other platform behind ▾', async ({ page }) => {
-    await page.goto(site.path)
-    const main = page.locator('.hero .split > a[data-download]')
-    // textContent holds both labels; the visible one follows the OS
-    expect((await main.innerText()).trim()).toBe('Download for macOS')
-    await page.locator('.hero .split-more').click()
-    const menu = page.locator('#dl-alt-hero')
-    await expect(menu).toBeVisible()
-    await menu.getByRole('link', { name: /Download for Windows/ }).click()
-    await expect(page).toHaveURL(new RegExp(`${site.downloadPath}#windows$`))
-  })
-})
-
-test.describe('on Windows', () => {
-  test.use({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' })
-
-  test('the split button leads with Windows', async ({ page }) => {
-    await page.goto(site.path)
-    expect((await page.locator('.hero .split > a[data-download]').innerText()).trim()).toBe('Download for Windows')
-    await page.locator('#download .split-more').scrollIntoViewIfNeeded()
-    await page.locator('#download .split-more').click()
-    await page.locator('#dl-alt-download').getByRole('link', { name: /Download for macOS/ }).click()
-    await expect(page).toHaveURL(new RegExp(`${site.downloadPath}#macos$`))
-  })
-})
-
-test('nav underlines the section in view', async ({ page }) => {
-  await page.goto(site.path)
-  await center(page, '#features')
-  await expect(page.locator('.nav-links a[href="#features"]')).toHaveAttribute('data-active', '')
-  await expect(page.locator('.nav-links a[href="#how"]')).not.toHaveAttribute('data-active')
-})
-
 // Round 2, F1: the loop around "picks" is complete and never clipped, at 1440, 390 and 360
 test('hero circle: a complete loop around the whole word, inside its visible area', async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'runs its own viewports')
@@ -195,7 +159,7 @@ test('hero circle: a complete loop around the whole word, inside its visible are
       return out
     })
     expect(clipped, `${width}px`).toEqual([])
-    // Red pencil pixels in all four edge bands of the loop: left, right, top and bottom
+    // Ink pencil pixels (the headline is blue) in all four edge bands of the loop: left, right, top and bottom
     const box = (await svg.boundingBox())!
     const png = await page.screenshot({ clip: box })
     const bands = await page.evaluate(async (b64) => {
@@ -212,7 +176,7 @@ test('hero circle: a complete loop around the whole word, inside its visible are
       for (let y = 0; y < c.height; y++)
         for (let x = 0; x < c.width; x++) {
           const k = (y * c.width + x) * 4
-          if (!(d[k] > 150 && d[k + 1] < 110 && d[k + 2] < 110)) continue
+          if (!(d[k] < 60 && d[k + 1] < 70 && d[k + 2] < 130)) continue
           if (x < c.width * 0.2) n.left++
           if (x > c.width * 0.8) n.right++
           if (y < c.height * 0.25) n.top++

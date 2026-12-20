@@ -31,12 +31,17 @@ test('what is further down waits, then prints once', async ({ page }) => {
 })
 
 test('scrolling to the end leaves nothing waiting', async ({ page }) => {
-  for (const path of PAGES) {
+  for (const path of [...PAGES, '/apps/owh-photo-helper']) {
     await page.goto(path)
     const height = await page.evaluate(() => document.documentElement.scrollHeight)
     for (let y = 0; y <= height; y += 400) {
       await page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), y)
-      await page.waitForTimeout(50)
+      // A busy browser reports what it sees late, so give each screen its time
+      const hidden = () => waiting(page).evaluateAll((els) => els.filter((e) => {
+        const { top, bottom } = e.getBoundingClientRect()
+        return bottom > 0 && top < innerHeight
+      }).length)
+      await expect.poll(hidden, { message: `${path} at ${y}`, intervals: [50] }).toBe(0)
     }
     await expect(waiting(page), path).toHaveCount(0)
   }

@@ -38,7 +38,6 @@
 .s1-circle { --pm-w: 3.8; }
 .s3-strike { --pm-w: 2.9; }
 .kp-copied-tick { --pm-w: 3.7; }
-.lead .pm-tick { --pm-w: 4.3; }
+.tick .pm-tick { --pm-w: 4.3; }
 /* Graphite marks (not picks): a little lighter */
 .fmt-ul { --pm-w: 3.3; }
-.nav-ul { --pm-w: 2.8; }

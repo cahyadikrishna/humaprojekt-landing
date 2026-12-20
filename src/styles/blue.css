@@ -1,4 +1,4 @@
-/* Blue look. Never import this on a Photo Helper page (see AGENTS.md). */
+/* The look of every page */
 :root {
   --blue: #1046ff;
   --ink: #0a1a4a;
@@ -168,6 +168,44 @@ img {
 
 .on-blue .button:focus-visible {
   outline-color: var(--white);
+}
+
+/* A blue folder: a tab, and the panel it belongs to */
+.folder {
+  --radius: clamp(20px, 2vw, 28px);
+  color: var(--white);
+}
+
+.folder > .tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-width: min(30vw, 480px);
+  max-width: calc(100% - 2 * var(--radius));
+  min-height: 60px;
+  padding: 12px clamp(20px, 2.5vw, 36px) 4px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--blue);
+  font-weight: 500;
+}
+
+/* The inner curve where the tab meets the folder */
+.folder > .tab::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: var(--radius);
+  height: var(--radius);
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--radius) - 0.5px), var(--blue) var(--radius));
+}
+
+.folder > .body {
+  margin-top: -1px;
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  background: var(--blue);
+  overflow: hidden;
 }
 
 /* Motion: things print in, top to bottom in steps, like the portrait. The boxes reach past

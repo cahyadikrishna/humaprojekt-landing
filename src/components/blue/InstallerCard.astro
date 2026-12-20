@@ -13,14 +13,14 @@ const help = app.faq.filter((f) => f.install === download.platform)
 ---
 <section id={download.platform} class="print" data-installer={download.platform} aria-labelledby={`${download.platform}-title`}>
   <div class="head">
-    <h2 id={`${download.platform}-title`}>{label}</h2>
+    <h3 id={`${download.platform}-title`}>{label}</h3>
     <p class="suggested">Suggested for you</p>
   </div>
   <p>{download.label}, {formatSize(download.sizeBytes)}</p>
   <a class="button" href={download.url}>Download for {label}</a>
   {help.map((f) => (
     <div class="help">
-      <h3>{f.q}</h3>
+      <h4>{f.q}</h4>
       <p>{f.a}</p>
     </div>
   ))}
@@ -47,7 +47,7 @@ const help = app.faq.filter((f) => f.install === download.platform)
     gap: 4px 24px;
     margin-bottom: 8px;
   }
-  h2 {
+  h3 {
     font-size: clamp(38px, 4vw, 64px);
     line-height: 1.05;
     letter-spacing: -0.045em;
@@ -64,8 +64,10 @@ const help = app.faq.filter((f) => f.install === download.platform)
     padding-top: 20px;
     border-top: 1px solid var(--line);
   }
-  h3 {
+  h4 {
+    margin: 0;
     font-size: 20px;
+    font-weight: 500;
   }
   .help p {
     margin-top: 6px;
