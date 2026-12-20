@@ -99,6 +99,9 @@ if (document.getElementById('step-6')) {
       const card = q(p, '.step-card')
       const r = p.getBoundingClientRect()
       if (location.hash === `#${p.id}` || (r.top < innerHeight && r.bottom > 0)) return
+      // The start state can be shorter. Keep the height, or a link to a section further down
+      // lands in the wrong place.
+      card.style.minHeight = `${card.getBoundingClientRect().height}px`
       s.reset()
       p.classList.add('is-waiting')
       let revealed = false
@@ -137,6 +140,13 @@ if (document.getElementById('step-6')) {
       seen.observe(card)
     })
   if (!reduced) {
+    // The kept heights only fit the width they were measured at
+    let width = innerWidth
+    addEventListener('resize', () => {
+      if (innerWidth === width) return
+      width = innerWidth
+      for (const el of document.querySelectorAll<HTMLElement>('.step-card')) el.style.minHeight = ''
+    })
     const later = (): number => requestAnimationFrame(setUp)
     if (document.readyState === 'complete') later()
     else addEventListener('load', later, { once: true })
