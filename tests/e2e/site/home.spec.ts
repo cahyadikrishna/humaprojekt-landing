@@ -31,7 +31,7 @@ test('shows every app once, the featured ones in full', async ({ page }) => {
     if (!app.featured) await expect(card).toContainText(app.status === 'in-development' ? 'In development' : /Available|Beta/)
   }
   const photoHelper = section.locator('[data-app="owh-photo-helper"]')
-  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper/download')
+  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper#download')
   await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
   await expect(section.getByRole('link', { name: 'See all apps' })).toHaveAttribute('href', '/apps')
 })

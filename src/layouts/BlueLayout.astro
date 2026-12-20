@@ -1,5 +1,5 @@
 ---
-// Every page but Photo Helper's, which has its own layout (see AGENTS.md).
+// Every page. An app's own page can add to the head (see AGENTS.md).
 import { Font } from 'astro:assets'
 import Meta from '../components/Meta.astro'
 import { canonicalUrl } from '../lib/app-paths'
@@ -23,6 +23,7 @@ const hasFeed = (await getPosts()).length > 0
   <head>
     <Meta {...meta} ogImage={ogImage} />
     <Font cssVariable="--font-geist" preload />
+    <slot name="head" />
     {hasFeed && <link rel="alternate" type="application/rss+xml" title="Cahyadi Krishna" href="/rss.xml" />}
   </head>
   <body>

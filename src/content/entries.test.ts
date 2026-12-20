@@ -15,10 +15,9 @@ describe('content entries', () => {
     expect(apps.map((a) => a.slug)).toEqual(expect.arrayContaining(['censly-expense-app', 'owh-photo-helper']))
     expect(unique(apps.map((a) => a.order))).toBe(true)
   })
-  it('has every page that a custom app promises', () => {
-    for (const { slug, data } of read('apps').filter(({ data }) => data.customPage)) {
+  it('has the page that a custom app promises', () => {
+    for (const { slug } of read('apps').filter(({ data }) => data.customPage)) {
       expect(existsSync(`src/pages/apps/${slug}/index.astro`), slug).toBe(true)
-      if (data.downloads?.length) expect(existsSync(`src/pages/apps/${slug}/download.astro`), slug).toBe(true)
     }
   })
   it('has valid work entries in a clear order', () => {

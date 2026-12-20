@@ -1,0 +1,57 @@
+---
+// The download section of an app's page: every installer, with its own install help.
+import type { App } from '../../lib/app-schema'
+import InstallerCard from './InstallerCard.astro'
+
+interface Props {
+  app: App
+}
+const { app } = Astro.props
+---
+<section id="download" aria-labelledby="download-title">
+  <h2 id="download-title" class="title print">Download</h2>
+  <div class="about print">
+    <slot />
+    {app.installNote && <p>{app.installNote}</p>}
+    <p class="version">
+      Version {app.version}
+      {app.releaseNotesUrl && <a class="more" href={app.releaseNotesUrl}>Release notes</a>}
+    </p>
+  </div>
+  <div class="cards">
+    {app.downloads.map((download) => <InstallerCard app={app} download={download} />)}
+  </div>
+</section>
+
+<style>
+  section {
+    margin-top: clamp(80px, 10vw, 176px);
+    scroll-margin-top: 32px;
+  }
+  .about {
+    max-width: 34em;
+    margin-top: 24px;
+    font-size: 20px;
+  }
+  .about :global(p + p) {
+    margin-top: 8px;
+  }
+  .version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
+    margin-top: clamp(28px, 3.4vw, 56px);
+  }
+  @media (max-width: 899px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

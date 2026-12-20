@@ -63,108 +63,106 @@ const steps = [
 const n = (i: number) => String(i + 1).padStart(2, '0')
 ---
 <section id="how" class="section" aria-labelledby="how-title">
-  <div class="container">
-    <header class="section-head">
-      <h2 id="how-title">Six steps, zero scrolling</h2>
-      <p>From the client’s message to a delivery folder.</p>
-    </header>
+  <header class="section-head">
+    <h2 id="how-title" class="title print">Six steps, zero scrolling</h2>
+    <p>From the client’s message to a delivery folder.</p>
+  </header>
 
-    <div class="stepper">
-      <nav class="rail" aria-label="Steps">
-        <ol role="list">
-          {steps.map((s, i) => (
-            <li><a href={`#step-${i + 1}`} data-step-link={i + 1}><span class="mono">{n(i)}</span>{s.title}</a></li>
-          ))}
-        </ol>
-      </nav>
-
-      <div class="panels">
+  <div class="stepper">
+    <nav class="rail" aria-label="Steps">
+      <ol role="list">
         {steps.map((s, i) => (
-          <article class="step" id={`step-${i + 1}`} data-step={i + 1} aria-labelledby={`step-${i + 1}-title`}>
-            <div class="step-copy">
-              <span class="step-n mono">Step {n(i)}</span>
-              <h3 id={`step-${i + 1}-title`}>{s.title}</h3>
-              <p>{s.copy}</p>
-            </div>
-            <div class="step-card">
-              {i === 0 && (
-                <div class="kp-scope s1" inert aria-hidden="true">
-                  <NumbersInput value={CLIENT_LIST} id="step-numbers" />
-                  <div class="s1-arrow"><Icon name="chevronRight" size={16} /></div>
-                  <div class="s1-out">
-                    <span class="kp-idx">{parsed.identifiers.length} IDENTIFIERS</span>
-                    <ul role="list" class="chips">
-                      {parsed.identifiers.map((id, j) => (
-                        <li style={`--i:${j}`}>
-                          {id}
-                          {parsed.duplicates.has(id) && <span class="m-dup">×{parsed.duplicates.get(id)} in list<Mark kind="circle" i={j + 1} class="s1-circle" /></span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
-              {i === 1 && (
-                <div class="kp-scope s2" inert aria-hidden="true">
-                  <FormRow index="01" title="Source" done>
-                    <Fragment slot="hint">The card or folder with the photos.</Fragment>
-                    <FolderField path={SOURCE_PATH} />
-                  </FormRow>
-                  <div class="kp-empty"><span data-count={SOURCE_FILES.length}>{SOURCE_FILES.length}</span> items, ignoring ._ companions and .DS_Store</div>
-                </div>
-              )}
-              {i === 2 && (
-                <div class="kp-scope s3">
-                  <FormatRadio name="step-format" value="both" />
-                  <div class="stacks" role="group" aria-label="Files kept for each shot">
-                    {shots.map((shot) => (
-                      <div class="stack">
-                        <span class="kp-idx">{shot.base}</span>
-                        <ul role="list">
-                          {shot.files.map((f, k) => (
-                            <li data-keep={f.keep.join(' ')}>
-                              <span class="fname">{f.name}<Mark kind="strike" i={k + shot.base.length} class="s3-strike" /></span>
-                              <span class="kept-tag"><span class="is-kept">kept</span><span class="is-skipped">skipped</span></span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {i === 3 && (
-                <div class="kp-scope s4" data-folder={STEPS_FOLDER}>
-                  <DestinationToggle
-                    name="step-dest"
-                    folderName={STEPS_FOLDER}
-                    destPreview={destView.destPreview}
-                    existingInfo={destView.existingInfo}
-                    selectPath={SOURCE_PATH}
-                    selectError="Destination cannot be the same as the source folder."
-                    decorative
-                  />
-                </div>
-              )}
-              {i === 4 && (
-                <div class="kp-scope s5" inert aria-hidden="true" data-frames={JSON.stringify(frames)} data-phase="copy">
-                  <div class="mini-frame">
-                    <ConflictDialog existing={existing} total={jobs.length} folderName={STEPS_FOLDER} />
-                  </div>
-                  <div class="mini-footer"><AppFooter view={running} standalone /></div>
-                </div>
-              )}
-              {i === 5 && (
-                <div class="kp-scope s6" data-stats={JSON.stringify(results.stats.map((st) => st.value))}>
-                  <ResultsPanel results={results} showLogs interactiveCopy maxLines={3} />
-                  <div class="kp-empty clip" data-clip><span data-clip-label>Missing list:</span> {results.missingText}</div>
-                  <span class="sr-only" aria-live="polite" data-copy-status></span>
-                </div>
-              )}
-            </div>
-          </article>
+          <li><a href={`#step-${i + 1}`} data-step-link={i + 1}><span class="mono">{n(i)}</span>{s.title}</a></li>
         ))}
-      </div>
+      </ol>
+    </nav>
+
+    <div class="panels">
+      {steps.map((s, i) => (
+        <article class="step" id={`step-${i + 1}`} data-step={i + 1} aria-labelledby={`step-${i + 1}-title`}>
+          <div class="step-copy">
+            <span class="step-n mono">Step {n(i)}</span>
+            <h3 id={`step-${i + 1}-title`}>{s.title}</h3>
+            <p>{s.copy}</p>
+          </div>
+          <div class="step-card">
+            {i === 0 && (
+              <div class="kp-scope s1" inert aria-hidden="true">
+                <NumbersInput value={CLIENT_LIST} id="step-numbers" />
+                <div class="s1-arrow"><Icon name="chevronRight" size={16} /></div>
+                <div class="s1-out">
+                  <span class="kp-idx">{parsed.identifiers.length} IDENTIFIERS</span>
+                  <ul role="list" class="chips">
+                    {parsed.identifiers.map((id, j) => (
+                      <li style={`--i:${j}`}>
+                        {id}
+                        {parsed.duplicates.has(id) && <span class="m-dup">×{parsed.duplicates.get(id)} in list<Mark kind="circle" i={j + 1} class="s1-circle" /></span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            {i === 1 && (
+              <div class="kp-scope s2" inert aria-hidden="true">
+                <FormRow index="01" title="Source" done>
+                  <Fragment slot="hint">The card or folder with the photos.</Fragment>
+                  <FolderField path={SOURCE_PATH} />
+                </FormRow>
+                <div class="kp-empty"><span data-count={SOURCE_FILES.length}>{SOURCE_FILES.length}</span> items, ignoring ._ companions and .DS_Store</div>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="kp-scope s3">
+                <FormatRadio name="step-format" value="both" />
+                <div class="stacks" role="group" aria-label="Files kept for each shot">
+                  {shots.map((shot) => (
+                    <div class="stack">
+                      <span class="kp-idx">{shot.base}</span>
+                      <ul role="list">
+                        {shot.files.map((f, k) => (
+                          <li data-keep={f.keep.join(' ')}>
+                            <span class="fname">{f.name}<Mark kind="strike" i={k + shot.base.length} class="s3-strike" /></span>
+                            <span class="kept-tag"><span class="is-kept">kept</span><span class="is-skipped">skipped</span></span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {i === 3 && (
+              <div class="kp-scope s4" data-folder={STEPS_FOLDER}>
+                <DestinationToggle
+                  name="step-dest"
+                  folderName={STEPS_FOLDER}
+                  destPreview={destView.destPreview}
+                  existingInfo={destView.existingInfo}
+                  selectPath={SOURCE_PATH}
+                  selectError="Destination cannot be the same as the source folder."
+                  decorative
+                />
+              </div>
+            )}
+            {i === 4 && (
+              <div class="kp-scope s5" inert aria-hidden="true" data-frames={JSON.stringify(frames)} data-phase="copy">
+                <div class="mini-frame">
+                  <ConflictDialog existing={existing} total={jobs.length} folderName={STEPS_FOLDER} />
+                </div>
+                <div class="mini-footer"><AppFooter view={running} standalone /></div>
+              </div>
+            )}
+            {i === 5 && (
+              <div class="kp-scope s6" data-stats={JSON.stringify(results.stats.map((st) => st.value))}>
+                <ResultsPanel results={results} showLogs interactiveCopy maxLines={3} />
+                <div class="kp-empty clip" data-clip><span data-clip-label>Missing list:</span> {results.missingText}</div>
+                <span class="sr-only" aria-live="polite" data-copy-status></span>
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 </section>
@@ -176,30 +174,26 @@ const n = (i: number) => String(i + 1).padStart(2, '0')
 </script>
 
 <style>
-  .stepper { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--spacing-64); align-items: start; }
-  .rail { position: sticky; top: 112px; }
-  .rail ol { display: grid; gap: 4px; border-left: 1px solid var(--color-hairline-border); }
+  .stepper { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 88px); align-items: start; margin-top: clamp(36px, 4.4vw, 72px); }
+  .rail { position: sticky; top: 32px; }
+  .rail ol { border-top: 1px solid var(--line); }
+  .rail li { border-bottom: 1px solid var(--line); }
   .rail a {
-    position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px;
-    text-decoration: none; font-size: 15px; font-weight: 500; color: var(--color-pencil);
-    transition: color var(--dur-2) var(--ease-out);
+    display: flex; align-items: center; gap: 20px; min-height: 64px; padding: 0 20px;
+    text-decoration: none; font-size: 20px; font-weight: 500; letter-spacing: -0.02em;
+    transition: background-color var(--dur-2), color var(--dur-2);
   }
-  .rail a::before {
-    content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 2px; background: var(--color-ink-black);
-    transform: scaleY(0); transition: transform var(--dur-3) var(--ease-out);
-  }
-  .rail a:hover, .rail a[aria-current] { color: var(--color-ink-black); }
-  .rail a[aria-current] { font-weight: 600; }
-  .rail a[aria-current]::before { transform: none; }
-  .rail .mono { font-size: 12px; }
+  .rail a:hover { color: var(--blue); }
+  .rail a[aria-current] { background: var(--blue); color: var(--white); }
+  .rail a:focus-visible { outline-offset: -4px; }
 
-  .panels { display: grid; gap: var(--spacing-96); }
-  .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-24); scroll-margin-top: 96px; }
-  .step-copy { display: grid; gap: 8px; max-width: 560px; }
-  .step-n { font-size: 12px; color: var(--color-pencil); }
-  .step h3 { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); letter-spacing: -0.025em; font-weight: 700; }
-  .step p { font-size: 16px; line-height: 1.5; color: var(--color-pencil); }
-  .step-card { container-type: inline-size; padding: var(--card-padding); border-radius: var(--radius-3xl); background: var(--color-card-surface); }
+  .panels { display: grid; gap: clamp(64px, 7vw, 120px); }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; scroll-margin-top: 32px; }
+  .step-copy { display: grid; gap: 10px; max-width: 34em; }
+  .step-n { color: var(--muted); }
+  .step h3 { color: var(--blue); font-size: clamp(32px, 3.6vw, 60px); line-height: 1; letter-spacing: -0.045em; }
+  .step-copy p { font-size: 20px; }
+  .step-card { container-type: inline-size; padding: clamp(16px, 2.8vw, 40px); border-radius: clamp(20px, 2vw, 28px); background: var(--pale); }
   .kp-scope { display: grid; gap: 12px; }
   .kp-scope :global(.kp-row) { border-bottom: 0; padding: 0; }
   .kp-scope :global(.kp-dialog) { width: 100%; max-width: 100%; }
@@ -323,6 +317,5 @@ const n = (i: number) => String(i + 1).padStart(2, '0')
   @media (max-width: 900px) {
     .stepper { grid-template-columns: minmax(0, 1fr); }
     .rail { display: none; }
-    .panels { gap: var(--spacing-64); }
   }
 </style>

@@ -12,7 +12,7 @@ const { app } = Astro.props
 // The schema requires a cover for featured apps
 const cover = getCover(app.cover!)
 ---
-<article data-app={app.slug} class="on-blue print">
+<article data-app={app.slug} class="folder on-blue print">
   <p class="tab">{app.status === 'available' ? `${platformList(app.platforms)}, free` : availability(app)}</p>
   <div class="body">
     <div class="text">
@@ -31,42 +31,11 @@ const cover = getCover(app.cover!)
 </article>
 
 <style>
-  article {
-    --radius: clamp(20px, 2vw, 28px);
-    color: var(--white);
-  }
-  .tab {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: fit-content;
-    min-width: min(30vw, 480px);
-    max-width: calc(100% - 2 * var(--radius));
-    min-height: 60px;
-    padding: 12px clamp(20px, 2.5vw, 36px) 4px;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--blue);
-    font-weight: 500;
-  }
-  /* The inner curve where the tab meets the folder */
-  .tab::after {
-    content: '';
-    position: absolute;
-    left: 100%;
-    bottom: 0;
-    width: var(--radius);
-    height: var(--radius);
-    background: radial-gradient(circle at 100% 0, transparent calc(var(--radius) - 0.5px), var(--blue) var(--radius));
-  }
   .body {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     gap: clamp(24px, 4vw, 64px);
-    margin-top: -1px;
     padding: 0 clamp(20px, 2.5vw, 36px);
-    border-radius: 0 var(--radius) var(--radius) var(--radius);
-    background: var(--blue);
-    overflow: hidden;
   }
   .text {
     display: flex;

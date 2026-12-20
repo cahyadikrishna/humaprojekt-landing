@@ -1,25 +1,62 @@
 ---
-import Base from '../../../apps/photo-helper/layouts/Base.astro'
-import Nav from '../../../apps/photo-helper/components/sections/Nav.astro'
-import Hero from '../../../apps/photo-helper/components/sections/Hero.astro'
-import HowItWorks from '../../../apps/photo-helper/components/sections/HowItWorks.astro'
+import { Font } from 'astro:assets'
+import Faq from '../../../apps/photo-helper/components/sections/Faq.astro'
 import Features from '../../../apps/photo-helper/components/sections/Features.astro'
 import Formats from '../../../apps/photo-helper/components/sections/Formats.astro'
-import Faq from '../../../apps/photo-helper/components/sections/Faq.astro'
-import Download from '../../../apps/photo-helper/components/sections/Download.astro'
-import Footer from '../../../apps/photo-helper/components/sections/Footer.astro'
+import Hero from '../../../apps/photo-helper/components/sections/Hero.astro'
+import HowItWorks from '../../../apps/photo-helper/components/sections/HowItWorks.astro'
+import { faq } from '../../../apps/photo-helper/lib/faq'
+import { app, site } from '../../../apps/photo-helper/lib/site'
+import AppDownload from '../../../components/blue/AppDownload.astro'
+import Contact from '../../../components/blue/Contact.astro'
+import Header from '../../../components/blue/Header.astro'
+import BlueLayout from '../../../layouts/BlueLayout.astro'
+import { appJsonLd } from '../../../lib/app-jsonld'
+import { canonicalUrl } from '../../../lib/app-paths'
+import '../../../apps/photo-helper/styles/page.css'
 import '../../../apps/photo-helper/styles/app.css'
+
+const ogImage = canonicalUrl(`${site.path}/og.png`)
+const jsonLd = {
+  '@graph': [
+    { ...appJsonLd(app), applicationCategory: 'MultimediaApplication', image: ogImage },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+    }
+  ]
+}
 ---
-<Base jsonLd>
+<BlueLayout title={`${site.name}: ${site.tagline.toLowerCase()}`} description={site.description} ogImage={ogImage} jsonLd={jsonLd}>
+  <Fragment slot="head">
+    <!-- Before first paint: steps start hidden only when a script can show them, and shortcuts match the visitor's system -->
+    <script is:inline>
+      document.documentElement.classList.add('js')
+      if (/Win/i.test(navigator.userAgent)) document.documentElement.dataset.os = 'win'
+    </script>
+    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-fragment-mono" />
+  </Fragment>
   <a class="skip-link" href="#main">Skip to content</a>
-  <Nav />
+  <Header showName />
   <main id="main" tabindex="-1">
-    <Hero />
-    <HowItWorks />
-    <Features />
-    <Formats />
-    <Faq />
-    <Download />
+    <div class="wrap page">
+      <Hero />
+      <HowItWorks />
+      <Features />
+      <Formats />
+      <Faq />
+      <AppDownload app={app}>
+        <p>{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}. Works offline; your photos never leave your computer.</p>
+        <p>The Mac build is universal for Apple Silicon and Intel. Windows updates itself; on a Mac, the app tells you when a new version is out.</p>
+      </AppDownload>
+    </div>
+    <Contact />
   </main>
-  <Footer />
-</Base>
+</BlueLayout>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

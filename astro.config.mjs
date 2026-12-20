@@ -16,7 +16,7 @@ export default defineConfig({
   image: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/dhtysfkix/**' }]
   },
-  // Geist is the blue look's, the others are Photo Helper's. Each layout loads only its own.
+  // Geist is the site's, the others belong to the Photo Helper window. Only its page loads them.
   fonts: [
     {
       provider: fontProviders.fontsource(),
@@ -35,15 +35,6 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif']
-    },
-    {
-      provider: fontProviders.fontsource(),
-      name: 'Instrument Serif',
-      cssVariable: '--font-instrument-serif',
-      weights: [400],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['Georgia', 'serif']
     },
     {
       provider: fontProviders.fontsource(),

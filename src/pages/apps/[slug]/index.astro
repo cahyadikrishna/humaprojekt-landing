@@ -1,11 +1,12 @@
 ---
 // Standard details page. Apps with `customPage` have their own page in src/pages/apps/<slug>/.
 import { Image } from 'astro:assets'
+import AppDownload from '../../../components/blue/AppDownload.astro'
 import Contact from '../../../components/blue/Contact.astro'
 import Header from '../../../components/blue/Header.astro'
 import BlueLayout from '../../../layouts/BlueLayout.astro'
 import { appJsonLd } from '../../../lib/app-jsonld'
-import { availability, downloadPath } from '../../../lib/app-paths'
+import { availability } from '../../../lib/app-paths'
 import type { App } from '../../../lib/app-schema'
 import { getApps } from '../../../lib/content'
 
@@ -18,7 +19,7 @@ interface Props {
   app: App
 }
 const { app } = Astro.props
-// Install help is shown next to the installer it belongs to, on the download page
+// Install help is shown next to the installer it belongs to, in the download section
 const faq = app.faq.filter((f) => !f.install)
 const tall = (s: App['screenshots'][number]) => s.height > s.width
 // Phone screenshots stand beside the text, wide ones go below it
@@ -38,7 +39,7 @@ const ogImage = app.screenshots[0]?.src.replace('/image/upload/', '/image/upload
           <p class="status print" style="--delay: 0.15s">{availability(app)}</p>
           {(app.downloads.length > 0 || app.openUrl || app.sourceUrl) && (
             <div class="actions print" style="--delay: 0.2s">
-              {app.downloads.length > 0 && <a class="button" href={downloadPath(app.slug)}>Download</a>}
+              {app.downloads.length > 0 && <a class="button" href="#download">Download</a>}
               {app.openUrl && <a class="button" href={app.openUrl}>Open app</a>}
               {app.sourceUrl && <a class="button button-outline" href={app.sourceUrl}>Source code</a>}
             </div>
@@ -91,6 +92,8 @@ const ogImage = app.screenshots[0]?.src.replace('/image/upload/', '/image/upload
           </dl>
         </section>
       )}
+
+      {app.downloads.length > 0 && <AppDownload app={app} />}
     </div>
     <Contact />
   </main>

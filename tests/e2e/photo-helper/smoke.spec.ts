@@ -14,22 +14,12 @@ test('renders every section without console errors', async ({ page }) => {
 
   await expect(page.locator('h1')).toHaveText('Your client’s picks, copied in seconds.')
   await expect(page.locator('h1')).toHaveCount(1)
-  for (const sel of ['header.nav', 'section.hero', '#how', '#features', '#formats', '#faq', '#download', 'footer.footer'])
+  for (const sel of ['body > header', 'section.hero', '#how', '#features', '#formats', '#faq', '#download', '#contact'])
     await expect(page.locator(sel)).toHaveCount(1)
   // No brand strip and no generic scroll reveals
   await expect(page.locator('.strip, .reveal')).toHaveCount(0)
   await expect(page.locator('.step')).toHaveCount(6)
   expect(errors).toEqual([])
-})
-
-test('download links lead to the download page', async ({ page }) => {
-  await page.goto(site.path)
-  const hrefs = await page.locator('a[data-download]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-  // nav 1, hero split 3, download split 3
-  expect(hrefs.length).toBe(7)
-  // Main buttons go to the page; only the other-platform links name an installer
-  expect(hrefs.filter((h) => h === '/apps/owh-photo-helper/download').length).toBe(3)
-  expect(hrefs.filter((h) => /^\/apps\/owh-photo-helper\/download#(macos|windows)$/.test(h!)).length).toBe(4)
 })
 
 test('JSON-LD parses and describes the app', async ({ page }) => {
@@ -40,7 +30,11 @@ test('JSON-LD parses and describes the app', async ({ page }) => {
   expect(app).toMatchObject({ name: site.name, operatingSystem: 'macOS, Windows', softwareVersion: site.version })
   expect(app.publisher.name).toBe('Outside Work Hours')
   const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage')
-  await expect(page.locator('#faq details')).toHaveCount(faq.mainEntity.length)
+  expect(app.downloadUrl).toBe('https://www.cahyadikrishna.com/apps/owh-photo-helper#download')
+  // Every answer is on the page: install help stands next to its installer
+  const help = await page.locator('#download h4').count()
+  expect(help).toBeGreaterThan(0)
+  await expect(page.locator('#faq details')).toHaveCount(faq.mainEntity.length - help)
 })
 
 test('no horizontal scroll', async ({ page }) => {
@@ -149,8 +143,6 @@ test('no em dash anywhere a visitor can read it', async ({ page }, testInfo) => 
     ])
     for (const t of texts) expect(t).not.toContain('—')
   }
-  await page.goto(site.downloadPath)
-  await dashFree()
   await page.goto(site.path)
   await dashFree()
   if (testInfo.project.name === 'mobile') return

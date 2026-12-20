@@ -32,14 +32,21 @@ const apps = [...all.filter((a) => a.status !== 'in-development'), ...all.filter
     gap: var(--gap);
     margin-top: clamp(32px, 4vw, 64px);
   }
-  @media (min-width: 900px) {
-    .top,
+  @media (min-width: 640px) {
     .cards {
+      grid-template-columns: repeat(2, minmax(0, 400px));
+    }
+  }
+  @media (min-width: 1000px) {
+    .cards {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 400px));
+    }
+  }
+  @media (min-width: 900px) {
+    .top {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--gap);
-    }
-    .top {
       align-items: end;
     }
     .lead {

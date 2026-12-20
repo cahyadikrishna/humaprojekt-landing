@@ -2,23 +2,23 @@
 import { expect, test } from '@playwright/test'
 import { expectAccessible, expectNoSidewaysScroll, IPHONE_UA, MAC_UA, WINDOWS_UA } from '../helpers'
 
-const DOWNLOAD = '/apps/fixture-desktop/download'
+const DOWNLOAD = '/apps/fixture-desktop#download'
 
-test('details lead to the download page', async ({ page }) => {
+test('details lead to the installers', async ({ page }) => {
   await page.goto('/apps/fixture-desktop')
   for (const name of ['Features', 'FAQ']) await expect(page.getByRole('heading', { name })).toBeVisible()
   await expect(page.getByText('Beta for macOS and Windows')).toBeVisible()
-  // Install help belongs on the download page
-  await expect(page.getByText('Mac warning?')).toHaveCount(0)
+  // Install help stands next to its installer, once
+  await expect(page.getByText('Mac warning?')).toHaveCount(1)
+  await expect(page.locator('[data-installer="macos"]')).toContainText('Mac warning?')
   await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://fixture.example/source')
   await expectAccessible(page)
   await page.getByRole('link', { name: 'Download' }).first().click()
   await expect(page).toHaveURL(new RegExp(`${DOWNLOAD}$`))
 })
 
-test('the download page offers every installer with its own help', async ({ page }) => {
+test('the download section offers every installer with its own help', async ({ page }) => {
   await page.goto(DOWNLOAD)
-  await expect(page).toHaveTitle('Download Fixture Desktop | Outside Work Hours')
   await expect(page.getByText('Version 2.3.4')).toBeVisible()
   await expect(page.getByText('A note to read before installing.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href', 'https://fixture.example/notes')

@@ -1,32 +1,35 @@
 ---
-// 1200×630 Open Graph composition; screenshotted to public/apps/owh-photo-helper/og.png by scripts/og.mjs.
-import Base from '../../../apps/photo-helper/layouts/Base.astro'
+// 1200×630 share image; screenshotted to public/apps/owh-photo-helper/og.png by scripts/og.mjs.
+import { Font } from 'astro:assets'
 import AppWindow from '../../../apps/photo-helper/components/app/AppWindow.astro'
 import Mark from '../../../apps/photo-helper/components/ui/Mark.astro'
-import { site } from '../../../apps/photo-helper/lib/site'
 import { deriveView, SETTLED } from '../../../apps/photo-helper/lib/demo-machine'
+import { site } from '../../../apps/photo-helper/lib/site'
+import BlueLayout from '../../../layouts/BlueLayout.astro'
+import '../../../apps/photo-helper/styles/page.css'
 import '../../../apps/photo-helper/styles/app.css'
 ---
-<Base title={`${site.name}: Open Graph image`} noindex>
+<BlueLayout title={`${site.name}: share image`} description={site.description} noindex>
+  <Fragment slot="head">
+    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-fragment-mono" />
+  </Fragment>
   <div class="og">
     <div class="copy">
       <p class="brand">{site.name}</p>
       <h1>Your <span class="nw">client’s <span class="circled">picks<Mark kind="circle" i={0} /></span>,</span> copied in seconds.</h1>
       <p class="sub">{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}.</p>
     </div>
-    <div class="shot"><AppWindow view={deriveView(SETTLED)} id="og-app" results={null} /></div>
+    <div class="panel"><AppWindow view={deriveView(SETTLED)} id="og-app" results={null} /></div>
   </div>
-</Base>
+</BlueLayout>
 
 <style>
-  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--color-page-canvas); padding: 64px; }
-  .copy { position: relative; z-index: 1; width: 470px; height: 100%; display: grid; align-content: center; gap: 24px; }
-  .brand { font-weight: 600; font-size: 20px; }
-  h1 { font-size: 64px; line-height: 1; letter-spacing: -0.05em; font-weight: 700; }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--white); }
+  .copy { width: 560px; height: 100%; padding: 52px 0 52px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand, .sub { font-size: 28px; font-weight: 500; }
+  h1 { color: var(--blue); font-size: 84px; line-height: 0.96; letter-spacing: -0.055em; }
   .nw { white-space: nowrap; }
-  .sub { color: var(--color-pencil); font-size: 20px; }
-  .shot {
-    position: absolute; left: 580px; bottom: 48px; border: 1px solid var(--color-hairline-border); border-radius: var(--radius-3xl);
-    overflow: hidden; transform-origin: 0 0;
-  }
+  .panel { position: absolute; left: 640px; top: 0; right: 0; bottom: 0; padding: 56px 0 0 56px; background: var(--blue); }
+  .panel :global(.kp-window) { border-radius: 14px; }
 </style>

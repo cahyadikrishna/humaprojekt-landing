@@ -27,8 +27,8 @@ export const availability = (app: { status: keyof typeof STATUS; platforms: Plat
 
 export const appPath = (slug: string) => `/apps/${slug}`
 
-export const downloadPath = (slug: string, platform?: PlatformId) =>
-  `${appPath(slug)}/download${platform ? `#${platform}` : ''}`
+// The installers are a section of the details page
+export const downloadPath = (slug: string) => `${appPath(slug)}#download`
 
 // Astro.url can carry .html, /index or a trailing slash depending on the build format
 export const canonicalUrl = (pathname: string) => {
