@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { apps, posts } from '../content'
+import { expectNoSidewaysScroll } from '../helpers'
 
 test('home has its title and canonical URL', async ({ page }) => {
   await page.goto('/')
@@ -35,3 +37,9 @@ test('no page asks other sites for anything', async ({ page }) => {
   for (const path of ['/', '/apps', '/apps/censly-expense-app', '/nope']) await page.goto(path, { waitUntil: 'networkidle' })
   expect(outside).toEqual([])
 })
+
+for (const path of ['/', '/apps', ...apps.map((a) => `/apps/${a.slug}`), '/blog', ...posts.map((p) => `/blog/${p.slug}`), '/nope'])
+  test(`${path} fits the screen`, async ({ page }) => {
+    await page.goto(path)
+    await expectNoSidewaysScroll(page)
+  })

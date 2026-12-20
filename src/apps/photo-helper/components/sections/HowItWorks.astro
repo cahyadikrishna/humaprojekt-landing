@@ -194,7 +194,7 @@ const n = (i: number) => String(i + 1).padStart(2, '0')
   .step h3 { color: var(--blue); font-size: clamp(32px, 3.6vw, 60px); line-height: 1; letter-spacing: -0.045em; }
   .step-copy p { font-size: 20px; }
   .step-card { container-type: inline-size; padding: clamp(16px, 2.8vw, 40px); border-radius: clamp(20px, 2vw, 28px); background: var(--pale); }
-  .kp-scope { display: grid; gap: 12px; }
+  .kp-scope { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .kp-scope :global(.kp-row) { border-bottom: 0; padding: 0; }
   .kp-scope :global(.kp-dialog) { width: 100%; max-width: 100%; }
   @container (max-width: 560px) {

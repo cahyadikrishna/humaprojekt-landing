@@ -33,6 +33,11 @@ test('a card leads to its app, and Download still downloads', async ({ page }) =
   await page.goto('/apps')
   await page.locator('[data-app="owh-photo-helper"]').getByRole('link', { name: 'Download' }).click()
   await expect(page).toHaveURL(/\/apps\/owh-photo-helper#download$/)
+  // The section itself, not somewhere near it: its top ends up just below the screen's
+  const top = () => page.locator('#download').evaluate((e) => Math.round(e.getBoundingClientRect().top))
+  await expect.poll(top, { timeout: 8000 }).toBe(32)
+  await page.waitForTimeout(2500)
+  expect(await top()).toBe(32)
 })
 
 test('an app in development has a page but nothing to download', async ({ page, request }) => {
