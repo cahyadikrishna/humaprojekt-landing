@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herding AI Agents from the Terminal — DevFest Bali 2026</title>
+  <style>
+    :root {
+      --stage-bg: #e9edf2;
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --surface-alt: #f1f3f6;
+      --border: #dde3ea;
+      --border-strong: #c5ced9;
+      --text: #1e1e1e;
+      --muted: #4b5563;
+      --dim: #6b7280;
+
+      --blue: #1a73e8;
+      --g-blue: #4285f4;
+      --blue-bg: #eef4ff;
+      --blue-border: #bfd6ff;
+
+      --green: #137333;
+      --g-green: #34a853;
+      --green-bg: #eaf6ee;
+      --green-border: #b7e1c4;
+
+      --amber: #9a5500;
+      --g-yellow: #fbbc04;
+      --amber-bg: #fff8e1;
+      --amber-border: #f6d57a;
+
+      --red: #c5221f;
+      --g-red: #ea4335;
+      --red-bg: #fdeeed;
+      --red-border: #f6c2be;
+
+      --font-sans: "Google Sans", "Product Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: var(--font-sans);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body.fullscreen-mode {
+      background: #ffffff;
+    }
+
+    /* 16:9 Stage & Scaling Canvas */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-viewport {
+      width: 1600px;
+      height: 900px;
+      position: relative;
+      background: var(--bg);
+      box-shadow: 0 22px 64px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      border-radius: 10px;
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    body.fullscreen-mode .deck-viewport {
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    /* Individual Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 52px 84px 44px;
+      background: var(--bg);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Top Chrome */
+    .chrome-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      min-height: 36px;
+    }
+
+    .crumb {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--dim);
+      letter-spacing: -0.01em;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .google-dots {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .google-dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Slide Body Area */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    .slide-body.top-aligned {
+      justify-content: flex-start;
+    }
+
+    /* Bottom Chrome */
+    .chrome-bottom {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--dim);
+    }
+
+    .chrome-bottom .slide-num {
+      font-weight: 600;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+    }
+
+    h1.hero-title {
+      font-size: 82px;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h2.slide-title {
+      font-size: 56px;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h2.big-statement {
+      font-size: 66px;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      color: var(--blue);
+      line-height: 1.35;
+    }
+
+    .lead {
+      font-size: 28px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 44ch;
+    }
+
+    .accent-bar {
+      display: flex;
+      gap: 10px;
+    }
+
+    .accent-bar span {
+      height: 8px;
+      width: 68px;
+      border-radius: 999px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card.white { background: var(--bg); }
+    .card.accent-blue { border-top: 6px solid var(--g-blue); }
+    .card.accent-green { border-top: 6px solid var(--g-green); }
+    .card.accent-yellow { border-top: 6px solid var(--g-yellow); }
+    .card.accent-red { border-top: 6px solid var(--g-red); }
+    .card.highlight-green { background: var(--green-bg); border-color: var(--green-border); }
+    .card.highlight-blue { background: var(--blue-bg); border-color: var(--blue-border); }
+    .card.highlight-amber { background: var(--amber-bg); border-color: var(--amber-border); }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card h3 {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .card p {
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: fit-content;
+    }
+
+    .pill.blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+    .pill.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .pill.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .pill.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    /* Code snippets on slides */
+    .cmd-box {
+      background: #f4f6f9;
+      border: 1.5px solid #d4dce6;
+      border-radius: 14px;
+      padding: 20px 26px;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      line-height: 1.55;
+      color: #151921;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .cmd-box .dim { color: var(--dim); }
+    .cmd-box .hl { color: var(--blue); font-weight: 700; }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 7px;
+      color: #151921;
+    }
+
+    /* 3-Layer Stack */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 30px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 8px solid var(--g-blue);
+      border-radius: 16px;
+    }
+
+    .stack-row.yellow { border-left-color: var(--g-yellow); }
+    .stack-row.green { border-left-color: var(--g-green); }
+
+    .stack-row h3 {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .stack-row p {
+      font-size: 22px;
+      color: var(--muted);
+    }
+
+    /* Comparison Table */
+    table.cmp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+    }
+
+    table.cmp-table th {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dim);
+      text-align: left;
+      padding: 12px 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    table.cmp-table th.center,
+    table.cmp-table td.center {
+      text-align: center;
+      width: 210px;
+    }
+
+    table.cmp-table tbody tr {
+      background: var(--surface);
+    }
+
+    table.cmp-table tbody tr.hl-row {
+      background: var(--green-bg);
+    }
+
+    table.cmp-table tbody td {
+      padding: 22px 24px;
+      font-size: 24px;
+      border-top: 1.5px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    table.cmp-table tbody tr.hl-row td {
+      border-color: var(--green-border);
+      font-weight: 600;
+    }
+
+    table.cmp-table tbody td:first-child {
+      border-left: 1.5px solid var(--border);
+      border-radius: 14px 0 0 14px;
+    }
+
+    table.cmp-table tbody tr.hl-row td:first-child {
+      border-left-color: var(--green-border);
+    }
+
+    table.cmp-table tbody td:last-child {
+      border-right: 1.5px solid var(--border);
+      border-radius: 0 14px 14px 0;
+    }
+
+    table.cmp-table tbody tr.hl-row td:last-child {
+      border-right-color: var(--green-border);
+    }
+
+    .check-yes { color: var(--green); font-family: var(--font-mono); font-size: 30px; font-weight: 700; }
+    .check-no { color: #b0b8c4; font-family: var(--font-mono); font-size: 28px; }
+
+    /* Hands-On Step Slides & Interactive Timer */
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .timer-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+    }
+
+    .timer-widget.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .timer-widget.done {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 700;
+      min-width: 98px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .timer-widget.warn .timer-display { color: var(--amber); }
+    .timer-widget.done .timer-display { color: var(--red); }
+
+    .timer-btn {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .timer-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .timer-btn:hover { opacity: 0.9; }
+
+    .see-box {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+      border-radius: 16px;
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .see-box .see-label {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .see-box p {
+      font-size: 23px;
+      line-height: 1.4;
+      color: #164e2a;
+    }
+
+    .step-bullets {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+      font-size: 25px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .step-bullets li {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .step-bullets .num {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      border-radius: 8px;
+      padding: 2px 10px;
+      flex: none;
+    }
+
+    /* Placeholder / Backup styling */
+    .placeholder-frame {
+      border: 2.5px dashed var(--border-strong);
+      border-radius: 20px;
+      background: var(--surface);
+      padding: 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Title Slide Frame */
+    .title-frame {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 52px 64px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .title-logos-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .devfest-lockup {
+      position: relative;
+      display: inline-block;
+    }
+
+    .devfest-lockup img {
+      height: 108px;
+      width: auto;
+      display: block;
+    }
+
+    .devfest-city {
+      position: absolute;
+      left: 19%;
+      right: 19%;
+      bottom: 12%;
+      height: 29%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .title-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .speaker-name {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .speaker-role {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--muted);
+    }
+
+    /* Floating Minimal Controls (bottom-right of viewport) */
+    .hud {
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      opacity: 0.35;
+      transition: opacity 0.2s ease;
+    }
+
+    .hud:hover, body.show-hud .hud {
+      opacity: 1;
+    }
+
+    .hud button {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .hud button:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .hud .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dim);
+      padding: 0 6px;
+    }
+
+    /* Overview Grid Modal */
+    .overview {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(244, 246, 249, 0.97);
+      display: none;
+      flex-direction: column;
+      padding: 24px 32px;
+      overflow-y: auto;
+    }
+
+    .overview.open { display: flex; }
+
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      max-width: 1400px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .overview-head h2 {
+      font-size: 22px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto 40px;
+    }
+
+    .thumb-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+      padding: 0;
+    }
+
+    .thumb-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+
+    .thumb-card.current {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+    }
+
+    .thumb-preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb-scale {
+      width: 1600px;
+      height: 900px;
+      transform-origin: top left;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .thumb-meta {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .thumb-meta strong {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    /* Blackout / Pause Curtain */
+    .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: var(--dim);
+    }
+
+    .curtain.open { display: flex; }
+
+    /* SVG diagrams */
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <main class="deck-viewport" id="deck">
+
+      <!-- SLIDE 01: TITLE -->
+      <section class="slide active" data-title="Title Slide" data-section="intro">
+        <div class="title-frame">
+          <div class="title-logos-top">
+            <div class="devfest-lockup">
+              <img src="/e/devfest26/assets/devfest_logo_light.png" alt="DevFest" />
+              <div class="devfest-city">Bali 2026</div>
+            </div>
+            <span class="pill blue">90-Min Hands-On Workshop</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:22px;">
+            <h1 class="hero-title">Herding AI Agents<br />from the Terminal</h1>
+            <div class="subtitle">Budget-Friendly Multi-Agent Orchestration with Herdr and Gemini</div>
+            <div class="accent-bar" aria-hidden="true">
+              <span style="background:#4285F4"></span>
+              <span style="background:#EA4335"></span>
+              <span style="background:#FBBC04"></span>
+              <span style="background:#34A853"></span>
+            </div>
+          </div>
+
+          <div class="title-bottom">
+            <div>
+              <div class="speaker-name">Cahyadi Krishna</div>
+              <div class="speaker-role">Backend &amp; Infrastructure (GCP) · AI Agent Workflows · Remotion</div>
+            </div>
+            <img src="/e/devfest26/assets/gdg_logo_light.png" alt="Google Developer Groups" style="height:64px;width:auto;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: THE AGENTIC ERA -->
+      <section class="slide" data-title="The Agentic Era" data-section="01-agentic-era">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 01-agentic-era</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">The Shift</span>
+          <h2 class="big-statement">We build software more by<br /><span style="color:var(--blue)">supervising agents</span> than typing code.</h2>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="card">
+              <span class="card-tag" style="color:var(--dim)">Less Time On</span>
+              <h3>Manual Boilerplate</h3>
+              <p>Wiring files, repetitive syntax, and jumping line-by-line by hand.</p>
+            </div>
+            <div class="card highlight-blue">
+              <span class="card-tag" style="color:var(--blue)">More Thought On</span>
+              <h3>The Business &amp; How It Works</h3>
+              <p>Clear specs, architecture, edge cases, and reviewing outcomes that matter.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 03: EVERY DEVELOPER IS NOW A MANAGER -->
+      <section class="slide" data-title="Every Developer Is a Manager" data-section="02-manager">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 02-dev-as-manager</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Core Message</span>
+          <h2 class="big-statement">Every developer is now a manager.<br />How we lead agents is personal.</h2>
+          <p class="lead">
+            Two developers can build the exact same app with completely different tools, prompts, and habits.
+          </p>
+          <div class="card highlight-green" style="margin-top:10px;padding:28px 34px;">
+            <p style="color:var(--green);font-weight:700;font-size:28px;">
+              Today: my setup, why I chose it, and how you can try it with just a laptop and a terminal.
+            </p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 04: MULTI-AGENT BASICS -->
+      <section class="slide" data-title="Multi-Agent Basics" data-section="03-basics">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 03-orchestration-basics</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Orchestration 101</span>
+          <h2 class="slide-title">Three basics of multi-agent orchestration</h2>
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="card accent-blue">
+              <span class="card-tag" style="color:var(--blue)">01 · Roles</span>
+              <h3>One Clear Job</h3>
+              <p>Split responsibilities (e.g., Builder vs. Reviewer) so each agent stays focused.</p>
+            </div>
+            <div class="card accent-green">
+              <span class="card-tag" style="color:var(--green)">02 · Handoff</span>
+              <h3>Structured Pass</h3>
+              <p>Agents pass concise context and files forward—instead of you copy-pasting.</p>
+            </div>
+            <div class="card accent-yellow">
+              <span class="card-tag" style="color:var(--amber)">03 · Supervision</span>
+              <h3>Human in the Loop</h3>
+              <p>You approve risky steps, review findings, and steer when an agent gets blocked.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 05: MY EVERYDAY WORKFLOWS -->
+      <section class="slide" data-title="My Everyday Setup" data-section="03-my-setup">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 03-my-setup</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Why I Built This Workflow</span>
+          <h2 class="slide-title">How I use parallel agents every day</h2>
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="card white accent-blue">
+              <span class="card-tag" style="color:var(--blue)">Research</span>
+              <h3>Background Deep-Dives</h3>
+              <p>Compare cloud options, docs, and architecture trade-offs while I keep working.</p>
+            </div>
+            <div class="card white accent-red">
+              <span class="card-tag" style="color:var(--red)">Motion Graphics</span>
+              <h3>Remotion Experiments</h3>
+              <p>Separate panes for scripting, scene composition, and timing iterations.</p>
+            </div>
+            <div class="card white accent-green">
+              <span class="card-tag" style="color:var(--green)">Office Engineering</span>
+              <h3>Investigate &amp; Review</h3>
+              <p>Planning, root-cause checks, and code-review loops—patterns only, never exposing private code.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 06: THE TERMINAL WAY -->
+      <section class="slide" data-title="The Terminal Way" data-section="04-terminal">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 04-the-terminal-way</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Why a TUI?</span>
+          <h2 class="slide-title">The terminal way: what a TUI is &amp; "herding"</h2>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="card white">
+              <span class="card-tag" style="color:var(--blue)">TUI = Terminal User Interface</span>
+              <h3>Visual Layout Inside Your Shell</h3>
+              <p>Panes, tabs, clickable sidebars, and status badges—running directly inside any terminal, locally or over SSH.</p>
+            </div>
+            <div class="card highlight-amber">
+              <span class="card-tag" style="color:var(--amber)">Why "Herding"?</span>
+              <h3>See Every Agent at a Glance</h3>
+              <p>One agent in a tab is easy. Four agents across tabs become blind spots. Herding keeps them visible, grouped, and calm.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 07: 3-LAYER STACK -->
+      <section class="slide" data-title="The 3-Layer Stack" data-section="05-herdr">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 05-meet-herdr</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">The 3-layer stack we're using today</h2>
+          <div class="stack-list">
+            <div class="stack-row">
+              <div>
+                <h3>GEMINI</h3>
+                <p>Reasoning &amp; code generation — models run in the cloud.</p>
+              </div>
+              <span class="pill blue">THE BRAIN</span>
+            </div>
+            <div class="stack-row yellow">
+              <div>
+                <h3>ANTIGRAVITY CLI (agy)</h3>
+                <p>Local agent CLI — replaced Gemini CLI for personal accounts in June 2026.</p>
+              </div>
+              <span class="pill amber">THE HANDS</span>
+            </div>
+            <div class="stack-row green">
+              <div>
+                <h3>HERDR TUI</h3>
+                <p>Open-source, tmux-like multiplexer with agent status, detach/reattach &amp; socket API.</p>
+              </div>
+              <span class="pill green">THE CONTROL ROOM</span>
+            </div>
+          </div>
+          <p style="font-family:var(--font-mono);font-size:17px;color:var(--dim);">
+            Note: Herdr also has a separate native desktop app (different commands, does not share agents with TUI). Today we use Herdr TUI.
+          </p>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 08: HERDR VS TMUX -->
+      <section class="slide" data-title="Meet Herdr vs tmux" data-section="05-herdr">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 05-meet-herdr</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Meet Herdr TUI: why not just <code class="inline">tmux</code>?</h2>
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="center">tmux</th>
+                <th class="center" style="color:var(--green)">Herdr TUI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Split panes &amp; session persistence (detach / reattach)</td>
+                <td class="center"><span class="check-yes">✓</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+              </tr>
+              <tr>
+                <td>Remote access over SSH</td>
+                <td class="center"><span class="check-yes">✓</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+              </tr>
+              <tr class="hl-row">
+                <td>Agent status awareness (working / blocked / done)</td>
+                <td class="center"><span class="check-no">—</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+              </tr>
+              <tr class="hl-row">
+                <td>Socket API + Git worktree workspaces for parallel agents</td>
+                <td class="center"><span class="check-no">—</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-family:var(--font-mono);font-size:19px;color:var(--muted);">
+            tmux gives persistence &amp; SSH. Herdr adds <strong style="color:var(--green)">agent awareness</strong> and <strong style="color:var(--green)">orchestration</strong>.
+          </p>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 09: HANDOFF & PARALLEL WORKTREE DIAGRAM (SVG) -->
+      <section class="slide" data-title="Parallel Worktree Architecture" data-section="05-herdr">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 05-worktree-flow</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">How our parallel worktree workflow runs</h2>
+          <svg class="diagram" viewBox="0 0 1420 440" role="img" aria-label="Parallel Git worktree multi-agent diagram inside Herdr TUI">
+            <defs>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8" />
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#137333" />
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5500" />
+              </marker>
+            </defs>
+
+            <!-- Outer Herdr Container -->
+            <rect x="310" y="16" width="1085" height="398" rx="22" fill="#f8f9fa" stroke="#c5ced9" stroke-width="2.5" stroke-dasharray="10 8" />
+            <text x="342" y="52" font-family="Roboto Mono, monospace" font-size="19" font-weight="700" fill="#137333">HERDR TUI · SESSION "devfest26" (TAB 2 · LOCAL SOCKET API)</text>
+
+            <!-- Human + Command Agent (Tab 1) -->
+            <rect x="16" y="106" width="234" height="202" rx="18" fill="#eef4ff" stroke="#4285f4" stroke-width="2.5" />
+            <text x="133" y="154" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">TERMINAL TAB 1</text>
+            <text x="133" y="198" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#1e1e1e">You + agy</text>
+            <text x="133" y="234" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="18" fill="#4b5563">Command Agent</text>
+            <text x="133" y="268" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" fill="#1a73e8">Dispatch &amp; Approve</text>
+
+            <!-- Arrow Tab 1 -> 3 Worktrees -->
+            <line x1="250" y1="207" x2="348" y2="207" stroke="#1a73e8" stroke-width="3.5" marker-end="url(#arr-blue)" />
+            <text x="299" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">1. Spawn</text>
+
+            <!-- 3 Parallel Worktrees Stack -->
+            <rect x="356" y="76" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="650" y="90" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="704" y="108" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="110" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T1 · feat/t1-sessions</text>
+            <text x="376" y="140" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 1 → sessions.js</text>
+
+            <rect x="356" y="172" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="650" y="186" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="704" y="204" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="206" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T2 · feat/t2-filters</text>
+            <text x="376" y="236" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 2 → filters.js</text>
+
+            <rect x="356" y="268" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="650" y="282" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="704" y="300" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="302" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T3 · feat/t3-bookmarks</text>
+            <text x="376" y="332" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 3 → bookmarks.js</text>
+
+            <!-- Arrow Worktrees -> Reviewer + Board -->
+            <line x1="776" y1="213" x2="914" y2="213" stroke="#137333" stroke-width="3.5" marker-end="url(#arr-green)" />
+            <rect x="786" y="162" width="118" height="38" rx="10" fill="#eaf6ee" stroke="#b7e1c4" />
+            <text x="845" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#137333">2. Review</text>
+
+            <!-- Reviewer + Local Board Node -->
+            <rect x="922" y="96" width="444" height="234" rx="18" fill="#ffffff" stroke="#fbbc04" stroke-width="2.5" />
+            <rect x="946" y="118" width="116" height="30" rx="15" fill="#fff8e1" stroke="#f6d57a" />
+            <text x="1004" y="138" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#9a5500">blocked</text>
+            <text x="946" y="186" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#1e1e1e">Reviewer + board.html</text>
+            <text x="946" y="224" font-family="Google Sans, sans-serif" font-size="19" fill="#4b5563">Checks all 3 local diffs (no GitHub)</text>
+            <text x="946" y="256" font-family="Roboto Mono, monospace" font-size="15" fill="#6b7280">Updates board.json → PASS / NEEDS FIXES</text>
+            <text x="946" y="288" font-family="Roboto Mono, monospace" font-size="15" fill="#9a5500">Pauses for human merge approval</text>
+
+            <!-- Return arrow Reviewer -> Human -->
+            <path d="M 1144 330 L 1144 388 L 133 388 L 133 316" fill="none" stroke="#9a5500" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arr-amber)" />
+            <rect x="492" y="366" width="388" height="36" rx="18" fill="#fff8e1" stroke="#f6d57a" />
+            <text x="686" y="389" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="15" font-weight="700" fill="#9a5500">3. You approve → git merge --no-ff → main</text>
+          </svg>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 10: HANDS-ON OVERVIEW -->
+      <section class="slide" data-title="Hands-On Overview" data-section="06-hands-on">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 06-hands-on</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="pill green">HANDS-ON LAB · AGENTIC-FIRST · 7 STEPS</span>
+          <h2 class="big-statement">Let your first agent set up Herdr,<br />then run 3 worktrees in parallel</h2>
+          <div class="grid-2" style="margin-top:6px;">
+            <div class="card white">
+              <span class="card-tag" style="color:var(--blue)">Two-Tab Setup</span>
+              <h3>Tab 1: Command Agent · Tab 2: Herdr</h3>
+              <p>Install &amp; log into <code class="inline">agy</code> once. Paste prompts in Tab 1, watch panes &amp; worktrees light up in Tab 2.</p>
+            </div>
+            <div class="card highlight-blue">
+              <span class="card-tag" style="color:var(--blue)">Zero GitHub Required</span>
+              <h3>Local Git + board.html</h3>
+              <p>Open the attendee docs for <strong>Agentic (Default)</strong> &amp; <strong>Manual</strong> tabs, OS picker, and <code class="inline">starter/finished/</code> catch-up.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 11: STEP 1 — AGENTIC BOOTSTRAP -->
+      <section class="slide" data-title="Step 1: Agentic Bootstrap" data-section="06-hands-on" data-timer="420">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-01</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 1 of 7</span>
+              <h2 class="slide-title">Bootstrap Herdr with your Command Agent</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">07:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <ul class="step-bullets">
+            <li><span class="num">1</span> Open <strong>Terminal Tab 1</strong>, confirm <code class="inline">agy login</code> (venue GCP credits ready), and run <code class="inline">agy</code>.</li>
+            <li><span class="num">2</span> Copy the <strong>Step 1 Bootstrap Prompt</strong> from the docs and paste it into <code class="inline">agy</code>.</li>
+            <li><span class="num">3</span> Approve its commands—watch it install <code class="inline">herdr</code>, run <code class="inline">git init -b main</code>, write <code class="inline">board.html</code>, and boot <code class="inline">devfest26</code>.</li>
+          </ul>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>A clean setup summary (versions, commit hash, workspace + 2 panes) ending with: <code class="inline">herdr session attach devfest26</code>.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 1 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 12: STEP 2 — OPEN DEVFEST26 IN TAB 2 -->
+      <section class="slide" data-title="Step 2: Open devfest26" data-section="06-hands-on" data-timer="300">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-02</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 2 of 7</span>
+              <h2 class="slide-title">Open your Control Room in Terminal Tab 2</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">05:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <div class="cmd-box"><span class="hl">herdr session attach devfest26</span>   <span class="dim"># Terminal Tab 2</span>
+python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim"># Optional: localhost:8080/board.html</span></div>
+
+          <ul class="step-bullets">
+            <li><span class="num">Mouse</span> Click panes to focus · drag divider · right-click for menu</li>
+            <li><span class="num">Keys</span> <code class="inline">ctrl+b</code> then <code class="inline">?</code> for help · <code class="inline">ctrl+b</code> then <code class="inline">q</code> to detach later</li>
+          </ul>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>Your AI-created <code class="inline">devfest26</code> workspace with 2 side-by-side panes live in Tab 2—plus 3 queued tickets on <code class="inline">board.html</code>.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 2 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 13: STEP 3 — SPAWN & BRIEF AGENTS -->
+      <section class="slide" data-title="Step 3: Spawn Agents" data-section="06-hands-on" data-timer="360">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-03</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 3 of 7</span>
+              <h2 class="slide-title">Spawn Builder &amp; Reviewer from Tab 1</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">06:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <ul class="step-bullets">
+            <li><span class="num">1</span> Copy the <strong>Step 3 Spawn Prompt</strong> from the docs into your <strong>Command Agent (Tab 1)</strong>.</li>
+            <li><span class="num">2</span> Under the hood it runs <code class="inline">herdr --session devfest26 agent start builder/reviewer --kind agy</code> and briefs them on <code class="inline">roles/</code>.</li>
+            <li><span class="num">3</span> Watch <strong>Tab 2</strong>—both empty panes launch <code class="inline">agy</code> automatically!</li>
+          </ul>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p><code class="inline">builder</code> and <code class="inline">reviewer</code> live side by side in Tab 2, detected in Herdr's sidebar as <code class="inline">idle</code> or <code class="inline">done</code>.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 3 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 14: STEP 4 — TINY HANDOFF -->
+      <section class="slide" data-title="Step 4: Test Tiny Handoff" data-section="06-hands-on" data-timer="360">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-04</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 4 of 7</span>
+              <h2 class="slide-title">Test the socket handoff with a tiny task</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">06:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <ul class="step-bullets">
+            <li><span class="num">1</span> Paste the <strong>Step 4 Smoke Test</strong> prompt into <strong>Command Agent (Tab 1)</strong>.</li>
+            <li><span class="num">2</span> <code class="inline">builder</code> creates <code class="inline">hello.txt</code> and calls <code class="inline">herdr agent prompt reviewer "..." --wait</code>.</li>
+            <li><span class="num">3</span> Watch <strong>Reviewer</strong> wake up in Tab 2 with zero copy-paste, reply <strong>PASS</strong>, and clean up <code class="inline">hello.txt</code>.</li>
+          </ul>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>End-to-end socket handoff confirmed (<code class="inline">PASS</code>) with <code class="inline">main</code> still spotless for our worktrees.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 4 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 15: STEP 5 — 3 PARALLEL WORKTREES -->
+      <section class="slide" data-title="Step 5: 3 Parallel Worktrees" data-section="06-hands-on" data-timer="900">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-05</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 5 of 7</span>
+              <h2 class="slide-title">Run 3 scoped tickets in parallel worktrees</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">15:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <p class="lead" style="max-width:none;">
+            Click <strong>Copy All 3 Tasks</strong> in Step 5 of the docs and paste into <strong>Tab 1</strong>. One ticket = one isolated Git worktree:
+          </p>
+
+          <div class="grid-3">
+            <div class="card highlight-blue" style="padding:22px 26px;">
+              <span class="pill blue">T1 · feat/t1-sessions</span>
+              <p style="font-size:21px;">Edits <code class="inline">sessions.js</code>: 6 DevFest Bali talks + card renderer.</p>
+            </div>
+            <div class="card highlight-amber" style="padding:22px 26px;">
+              <span class="pill amber">T2 · feat/t2-filters</span>
+              <p style="font-size:21px;">Edits <code class="inline">filters.js</code>: track pills + live search + empty state.</p>
+            </div>
+            <div class="card highlight-green" style="padding:22px 26px;">
+              <span class="pill green">T3 · feat/t3-bookmarks</span>
+              <p style="font-size:21px;">Edits <code class="inline">bookmarks.js</code>: saved talks, counter &amp; notes.</p>
+            </div>
+          </div>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>3 worktree workspaces running concurrently in Tab 2 (<code class="inline">working</code> / <code class="inline">blocked</code> / <code class="inline">done</code>) and moving live on <code class="inline">localhost:8080/board.html</code> to <strong>Ready for Approval</strong>.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 5 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 16: STEP 6 — HUMAN-IN-THE-LOOP APPROVE & MERGE -->
+      <section class="slide" data-title="Step 6: Approve & Merge" data-section="06-hands-on" data-timer="420">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-06</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 6 of 7</span>
+              <h2 class="slide-title">Human-in-the-loop: approve, merge &amp; preview</h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">07:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <ul class="step-bullets">
+            <li><span class="num">1</span> Inspect Reviewer's <strong>PASS / NEEDS FIXES</strong> verdicts on <code class="inline">localhost:8080/board.html</code> (or <code class="inline">BOARD.md</code>).</li>
+            <li><span class="num">2</span> Paste the <strong>Step 6 Approve &amp; Finalize</strong> prompt into Tab 1 → merges <code class="inline">T1</code>, <code class="inline">T2</code>, <code class="inline">T3</code> into <code class="inline">main</code> and removes the worktrees.</li>
+            <li><span class="num">3</span> Refresh <code class="inline">http://localhost:8080/index.html</code> (or Cloud Shell Web Preview on port 8080).</li>
+          </ul>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>All 3 tickets in <strong>Merged to main</strong> on <code class="inline">board.html</code>, and the full Session Tracker live with filters, search, bookmarks &amp; notes!</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 6 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 17: STEP 7 — DETACH & REATTACH -->
+      <section class="slide" data-title="Step 7: Detach & Reattach" data-section="06-hands-on" data-timer="240">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / hands-on / step-07</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body top-aligned">
+          <div class="step-top">
+            <div>
+              <span class="kicker">Hands-On · Step 7 of 7</span>
+              <h2 class="slide-title">Detach &amp; reattach to <code class="inline">devfest26</code></h2>
+            </div>
+            <div class="timer-widget" data-timer-box>
+              <span class="timer-display">04:00</span>
+              <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+              <button type="button" class="timer-btn" data-timer-plus>+1m</button>
+              <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+            </div>
+          </div>
+
+          <ul class="step-bullets">
+            <li><span class="num">1</span> In <strong>Terminal Tab 2</strong>, detach from Herdr: press <code class="inline">ctrl+b</code>, release, then press <code class="inline">q</code>.</li>
+            <li><span class="num">2</span> Open a fresh terminal tab and run:</li>
+          </ul>
+
+          <div class="cmd-box">herdr session list                <span class="dim"># devfest26 is still running in background</span>
+<span class="hl">herdr session attach devfest26</span>    <span class="dim"># Reattach right where you left off</span></div>
+
+          <div class="see-box">
+            <span class="see-label">What You Should See</span>
+            <p>Your exact <code class="inline">devfest26</code> workspace and live panes reappear immediately. Later, stop cleanly with <code class="inline">herdr session stop devfest26</code>.</p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Hands-On Step 7 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 18: STRETCH GOALS -->
+      <section class="slide" data-title="Stretch Goals" data-section="06-stretch">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 06-stretch-goals</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="pill blue">AHEAD OF SCHEDULE?</span>
+          <h2 class="slide-title">Two zero-install worktree stretch goals</h2>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="card white accent-blue">
+              <span class="card-tag" style="color:var(--blue)">Stretch 01 · Ticket T4</span>
+              <h3>Add a Planner Agent</h3>
+              <p>Use <code class="inline">roles/planner.md</code> to scope <code class="inline">feat/t4-export</code> (Markdown export) into <code class="inline">PLAN.md</code> before spinning up its worktree.</p>
+            </div>
+            <div class="card white accent-green">
+              <span class="card-tag" style="color:var(--green)">Stretch 02 · Ticket T5</span>
+              <h3>Add a Python Stdlib API</h3>
+              <p>Spin up worktree <code class="inline">feat/t5-python-api</code> using <code class="inline">http.server</code> + <code class="inline">json</code> (zero <code class="inline">pip</code> installs) to persist to <code class="inline">bookmarks.json</code>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 19: BACKUP SLIDE A -->
+      <section class="slide" data-title="Backup A: Hands-On Fallback" data-section="backup" data-backup="true">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / backup-01</span>
+          <span class="pill red">BACKUP SLIDE · SKIP IF LIVE WORKS</span>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Hands-on fallback: expected parallel worktree flow</h2>
+          <div class="grid-3">
+            <div class="card white">
+              <span class="card-tag" style="color:var(--blue)">1 · 3 Worktrees Run</span>
+              <h3>T1 · T2 · T3 in Parallel</h3>
+              <p>Isolated branches write <code class="inline">sessions.js</code>, <code class="inline">filters.js</code>, <code class="inline">bookmarks.js</code> with zero conflicts.</p>
+            </div>
+            <div class="card white">
+              <span class="card-tag" style="color:var(--amber)">2 · Local PR Gate</span>
+              <h3>board.html + Reviewer</h3>
+              <p>Reviewer checks all 3 diffs, updates <code class="inline">board.json</code>, and pauses for your merge approval.</p>
+            </div>
+            <div class="card highlight-green">
+              <span class="card-tag" style="color:var(--green)">3 · Instant Catch-Up</span>
+              <h3>starter/finished/</h3>
+              <p>Open <code class="inline">starter/finished/board.html</code> and <code class="inline">index.html</code> to inspect the finished app anytime.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Backup Slide A (Press → to continue to Section 7)</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 20: REMOTE / VPS DEMO PLACEHOLDER DIVIDER -->
+      <section class="slide" data-title="Remote / VPS Demo [PLACEHOLDER]" data-section="07-remote-demo">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 07-remote-vps-demo</span>
+          <span class="pill amber">SPEAKER DEMO · PLACEHOLDER</span>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Speaker Demo Only (No Attendee Setup Needed)</span>
+          <h2 class="big-statement">What if you want to<br /><span style="color:var(--blue)">close your laptop lid</span>?</h2>
+          <div class="placeholder-frame" style="margin-top:10px;">
+            <span class="pill amber">[PLACEHOLDER]</span>
+            <p style="font-size:26px;color:var(--muted);max-width:46ch;">
+              Live speaker demo: running Herdr TUI + <code class="inline">agy</code> on a remote VPS and checking in over SSH.
+            </p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 21: REMOTE ACCESS ARCHITECTURE DIAGRAM (SVG) -->
+      <section class="slide" data-title="Remote Access Diagram [PLACEHOLDER]" data-section="07-remote-demo">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 07-remote-architecture</span>
+          <span class="pill amber">PLACEHOLDER · ARCHITECTURE</span>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Remote access: keep agents running off-laptop</h2>
+          <svg class="diagram" viewBox="0 0 1420 350" role="img" aria-label="Remote VPS access architecture diagram">
+            <defs>
+              <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8" />
+              </marker>
+            </defs>
+
+            <!-- Client Device -->
+            <rect x="30" y="65" width="330" height="200" rx="20" fill="#eef4ff" stroke="#4285f4" stroke-width="2.5" />
+            <text x="195" y="138" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="30" font-weight="700" fill="#1e1e1e">Laptop or Phone</text>
+            <text x="195" y="178" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="18" fill="#1a73e8">Standard SSH Client</text>
+            <text x="195" y="216" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="18" fill="#4b5563">Attach · Approve · Detach</text>
+
+            <!-- Link 1 -->
+            <line x1="368" y1="165" x2="528" y2="165" stroke="#1a73e8" stroke-width="3.5" marker-start="url(#arr-r)" marker-end="url(#arr-r)" />
+            <text x="448" y="146" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="16" font-weight="700" fill="#1a73e8">SSH</text>
+
+            <!-- Private Network -->
+            <rect x="536" y="85" width="310" height="160" rx="20" fill="#f8f9fa" stroke="#c5ced9" stroke-width="2.5" stroke-dasharray="8 6" />
+            <text x="691" y="152" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="26" font-weight="700" fill="#1e1e1e">Private Network</text>
+            <text x="691" y="190" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="17" fill="#6b7280">[PLACEHOLDER: Mesh / VPN]</text>
+
+            <!-- Link 2 -->
+            <line x1="854" y1="165" x2="1014" y2="165" stroke="#1a73e8" stroke-width="3.5" marker-start="url(#arr-r)" marker-end="url(#arr-r)" />
+            <text x="934" y="146" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="16" font-weight="700" fill="#1a73e8">herdr</text>
+
+            <!-- VPS Host -->
+            <rect x="1022" y="45" width="368" height="240" rx="20" fill="#eaf6ee" stroke="#34a853" stroke-width="2.5" />
+            <text x="1206" y="106" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#137333">Small VPS / Always-On Host</text>
+            <rect x="1056" y="132" width="300" height="122" rx="14" fill="#ffffff" stroke="#b7e1c4" stroke-width="2" />
+            <text x="1206" y="176" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="20" font-weight="700" fill="#1e1e1e">Herdr TUI (Detached)</text>
+            <text x="1206" y="216" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="17" fill="#4b5563">Builder (agy) · Reviewer (agy)</text>
+          </svg>
+
+          <div class="card highlight-amber" style="padding:20px 28px;">
+            <p style="font-size:23px;color:var(--amber);font-weight:600;">
+              Honest constraint: detached agents only run while the host machine is powered on and awake.
+            </p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 22: BACKUP SLIDE B -->
+      <section class="slide" data-title="Backup B: Remote Demo Fallback" data-section="backup" data-backup="true">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / backup-02</span>
+          <span class="pill red">BACKUP SLIDE · PLACEHOLDER</span>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Remote / VPS demo fallback</h2>
+          <div class="placeholder-frame" style="flex:1;">
+            <span class="pill amber">[PLACEHOLDER: Insert Backup Screenshots or Recording]</span>
+            <p style="font-size:24px;color:var(--muted);max-width:44ch;">
+              1. Detach from laptop → 2. Reattach to VPS over SSH → 3. Check blocked agent &amp; approve.
+            </p>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Backup Slide B (Skip if live demo succeeds)</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 23: WHERE SHOULD YOUR AGENTS RUN? -->
+      <section class="slide" data-title="Where Should Agents Run?" data-section="08-wrap-up">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 08-trade-offs</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Where should your agents run?</h2>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="card highlight-green">
+              <span class="pill green">START HERE</span>
+              <h3>Your Regular Laptop</h3>
+              <p>Zero extra cost or setup. Ideal for learning roles, handoffs, and daily interactive work.</p>
+              <p style="font-family:var(--font-mono);font-size:18px;color:var(--green);margin-top:6px;">Trade-off: pauses when laptop sleeps.</p>
+            </div>
+            <div class="card white accent-blue">
+              <span class="pill blue">CLOSE THE LID</span>
+              <h3>Another Machine (e.g., Small VPS)</h3>
+              <p>Same Herdr TUI + <code class="inline">agy</code> workflow, accessible over SSH while your laptop is closed.</p>
+              <p style="font-family:var(--font-mono);font-size:18px;color:var(--blue);margin-top:6px;">Trade-off: hosting cost &amp; remote upkeep.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 24: REAL LIMITS -->
+      <section class="slide" data-title="The Real Limits" data-section="08-wrap-up">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 08-real-limits</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <span class="kicker">Models Run in the Cloud</span>
+          <h2 class="slide-title">Your real limits aren't local CPU</h2>
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="card white accent-blue">
+              <span class="card-tag" style="color:var(--blue)">01 · Usage Quotas</span>
+              <h3>Parallel = Faster Burn</h3>
+              <p>Running multiple agents concurrently consumes per-account quotas faster.</p>
+            </div>
+            <div class="card white accent-yellow">
+              <span class="card-tag" style="color:var(--amber)">02 · API Cost</span>
+              <h3>Scale Intentionally</h3>
+              <p>Keep tasks scoped and concise so agents don't spin through tokens aimlessly.</p>
+            </div>
+            <div class="card white accent-red">
+              <span class="card-tag" style="color:var(--red)">03 · Human Review Time</span>
+              <h3>Your Attention Is Finite</h3>
+              <p>2–3 focused agents you actually review beat 10 noisy agents you ignore.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 25: KEY TAKEAWAYS -->
+      <section class="slide" data-title="Key Takeaways" data-section="08-wrap-up">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 08-takeaways</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Takeaways to bring back to work</h2>
+          <ul class="step-bullets" style="font-size:30px;gap:22px;margin-top:10px;">
+            <li><span class="num">01</span> <span><strong>How you lead agents is personal</strong>—borrow patterns, adapt them to your style.</span></li>
+            <li><span class="num">02</span> <span><strong>1 ticket = 1 Git worktree:</strong> run parallel agents cleanly and keep humans as the merge gate.</span></li>
+            <li><span class="num">03</span> <span><strong>Visibility matters:</strong> Herdr TUI turns tab chaos into <code class="inline">working</code> / <code class="inline">blocked</code> / <code class="inline">done</code>.</span></li>
+            <li><span class="num">04</span> <span><strong>Add remote hosting later</strong>—only when you actually need lid-closed runs.</span></li>
+          </ul>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 26: RESOURCES & QR CODE -->
+      <section class="slide" data-title="Resources & QR Code" data-section="08-resources">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 08-resources</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <h2 class="slide-title">Resources &amp; workshop starter pack</h2>
+          <div class="grid-2" style="align-items:stretch;">
+            <div style="display:flex;flex-direction:column;gap:18px;justify-content:center;">
+              <div class="card white" style="padding:22px 26px;">
+                <span class="card-tag" style="color:var(--green)">Herdr TUI</span>
+                <p style="font-family:var(--font-mono);font-size:22px;color:var(--text);">https://herdr.dev/tui/docs/</p>
+              </div>
+              <div class="card white" style="padding:22px 26px;">
+                <span class="card-tag" style="color:var(--blue)">Antigravity CLI (agy)</span>
+                <p style="font-family:var(--font-mono);font-size:22px;color:var(--text);">https://antigravity.google/docs/cli/reference</p>
+              </div>
+              <div class="card white" style="padding:22px 26px;">
+                <span class="card-tag" style="color:var(--amber)">Workshop Docs &amp; Starter Pack</span>
+                <p style="font-family:var(--font-mono);font-size:22px;color:var(--text);">https://www.cahyadikrishna.com/e/devfest26</p>
+              </div>
+            </div>
+
+            <div class="card white" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;">
+              <img src="/e/devfest26/assets/workshop-docs-qr.png" alt="QR code to https://www.cahyadikrishna.com/e/devfest26" style="width:280px;height:280px;border-radius:12px;border:1px solid var(--border);display:block;" />
+              <p style="font-family:var(--font-mono);font-size:17px;color:var(--muted);text-align:center;">cahyadikrishna.com/e/devfest26</p>
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 27: Q&A -->
+      <section class="slide" data-title="Q&A" data-section="08-qa">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 08-qa</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body">
+          <div style="display:flex;flex-direction:column;gap:24px;">
+            <h1 class="hero-title" style="font-size:96px;">Questions?<span style="color:var(--blue)"> _</span></h1>
+            <p class="lead">Thank you for building with me at DevFest Bali 2026!</p>
+            <div class="accent-bar" aria-hidden="true">
+              <span style="background:#4285F4"></span>
+              <span style="background:#EA4335"></span>
+              <span style="background:#FBBC04"></span>
+              <span style="background:#34A853"></span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:34px;">
+              <div>
+                <div class="speaker-name">Cahyadi Krishna</div>
+                <div class="speaker-role">cahyadikrishna.com · github.com/cahyadikrishna</div>
+              </div>
+              <img src="/e/devfest26/assets/gdg_logo_light.png" alt="Google Developer Groups" style="height:68px;width:auto;" />
+            </div>
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>DevFest Bali 2026</span><span class="slide-num"></span></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Minimal Floating HUD -->
+  <nav class="hud" aria-label="Slide controls">
+    <button type="button" id="btn-prev" title="Previous (←)">←</button>
+    <span class="hud-counter" id="hud-counter">01 / 27</span>
+    <button type="button" id="btn-next" title="Next (→)">→</button>
+    <button type="button" id="btn-grid" title="Overview Grid (G)">Grid</button>
+    <button type="button" id="btn-presenter" title="Presenter View (P)">Presenter</button>
+    <button type="button" id="btn-full" title="Fullscreen (F)">Full</button>
+  </nav>
+
+  <!-- Overview Grid -->
+  <div class="overview" id="overview" aria-label="Slide overview">
+    <div class="overview-head">
+      <h2>Slide Overview — DevFest Bali 2026</h2>
+      <button type="button" class="timer-btn" id="btn-close-overview">Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <!-- Clean Pause / Blackout Curtain -->
+  <div class="curtain" id="curtain">Paused — press B or Esc to resume</div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const deckEl = document.getElementById("deck");
+      const slides = Array.from(deckEl.querySelectorAll(".slide"));
+      const total = slides.length;
+      const hudCounter = document.getElementById("hud-counter");
+      const overviewEl = document.getElementById("overview");
+      const overviewGridEl = document.getElementById("overview-grid");
+      const curtainEl = document.getElementById("curtain");
+
+      let current = 0;
+      let presenterWin = null;
+      const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("devfest26-slides-sync") : null;
+
+      // Stamp slide numbers
+      slides.forEach((s, i) => {
+        const numEl = s.querySelector(".slide-num");
+        if (numEl) numEl.textContent = `${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      });
+
+      // Responsive 16:9 scaling
+      function scaleDeck() {
+        const pad = document.fullscreenElement ? 0 : 28;
+        const vw = window.innerWidth - pad;
+        const vh = window.innerHeight - pad;
+        const scale = Math.min(vw / 1600, vh / 900);
+        deckEl.style.transform = `scale(${Math.max(0.1, scale)})`;
+        document.body.classList.toggle("fullscreen-mode", Boolean(document.fullscreenElement));
+      }
+      window.addEventListener("resize", scaleDeck);
+      document.addEventListener("fullscreenchange", scaleDeck);
+      scaleDeck();
+
+      // Timers per hands-on slide
+      const timers = new Map();
+
+      function formatTime(sec) {
+        const clamped = Math.max(0, sec);
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      slides.forEach((slide, idx) => {
+        const defaultSec = parseInt(slide.dataset.timer || "0", 10);
+        const box = slide.querySelector("[data-timer-box]");
+        if (!defaultSec || !box) return;
+
+        const display = box.querySelector(".timer-display");
+        const toggleBtn = box.querySelector("[data-timer-toggle]");
+        const plusBtn = box.querySelector("[data-timer-plus]");
+        const resetBtn = box.querySelector("[data-timer-reset]");
+
+        const state = { defaultSec, remaining: defaultSec, interval: null };
+
+        function renderTimer() {
+          display.textContent = formatTime(state.remaining);
+          box.classList.toggle("warn", state.remaining > 0 && state.remaining <= 60);
+          box.classList.toggle("done", state.remaining === 0);
+          toggleBtn.textContent = state.interval ? "Pause" : "Start";
+        }
+
+        function toggle() {
+          if (state.interval) {
+            clearInterval(state.interval);
+            state.interval = null;
+          } else {
+            if (state.remaining <= 0) state.remaining = state.defaultSec;
+            state.interval = setInterval(() => {
+              state.remaining = Math.max(0, state.remaining - 1);
+              if (state.remaining === 0) {
+                clearInterval(state.interval);
+                state.interval = null;
+              }
+              renderTimer();
+            }, 1000);
+          }
+          renderTimer();
+        }
+
+        toggleBtn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+        plusBtn.addEventListener("click", (e) => { e.stopPropagation(); state.remaining += 60; renderTimer(); });
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.interval) { clearInterval(state.interval); state.interval = null; }
+          state.remaining = state.defaultSec;
+          renderTimer();
+        });
+
+        timers.set(idx, { toggle, state, renderTimer });
+        renderTimer();
+      });
+
+      // Navigation
+      function goTo(index, broadcast = true) {
+        const nextIdx = Math.max(0, Math.min(total - 1, index));
+        slides[current].classList.remove("active");
+        current = nextIdx;
+        slides[current].classList.add("active");
+        hudCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        history.replaceState(null, "", `#${current + 1}`);
+        if (broadcast) notifyPresenter();
+      }
+
+      function next() { goTo(current + 1); }
+      function prev() { goTo(current - 1); }
+
+      // Hash restore
+      const hashNum = parseInt(location.hash.replace("#", ""), 10);
+      if (hashNum >= 1 && hashNum <= total) goTo(hashNum - 1, false);
+      else goTo(0, false);
+
+      // Overview Grid
+      let overviewBuilt = false;
+      function buildOverview() {
+        overviewGridEl.innerHTML = "";
+        slides.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "thumb-card" + (idx === current ? " current" : "");
+          btn.dataset.idx = String(idx);
+
+          const preview = document.createElement("div");
+          preview.className = "thumb-preview";
+          const clone = s.cloneNode(true);
+          clone.classList.add("active");
+          clone.classList.add("thumb-scale");
+          preview.appendChild(clone);
+
+          const meta = document.createElement("div");
+          meta.className = "thumb-meta";
+          const isBackup = s.dataset.backup === "true";
+          meta.innerHTML = `<span>${String(idx + 1).padStart(2, "0")}${isBackup ? " · BACKUP" : ""}</span><strong>${s.dataset.title || "Slide"}</strong>`;
+
+          btn.appendChild(preview);
+          btn.appendChild(meta);
+          btn.addEventListener("click", () => {
+            goTo(idx);
+            closeOverview();
+          });
+          overviewGridEl.appendChild(btn);
+        });
+        overviewBuilt = true;
+        scaleOverviewThumbs();
+      }
+
+      function scaleOverviewThumbs() {
+        overviewGridEl.querySelectorAll(".thumb-preview").forEach((wrap) => {
+          const w = wrap.clientWidth;
+          const sc = wrap.querySelector(".thumb-scale");
+          if (sc && w > 0) sc.style.transform = `scale(${w / 1600})`;
+        });
+      }
+
+      function openOverview() {
+        if (!overviewBuilt) buildOverview();
+        overviewGridEl.querySelectorAll(".thumb-card").forEach((c) => {
+          c.classList.toggle("current", Number(c.dataset.idx) === current);
+        });
+        overviewEl.classList.add("open");
+        requestAnimationFrame(scaleOverviewThumbs);
+      }
+
+      function closeOverview() {
+        overviewEl.classList.remove("open");
+      }
+
+      window.addEventListener("resize", () => {
+        if (overviewEl.classList.contains("open")) scaleOverviewThumbs();
+      });
+
+      // Presenter View (Popup synced via BroadcastChannel + localStorage)
+      function getNotesFor(slideIndex) {
+        const notesMap = window.SPEAKER_NOTES;
+        if (!notesMap) return null;
+        return notesMap[slideIndex + 1] || notesMap[String(slideIndex + 1)] || "(No notes for this slide.)";
+      }
+
+      function buildPresenterPayload() {
+        const curSlide = slides[current];
+        const nextSlide = slides[current + 1] || null;
+        return {
+          type: "slide-sync",
+          index: current,
+          total,
+          title: curSlide.dataset.title || `Slide ${current + 1}`,
+          nextTitle: nextSlide ? (nextSlide.dataset.title || `Slide ${current + 2}`) : "End of deck",
+          curHtml: curSlide.outerHTML,
+          nextHtml: nextSlide ? nextSlide.outerHTML : "",
+          hasLocalNotes: Boolean(window.SPEAKER_NOTES),
+          notes: getNotesFor(current)
+        };
+      }
+
+      function notifyPresenter() {
+        const payload = buildPresenterPayload();
+        if (syncChannel) {
+          try { syncChannel.postMessage(payload); } catch (_) {}
+        }
+        try {
+          localStorage.setItem("devfest26-slide-idx", String(current));
+        } catch (_) {}
+        if (presenterWin && !presenterWin.closed && typeof presenterWin.__updatePresenter === "function") {
+          try { presenterWin.__updatePresenter(payload); } catch (_) {}
+        }
+      }
+
+      if (syncChannel) {
+        syncChannel.onmessage = (e) => {
+          if (e.data && e.data.type === "nav") {
+            goTo(e.data.index, true);
+          }
+        };
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "devfest26-slide-cmd" && e.newValue) {
+          const n = parseInt(e.newValue.split(":")[0], 10);
+          if (!Number.isNaN(n)) goTo(n, true);
+        }
+      });
+
+      function openPresenter() {
+        if (presenterWin && !presenterWin.closed) {
+          presenterWin.focus();
+          notifyPresenter();
+          return;
+        }
+        presenterWin = window.open("", "devfest26-presenter", "width=1180,height=760");
+        if (!presenterWin) {
+          alert("Please allow pop-ups for this file to open Presenter View.");
+          return;
+        }
+        const styleCss = document.querySelector("style").textContent;
+        presenterWin.document.open();
+        presenterWin.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Presenter View — DevFest Bali 2026</title>
+  <style>
+    ${styleCss}
+    html, body { overflow: auto; background: #f3f5f8; color: #1e1e1e; user-select: text; }
+    .p-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 22px; display: grid; gap: 16px; }
+    .p-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 12px 16px; }
+    .p-clock { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: #1a73e8; }
+    .p-grid { display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 16px; align-items: start; }
+    .p-box { background: #fff; border: 1px solid #dde3ea; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .p-label { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6b7280; display: flex; justify-content: space-between; }
+    .p-frame { width: 100%; aspect-ratio: 16/9; border: 1px solid #dde3ea; border-radius: 8px; overflow: hidden; position: relative; background: #fff; }
+    .p-frame .slide { display: flex; width: 1600px; height: 900px; transform-origin: top left; pointer-events: none; position: absolute; top: 0; left: 0; }
+    .p-notes { font-size: 18px; line-height: 1.6; color: #1e1e1e; white-space: pre-wrap; max-height: 360px; overflow-y: auto; padding: 4px; }
+    .p-controls { display: flex; gap: 8px; align-items: center; }
+    .p-btn { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 1px solid #c5ced9; background: #fff; cursor: pointer; }
+    .p-btn:hover { border-color: #1a73e8; color: #1a73e8; }
+  </style>
+</head>
+<body>
+  <div class="p-wrap">
+    <div class="p-bar">
+      <div class="p-controls">
+        <button class="p-btn" id="p-prev">← Prev</button>
+        <strong id="p-num" style="font-family:var(--font-mono);font-size:16px;">01 / 27</strong>
+        <button class="p-btn" id="p-next">Next →</button>
+      </div>
+      <div id="p-notes-status" style="font-family:var(--font-mono);font-size:12px;color:#6b7280;"></div>
+      <div class="p-controls">
+        <span class="p-clock" id="p-elapsed">00:00</span>
+        <button class="p-btn" id="p-reset-clock">Reset Clock</button>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="p-box">
+        <div class="p-label"><span>Current Slide</span><span id="p-cur-title"></span></div>
+        <div class="p-frame" id="p-cur-frame"></div>
+      </div>
+      <div class="p-box">
+        <div class="p-label"><span>Up Next</span><span id="p-next-title"></span></div>
+        <div class="p-frame" id="p-next-frame"></div>
+      </div>
+    </div>
+    <div class="p-box">
+      <div class="p-label"><span>Speaker Notes</span><span>Local file: speaker-notes.local.js</span></div>
+      <div class="p-notes" id="p-notes"></div>
+    </div>
+  </div>
+  <script>
+    let curIndex = 0;
+    let totalSlides = 1;
+    let startTs = Date.now();
+    const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("devfest26-slides-sync") : null;
+
+    function fitFrames() {
+      document.querySelectorAll(".p-frame").forEach((f) => {
+        const s = f.querySelector(".slide");
+        if (s && f.clientWidth > 0) s.style.transform = "scale(" + (f.clientWidth / 1600) + ")";
+      });
+    }
+    window.addEventListener("resize", fitFrames);
+
+    function nav(idx) {
+      const clamped = Math.max(0, Math.min(totalSlides - 1, idx));
+      if (ch) ch.postMessage({ type: "nav", index: clamped });
+      try { localStorage.setItem("devfest26-slide-cmd", clamped + ":" + Date.now()); } catch (_) {}
+      if (window.opener && typeof window.opener.__deckGoTo === "function") {
+        window.opener.__deckGoTo(clamped);
+      }
+    }
+
+    document.getElementById("p-prev").onclick = () => nav(curIndex - 1);
+    document.getElementById("p-next").onclick = () => nav(curIndex + 1);
+    document.getElementById("p-reset-clock").onclick = () => { startTs = Date.now(); };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); nav(curIndex + 1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); nav(curIndex - 1); }
+    });
+
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - startTs) / 1000);
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      document.getElementById("p-elapsed").textContent = m + ":" + s;
+    }, 500);
+
+    window.__updatePresenter = function(d) {
+      curIndex = d.index;
+      totalSlides = d.total;
+      document.getElementById("p-num").textContent = String(d.index + 1).padStart(2, "0") + " / " + String(d.total).padStart(2, "0");
+      document.getElementById("p-cur-title").textContent = d.title;
+      document.getElementById("p-next-title").textContent = d.nextTitle;
+      document.getElementById("p-cur-frame").innerHTML = d.curHtml;
+      document.getElementById("p-next-frame").innerHTML = d.nextHtml || '<div style="padding:30px;font-family:monospace;color:#6b7280;">End of presentation</div>';
+      document.getElementById("p-notes-status").textContent = d.hasLocalNotes ? "Local notes loaded" : "Public mode (no local notes file)";
+      document.getElementById("p-notes").textContent = d.hasLocalNotes ? d.notes : "Local speaker notes file (speaker-notes.local.js) is not present. Keep it locally when presenting.";
+      requestAnimationFrame(fitFrames);
+    };
+
+    if (ch) {
+      ch.onmessage = (e) => {
+        if (e.data && e.data.type === "slide-sync") window.__updatePresenter(e.data);
+      };
+    }
+  <\/script>
+</body>
+</html>`);
+        presenterWin.document.close();
+        setTimeout(notifyPresenter, 120);
+      }
+
+      window.__deckGoTo = (idx) => goTo(idx, true);
+
+      // Fullscreen
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      // Buttons
+      document.getElementById("btn-prev").addEventListener("click", prev);
+      document.getElementById("btn-next").addEventListener("click", next);
+      document.getElementById("btn-grid").addEventListener("click", openOverview);
+      document.getElementById("btn-close-overview").addEventListener("click", closeOverview);
+      document.getElementById("btn-presenter").addEventListener("click", openPresenter);
+      document.getElementById("btn-full").addEventListener("click", toggleFullscreen);
+
+      // Keyboard & Presenter Clicker
+      window.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (curtainEl.classList.contains("open")) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "b" || e.key === ".") {
+            curtainEl.classList.remove("open");
+          }
+          return;
+        }
+
+        if (overviewEl.classList.contains("open")) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "g" || e.key.toLowerCase() === "o") {
+            closeOverview();
+          }
+          return;
+        }
+
+        switch (e.key) {
+          case "ArrowRight":
+          case "ArrowDown":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            next();
+            break;
+          case "ArrowLeft":
+          case "ArrowUp":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            prev();
+            break;
+          case "Home":
+            e.preventDefault();
+            goTo(0);
+            break;
+          case "End":
+            e.preventDefault();
+            goTo(total - 1);
+            break;
+          case "f":
+          case "F":
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+          case "g":
+          case "G":
+          case "o":
+          case "O":
+            e.preventDefault();
+            openOverview();
+            break;
+          case "p":
+          case "P":
+            e.preventDefault();
+            openPresenter();
+            break;
+          case "b":
+          case "B":
+          case ".":
+            e.preventDefault();
+            curtainEl.classList.toggle("open");
+            break;
+          case "t":
+          case "T": {
+            const t = timers.get(current);
+            if (t) { e.preventDefault(); t.toggle(); }
+            break;
+          }
+        }
+      });
+
+      // Touch swipe support for tablets/clickers
+      let touchStartX = null;
+      window.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 55) {
+          if (dx < 0) next(); else prev();
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

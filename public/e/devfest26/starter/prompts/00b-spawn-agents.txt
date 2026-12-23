@@ -1,0 +1,11 @@
+Now let's bring the `devfest26` Herdr session to life while I watch in my second terminal tab!
+
+Using `--session devfest26`:
+1. Run `herdr --session devfest26 pane list` to get the exact pane IDs in workspace `devfest26` (left pane = pane 1, right pane = pane 2).
+2. Start two Antigravity CLI (`agy`) agents in those panes:
+   - `herdr --session devfest26 agent start builder --kind agy --pane <LEFT_PANE_ID>`
+   - `herdr --session devfest26 agent start reviewer --kind agy --pane <RIGHT_PANE_ID>`
+3. Brief both agents on their role files and wait until each is ready:
+   - `herdr --session devfest26 agent prompt builder "Read roles/builder.md and adopt that role. Reply READY." --wait`
+   - `herdr --session devfest26 agent prompt reviewer "Read roles/reviewer.md and adopt that role. Reply READY and wait for handoffs." --wait`
+4. Run `herdr --session devfest26 agent list` and confirm both `builder` and `reviewer` are active.

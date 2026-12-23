@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevFest Bali 2026 — Session Tracker</title>
+  <link rel="stylesheet" href="/e/devfest26/starter/finished/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="devfest-stripes" aria-hidden="true">
+          <span style="background:#4285F4"></span>
+          <span style="background:#EA4335"></span>
+          <span style="background:#FBBC04"></span>
+          <span style="background:#34A853"></span>
+        </div>
+        <h1>DevFest Bali 2026 — Session Tracker</h1>
+        <p class="subtitle">Built in parallel across 3 isolated Git worktrees (<code>T1</code>, <code>T2</code>, <code>T3</code>) and merged after human approval.</p>
+      </div>
+      <div class="header-actions">
+        <a class="board-link" href="/e/devfest26/starter/finished/board.html">View Local PR Board →</a>
+      </div>
+    </header>
+
+    <section id="filters-bar" aria-label="Session filters"></section>
+    <div id="stats-bar" class="stats-bar" aria-live="polite"></div>
+    <main id="sessions-grid" class="sessions-grid"></main>
+  </div>
+
+  <script src="/e/devfest26/starter/finished/sessions.js"></script>
+  <script src="/e/devfest26/starter/finished/filters.js"></script>
+  <script src="/e/devfest26/starter/finished/bookmarks.js"></script>
+  <script src="/e/devfest26/starter/finished/app.js"></script>
+</body>
+</html>

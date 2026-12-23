@@ -1,0 +1,9 @@
+Stretch goal — add a zero-dependency Python standard-library API:
+
+1. Create server.py using only Python 3 standard library modules (http.server, json, pathlib, urllib.parse).
+2. Serve the static files (index.html, style.css, app.js) on port 8080.
+3. Add JSON API endpoints persisted to bookmarks.json:
+   - GET /api/state -> returns { "bookmarks": [...], "notes": {...} }
+   - POST /api/state -> saves updated bookmarks and notes to bookmarks.json and returns HTTP 200 JSON
+4. Update app.js so it loads/saves via /api/state when served over http://, and gracefully falls back to localStorage when opened via file://.
+5. Hand off to reviewer via Herdr CLI (herdr agent prompt reviewer "..." --wait) to verify server.py and app.js before asking me to approve and run python3 server.py.

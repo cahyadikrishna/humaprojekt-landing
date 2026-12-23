@@ -38,7 +38,7 @@ test('no page asks other sites for anything', async ({ page }) => {
   expect(outside).toEqual([])
 })
 
-for (const path of ['/', '/apps', ...apps.map((a) => `/apps/${a.slug}`), '/blog', ...posts.map((p) => `/blog/${p.slug}`), '/nope'])
+for (const path of ['/', '/apps', ...apps.map((a) => `/apps/${a.slug}`), '/blog', ...posts.map((p) => `/blog/${p.slug}`), '/e', '/nope'])
   test(`${path} fits the screen`, async ({ page }) => {
     await page.goto(path)
     await expectNoSidewaysScroll(page)

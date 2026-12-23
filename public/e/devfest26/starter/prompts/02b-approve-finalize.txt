@@ -1,0 +1,12 @@
+I have reviewed the local PR board (`board.html` / `BOARD.md`) and Reviewer's checks. I APPROVE T1, T2, and T3 — please finalize and merge!
+
+Using `~/devfest-workshop` and `--session devfest26`:
+1. Confirm we are on `main` with a clean working tree (commit or stash board updates cleanly if needed).
+2. Merge all 3 approved worktree branches into `main` with clean merge commits:
+   - `git merge --no-ff feat/t1-sessions -m "feat(T1): add DevFest Bali session cards and schedule data"`
+   - `git merge --no-ff feat/t2-filters -m "feat(T2): add track filter pills and live keyword search"`
+   - `git merge --no-ff feat/t3-bookmarks -m "feat(T3): add localStorage bookmarks and personal notes"`
+3. Verify `node --check` passes on `sessions.js`, `filters.js`, `bookmarks.js`, and `app.js`.
+4. Update `board.json` and `BOARD.md` to mark `T1`, `T2`, and `T3` as `"merged"` with their merge commit hashes.
+5. Clean up the 3 completed worktree workspaces in Herdr (`herdr --session devfest26 worktree remove --workspace <WT_ID> --trust-repository`) and show `git log --oneline --graph -n 8`.
+6. Tell me to refresh `http://localhost:8080/board.html` and `http://localhost:8080/index.html` to see the live merged app!

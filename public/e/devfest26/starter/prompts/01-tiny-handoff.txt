@@ -1,0 +1,9 @@
+Let's run a 30-second smoke test to verify agent-to-agent handoff inside `devfest26` before launching parallel worktrees!
+
+Send this task to `builder` using `herdr --session devfest26 agent prompt builder "..." --wait`:
+1. Create a temporary file `hello.txt` containing:
+   "Hello from Builder at DevFest Bali 2026!"
+2. Inside Herdr, use `herdr agent prompt reviewer "Read hello.txt, confirm its exact contents, and reply with PASS." --wait` to hand off directly to `reviewer` (no copy-pasting).
+3. Report Reviewer's exact response back to me.
+
+(Note: Do NOT commit `hello.txt` — once Reviewer replies PASS, delete `hello.txt` so `main` stays clean for our worktrees.)

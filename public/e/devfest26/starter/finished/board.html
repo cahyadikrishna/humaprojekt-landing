@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Ticket &amp; PR Board — DevFest Bali 2026 Workshop</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --border: #dde3ea;
+      --text: #1e1e1e;
+      --muted: #4b5563;
+      --dim: #6b7280;
+      --blue: #1a73e8;
+      --blue-bg: #eef4ff;
+      --blue-border: #bfd6ff;
+      --amber: #9a5500;
+      --amber-bg: #fff8e1;
+      --amber-border: #f6d57a;
+      --green: #137333;
+      --green-bg: #eaf6ee;
+      --green-border: #b7e1c4;
+      --red: #c5221f;
+      --red-bg: #fdeeed;
+      --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.5; padding: 24px 20px 48px; }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .dots { display: flex; gap: 6px; margin-bottom: 8px; }
+    .dots span { width: 28px; height: 5px; border-radius: 999px; }
+    h1 { font-size: 26px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+    .pill.live { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #155ec2; color: #fff; }
+    .columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .col { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 260px; }
+    .col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .col-title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .col-count { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+    .ticket { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ticket-id { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--blue); background: var(--blue-bg); border: 1px solid var(--blue-border); padding: 2px 8px; border-radius: 6px; }
+    .verdict { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .verdict.pass { background: var(--green-bg); color: var(--green); }
+    .verdict.fix { background: var(--red-bg); color: var(--red); }
+    .verdict.pending { background: var(--amber-bg); color: var(--amber); }
+    .ticket h3 { font-size: 15px; line-height: 1.3; }
+    .meta { font-family: var(--font-mono); font-size: 11px; color: var(--dim); word-break: break-word; }
+    .summary { font-size: 13px; color: var(--muted); }
+    .empty { font-size: 13px; color: var(--dim); font-style: italic; text-align: center; padding: 28px 8px; }
+    .notice { background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue); border-radius: 10px; padding: 12px 14px; font-size: 13px; display: none; }
+    .notice.show { display: block; }
+    @media (max-width: 920px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .columns { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <div class="dots" aria-hidden="true">
+          <span style="background:#4285F4"></span><span style="background:#EA4335"></span><span style="background:#FBBC04"></span><span style="background:#34A853"></span>
+        </div>
+        <h1>Local Ticket &amp; PR Board</h1>
+        <p class="sub">Zero-GitHub worktree board for <code>~/devfest-workshop</code> · Auto-refreshes from <code>board.json</code> every 2 seconds.</p>
+      </div>
+      <div class="actions">
+        <span class="pill live" id="poll-status">Live · waiting...</span>
+        <button type="button" class="btn" id="refresh-btn">Refresh Now</button>
+        <a class="btn btn-primary" href="/e/devfest26/starter/finished/index.html">Open Session Tracker App →</a>
+      </div>
+    </header>
+
+    <div class="notice" id="file-notice">
+      Opened via <code>file://</code> — browsers block auto-fetching local JSON over <code>file://</code>. Run <code>python3 -m http.server 8080</code> in <code>~/devfest-workshop</code> and open <code>http://localhost:8080/board.html</code> for live 2-second updates.
+    </div>
+
+    <section class="columns" aria-label="Ticket workflow columns">
+      <div class="col" data-col="queued">
+        <div class="col-head"><span class="col-title">1. Queued</span><span class="col-count" data-count="queued">0</span></div>
+        <div class="col-body" data-body="queued"></div>
+      </div>
+      <div class="col" data-col="in_worktree">
+        <div class="col-head"><span class="col-title">2. In Worktree</span><span class="col-count" data-count="in_worktree">0</span></div>
+        <div class="col-body" data-body="in_worktree"></div>
+      </div>
+      <div class="col" data-col="ready_for_approval">
+        <div class="col-head"><span class="col-title">3. Ready for Approval</span><span class="col-count" data-count="ready_for_approval">0</span></div>
+        <div class="col-body" data-body="ready_for_approval"></div>
+      </div>
+      <div class="col" data-col="merged">
+        <div class="col-head"><span class="col-title">4. Merged to main</span><span class="col-count" data-count="merged">0</span></div>
+        <div class="col-body" data-body="merged"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const FALLBACK_BOARD = {
+        session: "devfest26",
+        updatedAt: "Reference Catch-Up Snapshot",
+        tickets: [
+          {
+            id: "T1",
+            title: "Session Cards & Schedule Data",
+            branch: "feat/t1-sessions",
+            file: "sessions.js",
+            status: "merged",
+            verdict: "PASS",
+            diffStat: "1 file changed, 112 insertions(+)",
+            notes: "6 realistic DevFest Bali 2026 talks rendered cleanly."
+          },
+          {
+            id: "T2",
+            title: "Track Filters & Live Search",
+            branch: "feat/t2-filters",
+            file: "filters.js",
+            status: "merged",
+            verdict: "PASS",
+            diffStat: "1 file changed, 78 insertions(+)",
+            notes: "Track pills, live keyword search, and empty state verified."
+          },
+          {
+            id: "T3",
+            title: "Bookmarks & Personal Notes",
+            branch: "feat/t3-bookmarks",
+            file: "bookmarks.js",
+            status: "merged",
+            verdict: "PASS",
+            diffStat: "1 file changed, 85 insertions(+)",
+            notes: "localStorage persistence and saved counter verified."
+          }
+        ]
+      };
+
+      const pollStatus = document.getElementById("poll-status");
+      const fileNotice = document.getElementById("file-notice");
+      const refreshBtn = document.getElementById("refresh-btn");
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function render(data) {
+        const cols = ["queued", "in_worktree", "ready_for_approval", "merged"];
+        const grouped = { queued: [], in_worktree: [], ready_for_approval: [], merged: [] };
+        (data.tickets || []).forEach((t) => {
+          const key = grouped[t.status] ? t.status : "queued";
+          grouped[key].push(t);
+        });
+
+        cols.forEach((col) => {
+          const list = grouped[col];
+          const countEl = document.querySelector(`[data-count="${col}"]`);
+          const bodyEl = document.querySelector(`[data-body="${col}"]`);
+          if (countEl) countEl.textContent = String(list.length);
+          if (!bodyEl) return;
+
+          if (!list.length) {
+            bodyEl.innerHTML = `<div class="empty">No tickets</div>`;
+            return;
+          }
+
+          bodyEl.innerHTML = list.map((t) => {
+            const v = String(t.verdict || "").toUpperCase();
+            const vClass = v === "PASS" ? "pass" : v.includes("FIX") ? "fix" : "pending";
+            const vLabel = v || (col === "in_worktree" ? "WORKING" : "PENDING");
+            return `
+              <article class="ticket">
+                <div class="ticket-top">
+                  <span class="ticket-id">${esc(t.id)}</span>
+                  <span class="verdict ${vClass}">${esc(vLabel)}</span>
+                </div>
+                <h3>${esc(t.title)}</h3>
+                <div class="meta">branch: ${esc(t.branch)}<br />file: ${esc(t.file)}</div>
+                ${t.diffStat ? `<div class="meta">diff: ${esc(t.diffStat)}</div>` : ""}
+                ${t.notes ? `<p class="summary">${esc(t.notes)}</p>` : ""}
+              </article>
+            `;
+          }).join("");
+        });
+      }
+
+      async function loadBoard() {
+        if (window.location.protocol === "file:") {
+          fileNotice.classList.add("show");
+          pollStatus.textContent = "Static preview (file://)";
+          render(FALLBACK_BOARD);
+          return;
+        }
+        try {
+          const res = await fetch(`/e/devfest26/starter/finished/board.json?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          render(data);
+          const now = new Date().toLocaleTimeString();
+          pollStatus.textContent = `Live · synced ${now}`;
+        } catch (err) {
+          pollStatus.textContent = "Waiting for board.json...";
+          render(FALLBACK_BOARD);
+        }
+      }
+
+      refreshBtn.addEventListener("click", loadBoard);
+      loadBoard();
+      if (window.location.protocol !== "file:") {
+        setInterval(loadBoard, 2000);
+      }
+    })();
+  </script>
+</body>
+</html>

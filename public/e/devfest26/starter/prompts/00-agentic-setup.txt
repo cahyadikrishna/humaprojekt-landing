@@ -1,0 +1,54 @@
+You are my **Command Agent** setting up my DevFest Bali 2026 Herdr workshop environment from scratch.
+You are intentionally running OUTSIDE Herdr right now to bootstrap an isolated named Herdr session called `devfest26`. Always pass `--session devfest26` when controlling that session.
+
+Run these checks and setup steps in order (be idempotent — skip installing anything already present):
+
+1. **Check PATH & Antigravity CLI (`agy`):**
+   - Ensure `$HOME/.local/bin` is on `PATH`.
+   - Run `agy --version` and `agy login --status`. If not signed in, stop and tell me to run `agy login` (or `agy login --no-browser`).
+
+2. **Check or Install Herdr TUI (`herdr`):**
+   - Check `command -v herdr`.
+   - If missing, install it with: `curl -fsSL https://herdr.dev/install.sh | sh`
+   - Verify `herdr --version`.
+   - Install and verify the Antigravity CLI integration:
+     `herdr integration install antigravity-cli`
+     `herdr integration status`
+
+3. **Initialize Local Git Workshop Repo (`~/devfest-workshop` — No GitHub Needed):**
+   - Create `~/devfest-workshop` and `~/devfest-workshop/roles` and `~/devfest-workshop/reviews`.
+   - If `~/devfest-workshop/.git` does not exist, initialize a local Git repo on branch `main`:
+     `git init -b main`
+     `git config user.name "DevFest Attendee"`
+     `git config user.email "attendee@devfest.local"`
+   - Create `roles/builder.md` (worktree builder rules: plain HTML/CSS/JS, only edit assigned ticket files, commit on branch, never merge to main, hand off via `herdr agent prompt reviewer "..." --wait`) and `roles/reviewer.md` (quality gate rules: check diff & requirements, report PASS or NEEDS FIXES, pause for human approval before merge).
+   - Create the clean modular app skeleton on `main` (so 3 parallel worktrees can build features in separate files with zero merge conflicts):
+     - `index.html`: Clean light-theme shell for **"DevFest Bali 2026 — Session Tracker"** with containers `#filters-bar`, `#stats-bar`, `#sessions-grid`, and `<script>` tags loading `./sessions.js`, `./filters.js`, `./bookmarks.js`, and `./app.js` (zero external CDN links).
+     - `style.css`: Clean, bright white light-theme stylesheet (white background `#ffffff`, subtle cards `#f8f9fa`, borders `#dde3ea`, dark ink `#1e1e1e`, Google/DevFest accent colors `#4285f4`, `#ea4335`, `#fbbc04`, `#34a853`).
+     - `sessions.js`, `filters.js`, `bookmarks.js`: Minimal placeholder module stubs exposing `window.DevFestSessions`, `window.DevFestFilters`, and `window.DevFestBookmarks`.
+     - `app.js`: Lightweight coordinator that connects the 3 modules and re-renders cleanly whenever any module is implemented.
+     - `board.json`: Initial local PR/Ticket board JSON with 3 tickets (`T1`, `T2`, `T3`) all set to status `"queued"`, branch names (`feat/t1-sessions`, `feat/t2-filters`, `feat/t3-bookmarks`), target files, and empty review verdicts.
+     - `board.html`: Clean, zero-dependency, light-theme **Local Ticket & PR Board** page that polls `./board.json` every 2 seconds and displays 4 columns (`Queued`, `In Worktree`, `Ready for Approval`, `Merged`), showing branch, target file, diff summary, and Reviewer verdict for each ticket.
+     - `BOARD.md`: Plain Markdown mirror of the ticket board for quick terminal viewing.
+   - Make an initial commit on `main` if there are no commits yet (`git add -A && git commit -m "chore: initial workshop skeleton and local board"`).
+
+4. **Start Headless Herdr Session `devfest26` & Build Layout:**
+   - Check `herdr session list --json`. If `devfest26` is not running, start it headless in the background:
+     `nohup herdr --session devfest26 server >/tmp/herdr-devfest26.log 2>&1 </dev/null &`
+   - Wait until `herdr --session devfest26 workspace list` succeeds.
+   - If workspace `devfest26` does not exist yet, create it:
+     `herdr --session devfest26 workspace create --cwd "$HOME/devfest-workshop" --label devfest26`
+     Parse the returned `workspace_id` and `root_pane.pane_id` from JSON.
+   - If that workspace only has 1 pane, split it right so there are 2 side-by-side panes (left for Builder/Monitor, right for Reviewer):
+     `herdr --session devfest26 pane split <ROOT_PANE_ID> --direction right --cwd "$HOME/devfest-workshop"`
+   - Leave the panes at clean shell prompts for now (we will spawn agents in Step 3 so I can watch them boot live).
+
+5. **Print a Clean Setup Summary:**
+   - Versions: `agy`, `herdr`, and integration status
+   - Local repo path, initial `main` commit hash, and created files
+   - Herdr session (`devfest26`), workspace ID, and pane IDs
+   - Exact command for me to run in a **second terminal tab** to open the Control Room:
+     `herdr session attach devfest26`
+   - Exact command to preview the local board & app in my browser:
+     `python3 -m http.server 8080 --directory ~/devfest-workshop`
+     (Board: `http://localhost:8080/board.html` · App: `http://localhost:8080/index.html`)

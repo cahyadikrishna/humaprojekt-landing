@@ -1,0 +1,18 @@
+Build a small, zero-dependency web app called "DevFest Bali 2026 — Session Tracker" in the current folder using plain HTML, CSS, and vanilla JavaScript (index.html, style.css, app.js).
+
+Requirements:
+1. Clean, bright light theme (white background, crisp borders, dark readable text, Google/DevFest accent colors).
+2. Pre-populate 6 realistic DevFest Bali 2026 sessions across tracks: AI/ML, Cloud, Web, and Mobile (include title, time, room, track badge, and a short summary).
+3. Interactive controls:
+   - Track filter buttons (All, AI/ML, Cloud, Web, Mobile)
+   - Live keyword search input (matches title, summary, or room)
+   - "Bookmarked only" toggle filter
+4. Per-session actions saved in localStorage:
+   - Bookmark / Unbookmark button with live saved counter
+   - Quick personal note field (auto-saves to localStorage)
+5. Responsive layout that looks good on both laptop and mobile screens, with zero external CDN dependencies so it works completely offline.
+
+When you finish writing index.html, style.css, and app.js:
+- Hand off to the reviewer agent using:
+  herdr agent prompt reviewer "Please review index.html, style.css, and app.js against all requirements for the DevFest Bali Session Tracker, report PASS or NEEDS FIXES, and pause for human approval." --wait
+- Summarize the result for me.

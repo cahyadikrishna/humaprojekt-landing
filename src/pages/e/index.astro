@@ -1,0 +1,103 @@
+---
+import Contact from '../../components/blue/Contact.astro'
+import Header from '../../components/blue/Header.astro'
+import BlueLayout from '../../layouts/BlueLayout.astro'
+import { EVENTS } from '../../lib/events'
+---
+<BlueLayout title="Events | Cahyadi Krishna" description="Hands-on workshops, talks, and event docs by Cahyadi Krishna.">
+  <Header showName />
+  <main>
+    <div class="wrap page">
+      <h1 class="title print">Events</h1>
+      {EVENTS.map((ev) => (
+        <article class="print">
+          <div class="meta">
+            <span class="event">{ev.event}</span>
+            <span class="format">{ev.format}</span>
+          </div>
+          <div>
+            <h2><a href={ev.href}>{ev.title}</a></h2>
+            <p>{ev.description}</p>
+            {ev.slidesHref && (
+              <div class="links">
+                <a class="sublink" href={ev.slidesHref}>Presenter slides</a>
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+    <Contact />
+  </main>
+</BlueLayout>
+
+<style>
+  h1 {
+    margin-bottom: clamp(36px, 5vw, 88px);
+  }
+  article {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3fr 9fr;
+    gap: 8px var(--gap);
+    padding-block: clamp(24px, 2.6vw, 44px);
+    border-top: 1px solid var(--line);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 0.5em;
+    color: var(--muted);
+  }
+  .format {
+    font-size: 14px;
+  }
+  div > h2 {
+    max-width: 22em;
+    font-size: clamp(28px, 3vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:hover h2 {
+    color: var(--blue);
+  }
+  p {
+    max-width: 38em;
+    margin-top: 12px;
+    font-size: 20px;
+  }
+  .links {
+    margin-top: 16px;
+  }
+  .sublink {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .sublink:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 899px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .meta {
+      flex-direction: row;
+      gap: 12px;
+      padding-top: 0;
+    }
+  }
+</style>

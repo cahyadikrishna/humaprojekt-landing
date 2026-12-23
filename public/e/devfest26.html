@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop Docs — Herding AI Agents from the Terminal | DevFest Bali 2026</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --surface-alt: #f1f3f5;
+      --border: #dde3ea;
+      --border-strong: #c5ced9;
+      --text: #1e1e1e;
+      --muted: #4b5563;
+      --dim: #6b7280;
+
+      --blue: #1a73e8;
+      --blue-bright: #4285f4;
+      --blue-bg: #eef4ff;
+      --blue-border: #bfd6ff;
+
+      --green: #137333;
+      --green-bright: #34a853;
+      --green-bg: #eaf6ee;
+      --green-border: #b7e1c4;
+
+      --amber: #9a5500;
+      --amber-bright: #fbbc04;
+      --amber-bg: #fff8e1;
+      --amber-border: #f6d57a;
+
+      --red: #c5221f;
+      --red-bright: #ea4335;
+      --red-bg: #fdeeed;
+      --red-border: #f6c2be;
+
+      --code-bg: #f4f6f9;
+      --code-border: #d7dfe8;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Google Sans", "Product Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 30px; width: auto; display: block; }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .brand-sub { font-family: var(--font-mono); font-size: 11px; color: var(--dim); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .progress-bar-track {
+      width: 96px;
+      height: 7px;
+      background: #e5e9ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-bright), var(--green-bright));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .btn-ghost {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
+
+    /* Page Layout */
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .toc-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+
+    .toc-list { list-style: none; display: grid; gap: 4px; }
+
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .toc-list a:hover { background: var(--bg); color: var(--blue); text-decoration: none; }
+    .toc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex: none; }
+    .toc-list a.done .toc-dot { background: var(--green-bright); }
+    .toc-list a.done { color: var(--green); }
+
+    .mode-badge-side {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      line-height: 1.4;
+    }
+
+    /* Main Content */
+    .content { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+
+    /* Hero */
+    .hero {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      background: var(--bg);
+    }
+
+    .devfest-bar { display: flex; gap: 6px; margin-bottom: 16px; }
+    .devfest-bar span { height: 5px; width: 34px; border-radius: 999px; }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero p { color: var(--muted); font-size: 16px; max-width: 68ch; margin-bottom: 18px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .pill-blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+    .pill-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+
+    /* Setup Mode Switcher */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .mode-btn {
+      font: inherit;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+    .mode-btn strong { font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mode-btn span { font-size: 12px; color: var(--dim); }
+    .mode-btn:hover { background: var(--bg); color: var(--text); }
+    .mode-btn.active {
+      background: var(--bg);
+      border-color: var(--blue-bright);
+      color: var(--blue);
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.10);
+    }
+    .mode-btn.active span { color: var(--muted); }
+
+    .tag-rec {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .tag-opt {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--dim);
+      border: 1px solid var(--border);
+    }
+
+    [data-mode-panel] { display: none; }
+    [data-mode-panel].visible { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-margin-top: 80px;
+    }
+    .card.completed {
+      border-color: var(--green-border);
+      box-shadow: 0 0 0 1px var(--green-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .card h2 { font-size: 22px; line-height: 1.25; letter-spacing: -0.015em; }
+    .card h3 { font-size: 16px; line-height: 1.3; margin-top: 4px; }
+
+    .time-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lead { color: var(--muted); font-size: 15px; }
+
+    /* OS Picker */
+    .os-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .os-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .os-btn span { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--dim); }
+    .os-btn:hover { background: var(--bg); color: var(--text); }
+    .os-btn.active {
+      background: var(--bg);
+      border-color: var(--blue-bright);
+      color: var(--blue);
+      box-shadow: 0 1px 4px rgba(26, 115, 232, 0.12);
+    }
+    .os-btn.active span { color: var(--blue); }
+
+    [data-os-panel] { display: none; }
+    [data-os-panel].visible { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Code Blocks */
+    .code-block {
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: #ebeff4;
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .copy-btn.copied { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+
+    .code-block pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #151921;
+      white-space: pre;
+    }
+    .code-block.wrap pre { white-space: pre-wrap; word-break: break-word; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #151921;
+    }
+    pre code { background: transparent; border: none; padding: 0; font-size: inherit; }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .callout-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .callout-see { background: var(--green-bg); border-color: var(--green-border); }
+    .callout-see .callout-title { color: var(--green); }
+    .callout-info { background: var(--blue-bg); border-color: var(--blue-border); }
+    .callout-info .callout-title { color: var(--blue); }
+    .callout-warn { background: var(--amber-bg); border-color: var(--amber-border); }
+    .callout-warn .callout-title { color: var(--amber); }
+    .callout-placeholder { background: #fafafa; border: 1.5px dashed var(--border-strong); }
+    .callout-placeholder .callout-title { color: var(--dim); }
+
+    ol.steps-list, ul.clean-list { padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+
+    /* Parallel Ticket Plan Cards */
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ticket-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ticket-card[data-ticket-state="merged"] {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .ticket-card[data-ticket-state="ready"] {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+    .ticket-card[data-ticket-state="working"] {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ticket-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--bg);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .ticket-select {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .ticket-card h3 { font-size: 15px; margin: 0; }
+    .ticket-meta { font-family: var(--font-mono); font-size: 11px; color: var(--dim); }
+    .ticket-desc { font-size: 13px; color: var(--muted); }
+
+    .ticket-note {
+      font: inherit;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      margin-top: auto;
+    }
+
+    /* Reference Grid & Tables */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .ref-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .ref-tile strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .ref-tile p { font-size: 13px; color: var(--muted); }
+
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.clean-table th, table.clean-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    table.clean-table th { font-family: var(--font-mono); font-size: 12px; color: var(--dim); background: var(--surface); }
+
+    .status-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .st-working { background: var(--blue-bg); color: var(--blue); }
+    .st-blocked { background: var(--amber-bg); color: var(--amber); }
+    .st-done { background: var(--green-bg); color: var(--green); }
+    .st-idle { background: var(--surface-alt); color: var(--muted); }
+
+    /* Checkpoint Bar */
+    .checkpoint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .check-label:hover { border-color: var(--green-bright); }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--green-bright); cursor: pointer; }
+    .card.completed .check-label { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+
+    /* Stuck? Accordion */
+    details.stuck {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 10px 14px;
+    }
+    details.stuck summary {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    details.stuck summary::-webkit-details-marker { display: none; }
+    details.stuck summary::before { content: "▸"; color: var(--blue); transition: transform 0.15s ease; }
+    details.stuck[open] summary::before { transform: rotate(90deg); }
+    details.stuck .stuck-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .file-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .file-link:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); text-decoration: none; }
+
+    .doc-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--dim);
+      font-size: 13px;
+    }
+    .doc-footer img { height: 28px; width: auto; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 18px 14px 48px; }
+      .sidebar { position: static; }
+      .toc-card { display: none; }
+      .ticket-grid { grid-template-columns: 1fr; }
+      .mode-switcher { grid-template-columns: 1fr; }
+      .hero, .card { padding: 18px; }
+      .topbar-inner { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/e/devfest26/assets/devfest_logo_light.png" alt="DevFest Bali 2026" />
+        <div class="brand-meta">
+          <span class="brand-title">Herding AI Agents — Attendee Guide</span>
+          <span class="brand-sub">DevFest Bali 2026 · 90-Min Hands-On Workshop</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-pill" aria-live="polite">
+          <span id="progress-text">0 / 7 done</span>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="reset-progress" title="Reset saved checkboxes & ticket tracker">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Workshop sections">
+      <nav class="toc-card">
+        <div class="toc-label">Workshop Map</div>
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#setup">Pre-Event &amp; Mode</a></li>
+          <li><a href="#cheat-sheet">Herdr Cheat Sheet</a></li>
+          <li><a href="#step-1" data-toc-step="1"><span>1. Bootstrap Setup</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-2" data-toc-step="2"><span>2. Open devfest26</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-3" data-toc-step="3"><span>3. Spawn Agents</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-4" data-toc-step="4"><span>4. Tiny Handoff</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-5" data-toc-step="5"><span>5. 3 Parallel Worktrees</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-6" data-toc-step="6"><span>6. Approve &amp; Merge</span><span class="toc-dot"></span></a></li>
+          <li><a href="#step-7" data-toc-step="7"><span>7. Detach &amp; Reattach</span><span class="toc-dot"></span></a></li>
+          <li><a href="#stretch">Stretch Goals</a></li>
+          <li><a href="#remote-demo">Remote / VPS Demo</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </nav>
+      <div class="mode-badge-side" id="side-mode-badge">
+        Mode: <strong>Agentic Setup</strong><br />
+        Tab 1: Command Agent (<code>agy</code>)<br />
+        Tab 2: <code>herdr session attach devfest26</code>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="devfest-bar" aria-hidden="true">
+          <span style="background:#4285F4"></span>
+          <span style="background:#EA4335"></span>
+          <span style="background:#FBBC04"></span>
+          <span style="background:#34A853"></span>
+        </div>
+        <div class="hero-eyebrow">HANDS-ON WORKSHOP · AGENT-FIRST WORKFLOW · ZERO GITHUB NEEDED</div>
+        <h1>Herding AI Agents from the Terminal</h1>
+        <p>
+          Start with just <strong>Antigravity CLI (<code>agy</code>)</strong> in your terminal, let your
+          <strong>Command Agent</strong> bootstrap <strong>Herdr TUI</strong> and a local Git repo, then run
+          <strong>3 scoped tickets in parallel across isolated Git worktrees</strong>—reviewing and approving merges
+          yourself as the human in the loop.
+        </p>
+        <div class="hero-badges">
+          <span class="pill pill-blue">Agentic Setup (Default)</span>
+          <span class="pill pill-green">1 Ticket = 1 Git Worktree</span>
+          <span class="pill pill-amber">Local PR Board (board.html)</span>
+          <span class="pill">No GitHub · No Tailscale Needed</span>
+        </div>
+      </section>
+
+      <!-- PRE-EVENT SETUP, MODE SWITCHER & OS PICKER -->
+      <section class="card" id="setup">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Before We Start</div>
+            <h2>Setup Mode &amp; OS Picker</h2>
+          </div>
+          <span class="time-badge">Saved automatically</span>
+        </div>
+
+        <p class="lead">
+          Choose how you want to set up today. By default we use the <strong>Agentic Setup</strong>—your first AI agent checks/installs Herdr and builds the <code>devfest26</code> session for you. Switch to <strong>Manual Setup</strong> anytime if you want to see every raw CLI command underneath.
+        </p>
+
+        <!-- MODE SWITCHER -->
+        <div class="mode-switcher" role="tablist" aria-label="Setup mode">
+          <button type="button" class="mode-btn active" data-mode="agentic" role="tab" aria-selected="true">
+            <strong>Agentic Setup <span class="tag-rec">Recommended</span></strong>
+            <span>Install <code>agy</code> once, paste 1 bootstrap prompt, let AI set up Herdr + worktrees.</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="manual" role="tab" aria-selected="false">
+            <strong>Manual Setup <span class="tag-opt">Nice to Know</span></strong>
+            <span>Run every <code>herdr</code> install, pane split, and worktree command by hand.</span>
+          </button>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">Before the Session · GCP Credits Note</div>
+          <div>
+            You only need to install <strong>Antigravity CLI (<code>agy</code>)</strong> and sign in with your personal Google account before the session. <strong>GCP credits will be provided at the venue on DevFest day</strong>—no paid billing setup needed ahead of time.
+          </div>
+        </div>
+
+        <!-- OS PICKER -->
+        <div class="os-picker" role="tablist" aria-label="Operating system">
+          <button type="button" class="os-btn active" data-os="macos" role="tab" aria-selected="true">
+            macOS
+            <span>Herdr TUI (main path)</span>
+          </button>
+          <button type="button" class="os-btn" data-os="linux" role="tab" aria-selected="false">
+            Linux
+            <span>Herdr TUI (main path)</span>
+          </button>
+          <button type="button" class="os-btn" data-os="wsl" role="tab" aria-selected="false">
+            Windows (WSL)
+            <span>Herdr TUI (main path)</span>
+          </button>
+          <button type="button" class="os-btn" data-os="cloudshell" role="tab" aria-selected="false">
+            Windows (No WSL)
+            <span>Google Cloud Shell</span>
+          </button>
+        </div>
+
+        <!-- AGENTIC PRE-REQ (ONLY AGY!) -->
+        <div data-mode-panel="agentic" class="visible">
+          <p class="lead"><strong>Only prerequisite for Agentic Setup:</strong> get <code>agy</code> installed and signed in, then launch it in <strong>Terminal Tab 1</strong> (your Command Agent). Your agent will handle installing Herdr in Step 1.</p>
+
+          <div data-os-panel="macos" class="visible">
+            <div class="code-block">
+              <div class="code-head"><span>macOS · Install Antigravity CLI (agy), Login &amp; Launch</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login
+agy</code></pre>
+            </div>
+          </div>
+
+          <div data-os-panel="linux">
+            <div class="code-block">
+              <div class="code-head"><span>Linux · Install Antigravity CLI (agy), Login &amp; Launch</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login
+agy</code></pre>
+            </div>
+            <div class="callout callout-info">
+              <div class="callout-title">Headless Linux?</div>
+              <div>If a browser does not open automatically, run <code>agy login --no-browser</code> and paste the authorization code back into your terminal.</div>
+            </div>
+          </div>
+
+          <div data-os-panel="wsl">
+            <div class="code-block">
+              <div class="code-head"><span>Windows WSL (Ubuntu/Debian) · Install agy, Login &amp; Launch</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login --no-browser
+agy</code></pre>
+            </div>
+          </div>
+
+          <div data-os-panel="cloudshell">
+            <div class="callout callout-warn">
+              <div class="callout-title">Fallback Path · Google Cloud Shell [VERIFY]</div>
+              <div>No WSL installed? Open <a href="https://shell.cloud.google.com/" target="_blank" rel="noopener">shell.cloud.google.com</a> in your browser and run the commands below. <em>([VERIFY]: Confirm live Cloud Shell PTY &amp; Herdr key behavior before workshop day.)</em></div>
+            </div>
+            <div class="code-block">
+              <div class="code-head"><span>Google Cloud Shell · Install agy, Login &amp; Launch</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login --no-browser
+agy</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANUAL PRE-REQ (BOTH HERDR + AGY) -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup (Nice to Know):</strong> install both Herdr TUI and Antigravity CLI (<code>agy</code>) directly in your shell.</p>
+
+          <div data-os-panel="macos" class="visible">
+            <div class="code-block">
+              <div class="code-head"><span>macOS · Install Herdr TUI + Antigravity CLI</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login
+herdr integration install antigravity-cli</code></pre>
+            </div>
+          </div>
+
+          <div data-os-panel="linux">
+            <div class="code-block">
+              <div class="code-head"><span>Linux · Install Herdr TUI + Antigravity CLI</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login
+herdr integration install antigravity-cli</code></pre>
+            </div>
+          </div>
+
+          <div data-os-panel="wsl">
+            <div class="code-block">
+              <div class="code-head"><span>Windows WSL · Install Herdr TUI + Antigravity CLI</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login --no-browser
+herdr integration install antigravity-cli</code></pre>
+            </div>
+          </div>
+
+          <div data-os-panel="cloudshell">
+            <div class="code-block">
+              <div class="code-head"><span>Google Cloud Shell · Install Herdr TUI + Antigravity CLI</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+agy login --no-browser
+herdr integration install antigravity-cli</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">Optional Note &amp; Starter Files</div>
+          <div>Herdr also has a separate native desktop app—it uses different commands and does <strong>not</strong> share agents with Herdr TUI. Stick with Herdr TUI today. All prompts, roles, and catch-up files are also available directly:</div>
+          <div class="file-links" style="margin-top:6px;">
+            <a class="file-link" href="/e/devfest26/starter/prompts/00-agentic-setup.txt" target="_blank">00-agentic-setup.txt</a>
+            <a class="file-link" href="/e/devfest26/starter/prompts/00b-spawn-agents.txt" target="_blank">00b-spawn-agents.txt</a>
+            <a class="file-link" href="/e/devfest26/starter/prompts/01-tiny-handoff.txt" target="_blank">01-tiny-handoff.txt</a>
+            <a class="file-link" href="/e/devfest26/starter/prompts/02-parallel-tasks.txt" target="_blank">02-parallel-tasks.txt</a>
+            <a class="file-link" href="/e/devfest26/starter/prompts/02b-approve-finalize.txt" target="_blank">02b-approve-finalize.txt</a>
+            <a class="file-link" href="/e/devfest26/starter/finished/board.html" target="_blank">finished/board.html</a>
+            <a class="file-link" href="/e/devfest26/starter/finished/index.html" target="_blank">finished/index.html (Catch-Up)</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHEAT SHEET -->
+      <section class="card" id="cheat-sheet">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Quick Reference</div>
+            <h2>Two-Tab Mental Model &amp; Herdr Cheat Sheet</h2>
+          </div>
+          <span class="time-badge">Mouse-first + keyboard</span>
+        </div>
+
+        <div class="ref-grid">
+          <div class="ref-tile">
+            <strong>Terminal Tab 1 — Command Agent</strong>
+            <p>Your <code>agy</code> session. Paste prompts here to bootstrap Herdr, spawn agents, and launch parallel worktrees.</p>
+          </div>
+          <div class="ref-tile">
+            <strong>Terminal Tab 2 — Control Room</strong>
+            <p>Run <code>herdr session attach devfest26</code> to watch panes, worktrees, and status badges update live.</p>
+          </div>
+          <div class="ref-tile">
+            <strong>Browser — Hosted Docs + Local Board</strong>
+            <p>Keep this docs page open beside <code>localhost:8080/board.html</code> (live PR board) and <code>index.html</code> (your app).</p>
+          </div>
+          <div class="ref-tile">
+            <strong>Herdr Keys (<code>ctrl+b</code> prefix)</strong>
+            <p><code>v</code> split right · <code>-</code> split down · <code>q</code> detach · <code>?</code> help · or just click &amp; right-click!</p>
+          </div>
+        </div>
+
+        <table class="clean-table" aria-label="Herdr agent status meanings">
+          <thead>
+            <tr>
+              <th>Status Badge</th>
+              <th>What It Means</th>
+              <th>Your Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="status-chip st-idle">idle</span></td>
+              <td>Agent is ready and waiting for a prompt.</td>
+              <td>Dispatch a task or handoff from Command Agent.</td>
+            </tr>
+            <tr>
+              <td><span class="status-chip st-working">working</span></td>
+              <td>Agent is thinking, editing its worktree, or committing.</td>
+              <td>Hands off—watch multiple worktrees progress in parallel.</td>
+            </tr>
+            <tr>
+              <td><span class="status-chip st-blocked">blocked</span></td>
+              <td>Agent hit a permission prompt or paused for human approval.</td>
+              <td>Click its pane in Tab 2, inspect, and approve or reply.</td>
+            </tr>
+            <tr>
+              <td><span class="status-chip st-done">done</span></td>
+              <td>Agent finished its turn and has unread output.</td>
+              <td>Check <code>board.html</code> / Reviewer verdict and finalize.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- STEP 1: BOOTSTRAP SETUP -->
+      <section class="card" id="step-1" data-step="1">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 1 of 7</div>
+            <h2>Bootstrap Herdr &amp; Local Git Repo</h2>
+          </div>
+          <span class="time-badge">~7 min</span>
+        </div>
+
+        <!-- AGENTIC STEP 1 -->
+        <div data-mode-panel="agentic" class="visible">
+          <p class="lead">
+            In <strong>Terminal Tab 1</strong> (inside <code>agy</code>), paste the bootstrap prompt below. Your Command Agent will verify/install <code>herdr</code>, initialize a local Git repo with the modular skeleton + <code>board.html</code>, start the named <code>devfest26</code> Herdr session, and tell you how to open it.
+          </p>
+
+          <div class="code-block wrap">
+            <div class="code-head"><span>Paste Into Terminal Tab 1 (Command Agent · agy)</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>You are my Command Agent setting up my DevFest Bali 2026 Herdr workshop environment from scratch.
+You are intentionally running OUTSIDE Herdr right now to bootstrap an isolated named Herdr session called `devfest26`. Always pass `--session devfest26` when controlling that session.
+
+Run these steps in order (skip installing anything already present):
+
+1. Check PATH &amp; Antigravity CLI (`agy`):
+   - Ensure `$HOME/.local/bin` is on `PATH`.
+   - Run `agy --version` and `agy login --status`. If not signed in, stop and tell me to run `agy login`.
+
+2. Check or install Herdr TUI (`herdr`):
+   - Check `command -v herdr`. If missing, run: `curl -fsSL https://herdr.dev/install.sh | sh`
+   - Verify `herdr --version`.
+   - Run `herdr integration install antigravity-cli` and `herdr integration status`.
+
+3. Initialize a local Git workshop repo at `~/devfest-workshop` (no GitHub needed):
+   - Create `~/devfest-workshop`, `roles/`, and `reviews/`.
+   - If `.git` does not exist, run `git init -b main` and set local `user.name` ("DevFest Attendee") and `user.email` ("attendee@devfest.local").
+   - Write `roles/builder.md` (worktree builder rules: plain HTML/CSS/JS, only edit assigned ticket file, commit on worktree branch, never merge into main, hand off via `herdr agent prompt reviewer "..." --wait`) and `roles/reviewer.md` (quality gate rules: check git diff &amp; requirements, reply PASS or NEEDS FIXES, pause for human approval before merge).
+   - Create the clean modular light-theme app skeleton on `main` so 3 parallel worktrees can build features in separate files with zero conflicts:
+     • `index.html`: light-theme shell for "DevFest Bali 2026 — Session Tracker" with `#filters-bar`, `#stats-bar`, `#sessions-grid`, link to `./board.html`, loading `./sessions.js`, `./filters.js`, `./bookmarks.js`, `./app.js` (zero external CDNs).
+     • `style.css`: clean bright white theme (#ffffff bg, #f8f9fa cards, #dde3ea borders, #1e1e1e ink, Google/DevFest accent colors).
+     • `sessions.js`, `filters.js`, `bookmarks.js`: minimal placeholder stubs exposing `window.DevFestSessions`, `window.DevFestFilters`, `window.DevFestBookmarks`.
+     • `app.js`: lightweight coordinator connecting those 3 modules and rendering cleanly.
+     • `board.json`: initial local PR board JSON with tickets `T1` (`feat/t1-sessions`, `sessions.js`), `T2` (`feat/t2-filters`, `filters.js`), `T3` (`feat/t3-bookmarks`, `bookmarks.js`), all status `"queued"`.
+     • `board.html`: clean zero-dependency light-theme Kanban/PR board that polls `./board.json` every 2s across 4 columns (`queued`, `in_worktree`, `ready_for_approval`, `merged`), with a link to `./index.html`.
+     • `BOARD.md`: plain Markdown summary of the same 3 tickets.
+   - Make an initial commit on `main` if no commits exist yet.
+
+4. Start headless Herdr session `devfest26` and create its layout:
+   - Check `herdr session list --json`. If `devfest26` is not running, start it headless:
+     `nohup herdr --session devfest26 server &gt;/tmp/herdr-devfest26.log 2&gt;&amp;1 &lt;/dev/null &amp;`
+   - Wait until `herdr --session devfest26 workspace list` succeeds.
+   - Ensure workspace labeled `devfest26` exists at `~/devfest-workshop` (`herdr --session devfest26 workspace create --cwd "$HOME/devfest-workshop" --label devfest26`) and has 2 side-by-side panes (`herdr --session devfest26 pane split &lt;ROOT_PANE_ID&gt; --direction right --cwd "$HOME/devfest-workshop"`). Leave panes at clean shell prompts for Step 3.
+
+5. Print a clean summary of:
+   - CLI versions (`agy`, `herdr`, integration)
+   - Repo path, `main` commit hash, and files created
+   - Herdr session (`devfest26`), workspace ID, and pane IDs
+   - Exact command for me to run in Terminal Tab 2: `herdr session attach devfest26`
+   - Exact command to preview the local board &amp; app: `python3 -m http.server 8080 --directory ~/devfest-workshop`</code></pre>
+          </div>
+
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>Your Command Agent checks/installs <code>herdr</code>, commits the skeleton on <code>main</code>, spins up headless session <code>devfest26</code> with 2 panes, and prints a clean summary ending with <code>herdr session attach devfest26</code>.</div>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 1 -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup (Nice to Know):</strong> run these commands yourself to verify both CLIs, initialize the local Git repo, and create the role files.</p>
+          <div class="code-block">
+            <div class="code-head"><span>1. Verify CLIs &amp; Integration</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>herdr --version
+agy --version
+agy login --status
+herdr integration status</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>2. Initialize Local Git Repo &amp; Role Files</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>mkdir -p ~/devfest-workshop/roles ~/devfest-workshop/reviews
+cd ~/devfest-workshop
+git init -b main
+git config user.name "DevFest Attendee"
+git config user.email "attendee@devfest.local"
+
+cat &lt;&lt;'EOF' &gt; roles/builder.md
+# Role: Builder (Worktree Worker)
+Edit only your assigned ticket file in plain HTML/CSS/JS (zero external deps, light theme).
+Commit locally on your worktree branch (do NOT merge into main).
+Hand off via: herdr agent prompt reviewer "&lt;branch, files, what to check&gt;" --wait
+EOF
+
+cat &lt;&lt;'EOF' &gt; roles/reviewer.md
+# Role: Reviewer (Merge Gate)
+Inspect git diff and requirements. Reply with Status (PASS or NEEDS FIXES), What works, and numbered Issues.
+Never merge into main yourself—pause for human approval.
+EOF
+
+git add -A &amp;&amp; git commit -m "chore: init workshop repo and roles"</code></pre>
+          </div>
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>Both version numbers print, <code>agy login --status</code> passes, and <code>git log -1</code> shows your initial commit on <code>main</code>.</div>
+          </div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 1?</summary>
+          <div class="stuck-body">
+            <div><strong>Agent asks permission to run shell commands:</strong> Approve the commands—that's your first taste of human-in-the-loop control!</div>
+            <div><strong><code>herdr: command not found</code> after install:</strong> Tell the agent (or run) <code>export PATH="$HOME/.local/bin:$PATH"</code>.</div>
+            <div><strong><code>agy login --status</code> says not signed in:</strong> Exit or open another shell, run <code>agy login</code> (or <code>agy login --no-browser</code> in WSL / Cloud Shell), then resume.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="1" />
+            <span>Checkpoint: Herdr installed, local repo initialized &amp; devfest26 session ready</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 2: OPEN DEVFEST26 -->
+      <section class="card" id="step-2" data-step="2">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 2 of 7</div>
+            <h2>Open the Control Room (<code>devfest26</code>) in Tab 2</h2>
+          </div>
+          <span class="time-badge">~5 min</span>
+        </div>
+
+        <!-- AGENTIC STEP 2 -->
+        <div data-mode-panel="agentic" class="visible">
+          <p class="lead">
+            Open a <strong>second terminal tab or window</strong> (keep your Command Agent open in Tab 1!) and attach to the <code>devfest26</code> session your agent just built:
+          </p>
+          <div class="code-block">
+            <div class="code-head"><span>Terminal Tab 2 · Attach to Your AI-Created Herdr Session</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>herdr session attach devfest26</code></pre>
+          </div>
+          <ol class="steps-list">
+            <li>Look at the left sidebar: your <code>devfest26</code> workspace is already there with <strong>2 side-by-side shell panes</strong> in <code>~/devfest-workshop</code>.</li>
+            <li>Try clicking between the left and right panes and dragging the center divider with your mouse.</li>
+            <li>Optional: start the tiny local preview server in a quick third terminal tab (or right after Step 5) so your Local PR Board is live in your browser:</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-head"><span>Optional Browser Server · Local PR Board + App Preview</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop</code></pre>
+          </div>
+          <p class="lead">Open <code>http://localhost:8080/board.html</code> (or Cloud Shell Web Preview on port 8080 → <code>/board.html</code>) to see your 3 tickets waiting in <strong>Queued</strong>.</p>
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>Two live side-by-side panes inside Herdr TUI under workspace <code>devfest26</code>—created completely by your Command Agent!</div>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 2 -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup (Nice to Know):</strong> launch the named <code>devfest26</code> session directly and split it into two panes.</p>
+          <div class="code-block">
+            <div class="code-head"><span>Launch Herdr TUI in ~/devfest-workshop</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>cd ~/devfest-workshop
+herdr --session devfest26</code></pre>
+          </div>
+          <ol class="steps-list">
+            <li>Right-click the pane → <strong>Split Right</strong> (or press <code>ctrl+b</code>, release, then <code>v</code>).</li>
+            <li>Click between panes or press <code>ctrl+b</code> then <code>?</code> to explore live keybindings.</li>
+          </ol>
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>Two side-by-side terminal panes inside Herdr TUI in <code>~/devfest-workshop</code>.</div>
+          </div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 2?</summary>
+          <div class="stuck-body">
+            <div><strong><code>session not found</code> when running <code>herdr session attach devfest26</code>:</strong> Run <code>herdr session list</code> to check if the session is running, or ask your Command Agent in Tab 1 to start <code>herdr --session devfest26 server</code>.</div>
+            <div><strong><code>ctrl+b</code> doesn't respond in Cloud Shell:</strong> Use mouse right-click menus or control panes from Tab 1 via <code>herdr --session devfest26 ...</code>!</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="2" />
+            <span>Checkpoint: Watching devfest26 workspace &amp; 2 panes live in Terminal Tab 2</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 3: SPAWN AGENTS -->
+      <section class="card" id="step-3" data-step="3">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 3 of 7</div>
+            <h2>Spawn &amp; Brief Agents (Watch Tab 2 Boot Live!)</h2>
+          </div>
+          <span class="time-badge">~6 min</span>
+        </div>
+
+        <!-- AGENTIC STEP 3 -->
+        <div data-mode-panel="agentic" class="visible">
+          <p class="lead">
+            Put <strong>Terminal Tab 1</strong> and <strong>Terminal Tab 2</strong> side by side if you can, then paste this prompt into your <strong>Command Agent (Tab 1)</strong> to spawn and brief <code>builder</code> and <code>reviewer</code> inside <code>devfest26</code>:
+          </p>
+          <div class="code-block wrap">
+            <div class="code-head"><span>Paste Into Terminal Tab 1 (Command Agent)</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>Now let's bring the `devfest26` Herdr session to life while I watch in my second terminal tab!
+
+Using `--session devfest26`:
+1. Run `herdr --session devfest26 pane list` to get the exact pane IDs in workspace `devfest26` (left = pane 1, right = pane 2).
+2. Start two Antigravity CLI (`agy`) agents in those panes:
+   - `herdr --session devfest26 agent start builder --kind agy --pane &lt;LEFT_PANE_ID&gt;`
+   - `herdr --session devfest26 agent start reviewer --kind agy --pane &lt;RIGHT_PANE_ID&gt;`
+3. Brief both agents on their role files and wait until each is ready:
+   - `herdr --session devfest26 agent prompt builder "Read roles/builder.md and adopt that role. Reply READY." --wait`
+   - `herdr --session devfest26 agent prompt reviewer "Read roles/reviewer.md and adopt that role. Reply READY and wait for handoffs." --wait`
+4. Run `herdr --session devfest26 agent list` and confirm both `builder` and `reviewer` are active.</code></pre>
+          </div>
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>In <strong>Terminal Tab 2</strong>, both empty shell panes automatically launch <code>agy</code>, read their role files, and show up in Herdr's sidebar as <code>builder</code> and <code>reviewer</code> with <span class="status-chip st-idle">idle</span> / <span class="status-chip st-done">done</span> badges.</div>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 3 -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup (Nice to Know):</strong> from inside the left pane of Herdr, inspect pane IDs, start <code>reviewer</code> in the right pane, and launch <code>agy</code> in the left pane.</p>
+          <div class="code-block">
+            <div class="code-head"><span>Inside Herdr Left Pane</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>herdr pane list
+herdr agent start reviewer --kind agy --pane &lt;RIGHT_PANE_ID&gt;
+herdr agent prompt reviewer "Read roles/reviewer.md and reply READY." --wait
+agy</code></pre>
+          </div>
+          <div class="callout callout-see">
+            <div class="callout-title">What You Should See</div>
+            <div>Two live <code>agy</code> sessions side by side in Herdr TUI, both detected by the sidebar.</div>
+          </div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 3?</summary>
+          <div class="stuck-body">
+            <div><strong><code>herdr agent start</code> says pane is not at a shell prompt:</strong> Make sure the pane in Tab 2 is sitting at a clean empty prompt (press <code>Ctrl+C</code> or exit any running program in that pane).</div>
+            <div><strong>Status shows <code>unknown</code>:</strong> Give <code>agy</code> a couple seconds to finish booting, or check <code>herdr --session devfest26 agent explain reviewer --json</code>.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="3" />
+            <span>Checkpoint: builder &amp; reviewer agents live inside devfest26</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 4: TINY HANDOFF -->
+      <section class="card" id="step-4" data-step="4">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 4 of 7</div>
+            <h2>Test the Handoff with a Tiny Task</h2>
+          </div>
+          <span class="time-badge">~6 min</span>
+        </div>
+
+        <!-- AGENTIC STEP 4 -->
+        <div data-mode-panel="agentic" class="visible">
+          <p class="lead">
+            Before spinning up 3 parallel worktrees, verify the agent-to-agent socket handoff with a 30-second smoke test. Paste this into your <strong>Command Agent (Tab 1)</strong> and watch Tab 2:
+          </p>
+          <div class="code-block wrap">
+            <div class="code-head"><span>Paste Into Terminal Tab 1 (Command Agent)</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>Run a 30-second handoff smoke test inside `devfest26`:
+
+Send this task to `builder` using `herdr --session devfest26 agent prompt builder "..." --wait`:
+1. Create a temporary file `hello.txt` containing: "Hello from Builder at DevFest Bali 2026!"
+2. Inside Herdr, run `herdr agent prompt reviewer "Read hello.txt, confirm its exact contents, and reply with PASS." --wait` so Reviewer checks it with zero copy-pasting.
+3. Once Reviewer replies PASS, delete `hello.txt` so `main` stays clean for our worktrees, and report the result back to me.</code></pre>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 4 -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup:</strong> paste this directly into your <strong>Builder (left)</strong> pane inside Herdr:</p>
+          <div class="code-block wrap">
+            <div class="code-head"><span>Paste Into Builder Pane (Left)</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>Read roles/builder.md first.
+1. Create hello.txt containing: "Hello from Builder at DevFest Bali 2026!"
+2. Run: herdr agent prompt reviewer "Read hello.txt, confirm its exact contents, and reply with PASS." --wait
+3. Delete hello.txt after Reviewer replies PASS and report the result back to me.</code></pre>
+          </div>
+        </div>
+
+        <div class="callout callout-see">
+          <div class="callout-title">What You Should See</div>
+          <div>In <strong>Tab 2</strong>, Builder writes <code>hello.txt</code>, triggers <code>reviewer</code> directly through Herdr's socket API (zero copy-paste!), Reviewer replies <strong>PASS</strong>, and Builder cleans up <code>hello.txt</code>.</div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 4?</summary>
+          <div class="stuck-body">
+            <div><strong><code>agent_blocked</code> error:</strong> That means Builder or Reviewer is waiting for you to approve a shell command in its pane! Click that pane in Tab 2, approve, and watch it continue.</div>
+            <div><strong>Can't find agent <code>reviewer</code>:</strong> Run <code>herdr --session devfest26 agent list</code> to check exact names.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="4" />
+            <span>Checkpoint: Agent-to-agent socket handoff verified (PASS)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 5: 3 PARALLEL WORKTREE TICKETS -->
+      <section class="card" id="step-5" data-step="5">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 5 of 7</div>
+            <h2>Run 3 Scoped Tickets in Parallel Worktrees</h2>
+          </div>
+          <span class="time-badge">~15 min</span>
+        </div>
+
+        <p class="lead">
+          Now experience real multi-agent parallelism: <strong>every scoped ticket gets its own isolated Git worktree</strong> (no GitHub needed!) and its own worker agent running concurrently in Herdr. Track your personal status below (saved in your browser), while your agents update the live local board at <code>http://localhost:8080/board.html</code>.
+        </p>
+
+        <!-- INTERACTIVE TICKET PLAN BOARD (IN HOSTED DOCS) -->
+        <div class="ticket-grid" aria-label="Workshop parallel ticket plan">
+          <article class="ticket-card" data-ticket-id="T1" data-ticket-state="queued">
+            <div class="ticket-top">
+              <span class="ticket-id">T1</span>
+              <select class="ticket-select" data-ticket-select="T1" aria-label="T1 status">
+                <option value="queued">1. Queued</option>
+                <option value="working">2. In Worktree</option>
+                <option value="ready">3. Ready to Approve</option>
+                <option value="merged">4. Approved &amp; Merged</option>
+              </select>
+            </div>
+            <h3>Session Cards &amp; Schedule Data</h3>
+            <div class="ticket-meta">branch: feat/t1-sessions<br />file: sessions.js</div>
+            <p class="ticket-desc">6 DevFest Bali 2026 talks (AI/ML, Cloud, Web, Mobile) + clean light-theme card renderer.</p>
+            <textarea class="ticket-note" rows="2" placeholder="Your review note for T1..." data-ticket-note="T1"></textarea>
+          </article>
+
+          <article class="ticket-card" data-ticket-id="T2" data-ticket-state="queued">
+            <div class="ticket-top">
+              <span class="ticket-id">T2</span>
+              <select class="ticket-select" data-ticket-select="T2" aria-label="T2 status">
+                <option value="queued">1. Queued</option>
+                <option value="working">2. In Worktree</option>
+                <option value="ready">3. Ready to Approve</option>
+                <option value="merged">4. Approved &amp; Merged</option>
+              </select>
+            </div>
+            <h3>Track Filters &amp; Live Search</h3>
+            <div class="ticket-meta">branch: feat/t2-filters<br />file: filters.js</div>
+            <p class="ticket-desc">Track filter pills (All, AI/ML, Cloud, Web, Mobile), live keyword search, and empty state.</p>
+            <textarea class="ticket-note" rows="2" placeholder="Your review note for T2..." data-ticket-note="T2"></textarea>
+          </article>
+
+          <article class="ticket-card" data-ticket-id="T3" data-ticket-state="queued">
+            <div class="ticket-top">
+              <span class="ticket-id">T3</span>
+              <select class="ticket-select" data-ticket-select="T3" aria-label="T3 status">
+                <option value="queued">1. Queued</option>
+                <option value="working">2. In Worktree</option>
+                <option value="ready">3. Ready to Approve</option>
+                <option value="merged">4. Approved &amp; Merged</option>
+              </select>
+            </div>
+            <h3>Bookmarks &amp; Personal Notes</h3>
+            <div class="ticket-meta">branch: feat/t3-bookmarks<br />file: bookmarks.js</div>
+            <p class="ticket-desc">localStorage bookmark toggle, live saved counter, "Saved Only" filter, and per-talk notes.</p>
+            <textarea class="ticket-note" rows="2" placeholder="Your review note for T3..." data-ticket-note="T3"></textarea>
+          </article>
+        </div>
+
+        <!-- AGENTIC STEP 5 -->
+        <div data-mode-panel="agentic" class="visible">
+          <div class="code-block wrap">
+            <div class="code-head"><span>Copy All 3 Parallel Tasks → Paste Into Terminal Tab 1 (Command Agent)</span><button type="button" class="copy-btn">Copy All 3 Tasks</button></div>
+            <pre><code>Run 3 scoped feature tickets IN PARALLEL using isolated Git worktrees in Herdr session `devfest26`!
+
+Rule: Every ticket MUST run in its own Herdr Git worktree so each agent edits only its assigned file with zero merge conflicts.
+
+Tickets (run all 3 concurrently):
+- T1 (`feat/t1-sessions`, label "T1: Sessions", edit ONLY `sessions.js`): Populate 6 realistic DevFest Bali 2026 talks across AI/ML, Cloud, Web, and Mobile (id, title, time, room, track, speaker, summary) and implement `window.DevFestSessions` (`list()`, `renderCard(session, bookmarkApi)`).
+- T2 (`feat/t2-filters`, label "T2: Filters", edit ONLY `filters.js`): Implement `window.DevFestFilters` (`applyFilters()`, `renderControls()`, `renderEmptyState()`) with track filter pills (All, AI/ML, Cloud, Web, Mobile), live keyword search, and Saved Only toggle.
+- T3 (`feat/t3-bookmarks`, label "T3: Bookmarks", edit ONLY `bookmarks.js`): Implement `window.DevFestBookmarks` (`isBookmarked()`, `toggleBookmark()`, `getNote()`, `setNote()`, `count()`, `bindCardEvents()`) backed by `localStorage`.
+
+Steps:
+1. Get the primary `devfest26` workspace ID via `herdr --session devfest26 workspace list`.
+2. Update `~/devfest-workshop/board.json` and `BOARD.md` so T1, T2, T3 have status `"in_worktree"`.
+3. Create 3 linked Git worktrees in Herdr:
+   - `herdr --session devfest26 worktree create --workspace &lt;WID&gt; --branch feat/t1-sessions --label "T1: Sessions" --no-focus --trust-repository`
+   - `herdr --session devfest26 worktree create --workspace &lt;WID&gt; --branch feat/t2-filters --label "T2: Filters" --no-focus --trust-repository`
+   - `herdr --session devfest26 worktree create --workspace &lt;WID&gt; --branch feat/t3-bookmarks --label "T3: Bookmarks" --no-focus --trust-repository`
+4. Spawn 3 parallel `agy` agents (`t1-builder`, `t2-builder`, `t3-builder`) in those 3 worktree panes using `herdr --session devfest26 agent start &lt;name&gt; --kind agy --pane &lt;PANE_ID&gt;`.
+5. Submit all 3 ticket prompts first (without waiting sequentially) so all 3 agents work in parallel! Each worker must edit ONLY its assigned file, run `node --check &lt;file&gt;`, and make a local git commit on its branch (do NOT merge into `main`).
+6. Wait for all 3 workers to finish, then ask `reviewer` in the primary workspace to inspect all 3 diffs (`git diff --stat main...&lt;branch&gt;`) and write short reviews in `reviews/T1.md`, `reviews/T2.md`, `reviews/T3.md`.
+7. Update `~/devfest-workshop/board.json` and `BOARD.md` to status `"ready_for_approval"` with each ticket's `diffStat` and Reviewer's `PASS / NEEDS FIXES` verdict.
+8. STOP and pause for my human approval before merging anything into `main`.</code></pre>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 5 -->
+        <div data-mode-panel="manual">
+          <p class="lead"><strong>Manual Setup (Nice to Know):</strong> here is how Herdr creates isolated worktrees directly from the CLI:</p>
+          <div class="code-block">
+            <div class="code-head"><span>Create 3 Worktrees Manually Inside Herdr</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>herdr workspace list
+herdr worktree create --workspace w1 --branch feat/t1-sessions --label "T1: Sessions" --no-focus --trust-repository
+herdr worktree create --workspace w1 --branch feat/t2-filters  --label "T2: Filters"  --no-focus --trust-repository
+herdr worktree create --workspace w1 --branch feat/t3-bookmarks --label "T3: Bookmarks" --no-focus --trust-repository</code></pre>
+          </div>
+          <p class="lead">Then open each worktree workspace in Herdr's sidebar, start <code>agy</code>, and assign T1 (`sessions.js`), T2 (`filters.js`), and T3 (`bookmarks.js`) in parallel.</p>
+        </div>
+
+        <div class="callout callout-see">
+          <div class="callout-title">What You Should See</div>
+          <div>
+            • In <strong>Terminal Tab 2 (Herdr Sidebar)</strong>: 3 linked worktree workspaces (<code>T1: Sessions</code>, <code>T2: Filters</code>, <code>T3: Bookmarks</code>) appear under <code>devfest26</code>, all flipping to <span class="status-chip st-working">working</span> at the same time!<br />
+            • If any worker hits <span class="status-chip st-blocked">blocked</span>, click its worktree in the sidebar, approve, and keep supervising.<br />
+            • In your browser at <code>http://localhost:8080/board.html</code>: all 3 tickets move live from <strong>In Worktree</strong> → <strong>Ready for Approval</strong> with Reviewer's verdict!
+          </div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 5? (Quota, Wi-Fi, or want to catch up)</summary>
+          <div class="stuck-body">
+            <div><strong>Running 3 agents simultaneously hits a quota limit?</strong> Ask your Command Agent to run just <strong>T1 + T2</strong> first (2 worktrees), or switch to the finished catch-up version in <a href="/e/devfest26/starter/finished/board.html" target="_blank"><code>starter/finished/board.html</code></a> &amp; <a href="/e/devfest26/starter/finished/index.html" target="_blank"><code>starter/finished/index.html</code></a>.</div>
+            <div><strong>Why isn't this docs page updating automatically from my laptop?</strong> Because these docs are hosted on the web, browser security isolates your local files. That's why your agents update <code>http://localhost:8080/board.html</code> (local) while this page saves your own checklist &amp; notes in <code>localStorage</code>.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="5" />
+            <span>Checkpoint: All 3 parallel worktrees finished &amp; waiting for my approval</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 6: HUMAN-IN-THE-LOOP APPROVE & FINALIZE -->
+      <section class="card" id="step-6" data-step="6">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 6 of 7</div>
+            <h2>Human-in-the-Loop: Approve, Merge &amp; Preview</h2>
+          </div>
+          <span class="time-badge">~7 min</span>
+        </div>
+
+        <p class="lead">
+          You are the tech lead—nothing lands on <code>main</code> until you say so. Check the Reviewer verdicts on <code>board.html</code> (or <code>BOARD.md</code> / <code>reviews/</code>), then give your approval to merge all 3 worktree branches into <code>main</code> and clean up the worktrees.
+        </p>
+
+        <!-- AGENTIC STEP 6 -->
+        <div data-mode-panel="agentic" class="visible">
+          <div class="code-block wrap">
+            <div class="code-head"><span>Paste Into Terminal Tab 1 (Command Agent) to Approve &amp; Finalize</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>I reviewed the local PR board and Reviewer's checks. I APPROVE T1, T2, and T3 — please finalize and merge!
+
+In `~/devfest-workshop` (using `--session devfest26`):
+1. Ensure we are on `main` and merge all 3 approved branches cleanly:
+   - `git merge --no-ff feat/t1-sessions -m "feat(T1): add DevFest Bali session cards"`
+   - `git merge --no-ff feat/t2-filters -m "feat(T2): add track filters and live search"`
+   - `git merge --no-ff feat/t3-bookmarks -m "feat(T3): add bookmarks and personal notes"`
+2. Verify `node --check` passes on `sessions.js`, `filters.js`, `bookmarks.js`, and `app.js`.
+3. Update `board.json` and `BOARD.md` so T1, T2, and T3 move to `"merged"`.
+4. Clean up the 3 finished worktree workspaces (`herdr --session devfest26 worktree remove --workspace &lt;WT_ID&gt; --trust-repository`) and print `git log --oneline --graph -n 8`.</code></pre>
+          </div>
+        </div>
+
+        <!-- MANUAL STEP 6 -->
+        <div data-mode-panel="manual">
+          <div class="code-block">
+            <div class="code-head"><span>Manual Merge &amp; Cleanup in ~/devfest-workshop</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>cd ~/devfest-workshop
+git merge --no-ff feat/t1-sessions -m "feat(T1): add session cards"
+git merge --no-ff feat/t2-filters  -m "feat(T2): add filters and search"
+git merge --no-ff feat/t3-bookmarks -m "feat(T3): add bookmarks and notes"
+git log --oneline --graph -n 8</code></pre>
+          </div>
+        </div>
+
+        <h3>Preview Both Your Local PR Board &amp; Merged App</h3>
+        <div data-os-panel="macos" class="visible">
+          <div class="code-block">
+            <div class="code-head"><span>macOS · Start Local Server (if not running) &amp; Open Browser</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop
+# Open in browser:
+#   http://localhost:8080/board.html  (Local PR Board — all 3 Merged!)
+#   http://localhost:8080/index.html  (DevFest Bali Session Tracker)</code></pre>
+          </div>
+        </div>
+
+        <div data-os-panel="linux">
+          <div class="code-block">
+            <div class="code-head"><span>Linux · Serve Locally &amp; Open Browser</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop
+# Open http://localhost:8080/board.html and http://localhost:8080/index.html</code></pre>
+          </div>
+        </div>
+
+        <div data-os-panel="wsl">
+          <div class="code-block">
+            <div class="code-head"><span>Windows WSL · Serve Locally &amp; Open in Chrome/Edge</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop
+# Open http://localhost:8080/board.html and http://localhost:8080/index.html in Windows browser</code></pre>
+          </div>
+        </div>
+
+        <div data-os-panel="cloudshell">
+          <div class="code-block">
+            <div class="code-head"><span>Cloud Shell · Serve on Port 8080 &amp; Click Web Preview</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop</code></pre>
+          </div>
+          <p class="lead">Click <strong>Web Preview → Preview on port 8080</strong> to inspect <code>/index.html</code> and <code>/board.html</code>.</p>
+        </div>
+
+        <div class="callout callout-see">
+          <div class="callout-title">What You Should See</div>
+          <div>
+            1) On <code>board.html</code>, all 3 tickets (<code>T1</code>, <code>T2</code>, <code>T3</code>) sit in <strong>4. Merged to main</strong>.<br />
+            2) On <code>index.html</code>, your <strong>DevFest Bali Session Tracker</strong> works end-to-end: filter by track, search keywords, bookmark talks, type a note, and refresh to confirm persistence!
+          </div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 6?</summary>
+          <div class="stuck-body">
+            <div><strong>JS error or blank page after merge:</strong> Open DevTools Console (<code>F12</code>), copy the error, and paste it to your Command Agent to fix &amp; re-verify.</div>
+            <div><strong>Want to compare with the reference app?</strong> Open <a href="/e/devfest26/starter/finished/index.html" target="_blank"><code>starter/finished/index.html</code></a> and <a href="/e/devfest26/starter/finished/board.html" target="_blank"><code>starter/finished/board.html</code></a>.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="6" />
+            <span>Checkpoint: Approved &amp; merged T1–T3, verified live app in browser</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 7: DETACH & REATTACH -->
+      <section class="card" id="step-7" data-step="7">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Hands-On · Step 7 of 7</div>
+            <h2>Detach &amp; Reattach from Another Terminal</h2>
+          </div>
+          <span class="time-badge">~4 min</span>
+        </div>
+        <p class="lead">
+          Verify session persistence: disconnect from <code>devfest26</code> without stopping your agents, then reattach from a fresh terminal tab.
+        </p>
+
+        <ol class="steps-list">
+          <li>In <strong>Terminal Tab 2</strong> (inside Herdr TUI), press <code>ctrl+b</code>, release, then press <code>q</code> to <strong>detach</strong>.</li>
+          <li>Confirm your named session is still running in the background:</li>
+        </ol>
+
+        <div class="code-block">
+          <div class="code-head"><span>Verify devfest26 Session Is Still Running</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>herdr session list</code></pre>
+        </div>
+
+        <ol class="steps-list" start="3">
+          <li>Open a fresh terminal window/tab and reattach:</li>
+        </ol>
+
+        <div class="code-block">
+          <div class="code-head"><span>Reattach to devfest26</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>herdr session attach devfest26</code></pre>
+        </div>
+
+        <div class="callout callout-see">
+          <div class="callout-title">What You Should See</div>
+          <div>Your exact <code>devfest26</code> workspace and live panes reappear instantly. When you are completely finished after the workshop, stop the session cleanly with <code>herdr session stop devfest26</code>.</div>
+        </div>
+
+        <details class="stuck">
+          <summary>Stuck on Step 7?</summary>
+          <div class="stuck-body">
+            <div><strong><code>ctrl+b</code> then <code>q</code> didn't detach:</strong> You can also close the terminal tab or use the mouse menu → <em>Detach</em>.</div>
+            <div><strong>Remember the physics rule:</strong> Detached agents only keep running while the host machine is powered on and awake. Closing your laptop lid pauses them.</div>
+          </div>
+        </details>
+
+        <div class="checkpoint">
+          <label class="check-label">
+            <input type="checkbox" data-check-step="7" />
+            <span>Checkpoint: Detached &amp; reattached to devfest26 cleanly</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STRETCH GOALS -->
+      <section class="card" id="stretch">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Finished Early?</div>
+            <h2>Stretch Goals</h2>
+          </div>
+          <span class="time-badge">Optional</span>
+        </div>
+
+        <h3>Stretch 1: Add a Planner Agent (`T4` Ticket)</h3>
+        <p class="lead">
+          Add <a href="/e/devfest26/starter/roles/planner.md" target="_blank"><code>roles/planner.md</code></a> and ask a <strong>Planner</strong> agent to scope a brand-new ticket (<code>T4</code>: export bookmarked talks as Markdown or print-friendly schedule) into <code>PLAN.md</code>, then let your Command Agent spin up a <code>feat/t4-export</code> worktree for it.
+        </p>
+
+        <h3>Stretch 2: Add a Python Standard-Library API</h3>
+        <p class="lead">
+          Ask your Command Agent to create a new worktree <code>feat/t5-python-api</code> so bookmarks and notes save to <code>bookmarks.json</code> via Python 3's built-in <code>http.server</code> (zero <code>pip</code> installs):
+        </p>
+
+        <div class="code-block wrap">
+          <div class="code-head"><span>Stretch Prompt · Python Standard-Library API Worktree</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>Stretch goal — create a new worktree `feat/t5-python-api` in `devfest26` and add a zero-dependency Python 3 standard-library API:
+1. Create `server.py` (using only `http.server`, `json`, `pathlib`) serving static files on port 8080 plus `GET /api/state` and `POST /api/state` backed by `bookmarks.json`.
+2. Update `bookmarks.js` to sync with `/api/state` over `http://` and fall back to `localStorage` on `file://`.
+3. Have Reviewer inspect the diff and pause for my approval before merging into `main`.</code></pre>
+        </div>
+        <p class="lead">Reference implementation: <a href="/e/devfest26/starter/finished/stretch-api/server.py" target="_blank"><code>starter/finished/stretch-api/server.py</code></a>.</p>
+      </section>
+
+      <!-- REMOTE / VPS DEMO PLACEHOLDER -->
+      <section class="card" id="remote-demo">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Speaker Demo · Watch Only</div>
+            <h2>Remote / VPS Workflow <span style="color:var(--dim);font-weight:500;">[PLACEHOLDER]</span></h2>
+          </div>
+          <span class="time-badge">No attendee setup</span>
+        </div>
+
+        <div class="callout callout-placeholder">
+          <div class="callout-title">Section Placeholder</div>
+          <div>
+            Reserved for the speaker's live Remote / VPS demo notes and architecture links.
+            <strong>Attendees do not need Tailscale, a VPS, or a phone SSH app for this workshop.</strong>
+          </div>
+        </div>
+
+        <p class="lead">
+          <strong>Key takeaway:</strong> Detached agents in Herdr TUI keep running only while the host machine is powered on and awake. To close your laptop lid and keep agents running, host the same Herdr TUI + <code>agy</code> setup on an always-on VPS and attach over SSH.
+        </p>
+      </section>
+
+      <!-- TROUBLESHOOTING -->
+      <section class="card" id="troubleshooting">
+        <div class="card-header">
+          <div>
+            <div class="step-kicker">Reference</div>
+            <h2>Troubleshooting</h2>
+          </div>
+          <span class="time-badge">Quick fixes</span>
+        </div>
+
+        <table class="clean-table" aria-label="Troubleshooting guide">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>herdr</code> or <code>agy: command not found</code></td>
+              <td><code>~/.local/bin</code> is not on <code>PATH</code>.</td>
+              <td>Run <code>export PATH="$HOME/.local/bin:$PATH"</code> and restart your shell.</td>
+            </tr>
+            <tr>
+              <td><code>agy login</code> hangs in WSL / Cloud Shell</td>
+              <td>No desktop browser attached to the shell.</td>
+              <td>Run <code>agy login --no-browser</code>, open the printed URL, and paste the code back.</td>
+            </tr>
+            <tr>
+              <td><code>herdr worktree create</code> fails with trust error</td>
+              <td>Repo trust flag wasn't passed or repo has no initial commit yet.</td>
+              <td>Confirm <code>git log -1</code> exists on <code>main</code> and pass <code>--trust-repository</code>.</td>
+            </tr>
+            <tr>
+              <td><code>herdr agent prompt</code> returns <code>agent_blocked</code></td>
+              <td>Target agent is waiting for confirmation in its pane.</td>
+              <td>Click its pane in Tab 2, approve or reply, then retry.</td>
+            </tr>
+            <tr>
+              <td><code>board.html</code> doesn't auto-refresh</td>
+              <td>Opened via <code>file://</code> instead of <code>http://localhost:8080</code>.</td>
+              <td>Run <code>python3 -m http.server 8080 --directory ~/devfest-workshop</code> and open <code>http://localhost:8080/board.html</code>.</td>
+            </tr>
+            <tr>
+              <td>Hitting cloud quota or slow network</td>
+              <td>Models run in the cloud with per-account usage limits.</td>
+              <td>Check <code>agy usage</code>, run 2 worktrees instead of 3, or inspect <code>starter/finished/</code>.</td>
+            </tr>
+            <tr>
+              <td>Clean shutdown after the workshop</td>
+              <td>Headless <code>devfest26</code> session stays running after detach.</td>
+              <td>Run <code>herdr session stop devfest26</code> (and optionally <code>herdr session delete devfest26</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="doc-footer">
+        <div>
+          <strong>DevFest Bali 2026</strong> · Cahyadi Krishna ·
+          <a href="https://herdr.dev/tui/docs/" target="_blank" rel="noopener">Herdr TUI Docs</a> ·
+          <a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener">Antigravity CLI Docs</a> ·
+          <a href="/e/devfest26/slides">Presenter Slides</a> ·
+          <a href="/e">All Events</a>
+        </div>
+        <img src="/e/devfest26/assets/gdg_logo_light.png" alt="Google Developer Groups" />
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const OS_KEY = "devfest26-herdr-os";
+      const MODE_KEY = "devfest26-herdr-mode";
+      const PROGRESS_KEY = "devfest26-herdr-progress";
+      const TICKETS_KEY = "devfest26-herdr-tickets";
+      const TOTAL_STEPS = 7;
+
+      // --- Mode Switcher (Agentic Default vs Manual Nice-to-Know) ---
+      const modeBtns = document.querySelectorAll(".mode-btn[data-mode]");
+      const modePanels = document.querySelectorAll("[data-mode-panel]");
+      const sideBadge = document.getElementById("side-mode-badge");
+
+      function applyMode(mode) {
+        const cleanMode = mode === "manual" ? "manual" : "agentic";
+        modeBtns.forEach((b) => {
+          const active = b.dataset.mode === cleanMode;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        modePanels.forEach((p) => {
+          p.classList.toggle("visible", p.dataset.modePanel === cleanMode);
+        });
+        if (sideBadge) {
+          sideBadge.innerHTML = cleanMode === "agentic"
+            ? 'Mode: <strong>Agentic Setup</strong><br />Tab 1: Command Agent (<code>agy</code>)<br />Tab 2: <code>herdr session attach devfest26</code>'
+            : 'Mode: <strong>Manual Setup</strong><br />Nice-to-know raw CLI path<br />Session: <code>devfest26</code>';
+        }
+        try { localStorage.setItem(MODE_KEY, cleanMode); } catch (_) {}
+      }
+
+      modeBtns.forEach((btn) => btn.addEventListener("click", () => applyMode(btn.dataset.mode)));
+
+      let savedMode = "agentic";
+      try {
+        const storedMode = localStorage.getItem(MODE_KEY);
+        if (storedMode === "manual" || storedMode === "agentic") savedMode = storedMode;
+      } catch (_) {}
+      applyMode(savedMode);
+
+      // --- OS Picker ---
+      const osBtns = document.querySelectorAll(".os-btn[data-os]");
+      const osPanels = document.querySelectorAll("[data-os-panel]");
+
+      function applyOS(os) {
+        osBtns.forEach((b) => {
+          const active = b.dataset.os === os;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        osPanels.forEach((p) => {
+          p.classList.toggle("visible", p.dataset.osPanel === os);
+        });
+        try { localStorage.setItem(OS_KEY, os); } catch (_) {}
+      }
+
+      osBtns.forEach((btn) => btn.addEventListener("click", () => applyOS(btn.dataset.os)));
+
+      let savedOS = "macos";
+      try {
+        const stored = localStorage.getItem(OS_KEY);
+        if (stored && ["macos", "linux", "wsl", "cloudshell"].includes(stored)) {
+          savedOS = stored;
+        } else {
+          const ua = navigator.userAgent.toLowerCase();
+          if (ua.includes("win")) savedOS = "wsl";
+          else if (ua.includes("linux")) savedOS = "linux";
+        }
+      } catch (_) {}
+      applyOS(savedOS);
+
+      // --- Saved Step Checkpoints ---
+      const checkboxes = document.querySelectorAll("input[data-check-step]");
+      const progressText = document.getElementById("progress-text");
+      const progressFill = document.getElementById("progress-fill");
+      const resetBtn = document.getElementById("reset-progress");
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(PROGRESS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveProgress(doneSteps) {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(doneSteps)); } catch (_) {}
+      }
+
+      function renderProgress(doneSteps) {
+        checkboxes.forEach((cb) => {
+          const id = cb.dataset.checkStep;
+          const isDone = doneSteps.includes(id);
+          cb.checked = isDone;
+          const card = document.querySelector(`.card[data-step="${id}"]`);
+          if (card) card.classList.toggle("completed", isDone);
+          const tocLink = document.querySelector(`[data-toc-step="${id}"]`);
+          if (tocLink) tocLink.classList.toggle("done", isDone);
+        });
+        const count = doneSteps.length;
+        progressText.textContent = `${count} / ${TOTAL_STEPS} done`;
+        progressFill.style.width = `${Math.round((count / TOTAL_STEPS) * 100)}%`;
+      }
+
+      let doneSteps = loadProgress();
+      renderProgress(doneSteps);
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.dataset.checkStep;
+          if (cb.checked && !doneSteps.includes(id)) doneSteps.push(id);
+          else if (!cb.checked) doneSteps = doneSteps.filter((x) => x !== id);
+          saveProgress(doneSteps);
+          renderProgress(doneSteps);
+        });
+      });
+
+      // --- Interactive Ticket Status & Notes (Saved Locally in Browser) ---
+      const ticketSelects = document.querySelectorAll("[data-ticket-select]");
+      const ticketNotes = document.querySelectorAll("[data-ticket-note]");
+
+      function loadTickets() {
+        try {
+          const raw = localStorage.getItem(TICKETS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveTickets(state) {
+        try { localStorage.setItem(TICKETS_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      let ticketState = loadTickets();
+
+      function renderTickets() {
+        ["T1", "T2", "T3"].forEach((id) => {
+          const info = ticketState[id] || { status: "queued", note: "" };
+          const card = document.querySelector(`.ticket-card[data-ticket-id="${id}"]`);
+          const sel = document.querySelector(`[data-ticket-select="${id}"]`);
+          const note = document.querySelector(`[data-ticket-note="${id}"]`);
+          if (card) card.dataset.ticketState = info.status;
+          if (sel) sel.value = info.status;
+          if (note && note.value !== info.note) note.value = info.note;
+        });
+      }
+
+      renderTickets();
+
+      ticketSelects.forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const id = sel.dataset.ticketSelect;
+          ticketState[id] = { ...(ticketState[id] || { note: "" }), status: sel.value };
+          saveTickets(ticketState);
+          renderTickets();
+        });
+      });
+
+      ticketNotes.forEach((ta) => {
+        ta.addEventListener("input", () => {
+          const id = ta.dataset.ticketNote;
+          ticketState[id] = { ...(ticketState[id] || { status: "queued" }), note: ta.value };
+          saveTickets(ticketState);
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        doneSteps = [];
+        ticketState = {};
+        saveProgress(doneSteps);
+        saveTickets(ticketState);
+        renderProgress(doneSteps);
+        renderTickets();
+      });
+
+      // --- One-Click Copy Buttons (works offline & file://) ---
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      document.querySelectorAll(".code-block .copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const pre = btn.closest(".code-block").querySelector("pre");
+          const text = pre ? pre.innerText : "";
+          const original = btn.dataset.origLabel || btn.textContent;
+          btn.dataset.origLabel = original;
+          let copied = false;
+          if (navigator.clipboard && window.isSecureContext) {
+            try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
+          }
+          if (!copied) copied = fallbackCopy(text);
+          if (copied) {
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = original;
+              btn.classList.remove("copied");
+            }, 1600);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

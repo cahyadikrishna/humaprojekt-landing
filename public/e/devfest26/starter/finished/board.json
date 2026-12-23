@@ -1,0 +1,37 @@
+{
+  "session": "devfest26",
+  "repo": "devfest-workshop",
+  "updatedAt": "2026-10-18T10:00:00+08:00",
+  "tickets": [
+    {
+      "id": "T1",
+      "title": "Session Cards & Schedule Data",
+      "branch": "feat/t1-sessions",
+      "file": "sessions.js",
+      "status": "merged",
+      "verdict": "PASS",
+      "diffStat": "1 file changed, 98 insertions(+)",
+      "notes": "6 realistic DevFest Bali 2026 sessions rendered across AI/ML, Cloud, Web, and Mobile."
+    },
+    {
+      "id": "T2",
+      "title": "Track Filters & Live Search",
+      "branch": "feat/t2-filters",
+      "file": "filters.js",
+      "status": "merged",
+      "verdict": "PASS",
+      "diffStat": "1 file changed, 66 insertions(+)",
+      "notes": "Track pills, live keyword search, and clear empty-state message verified."
+    },
+    {
+      "id": "T3",
+      "title": "Bookmarks & Personal Notes",
+      "branch": "feat/t3-bookmarks",
+      "file": "bookmarks.js",
+      "status": "merged",
+      "verdict": "PASS",
+      "diffStat": "1 file changed, 82 insertions(+)",
+      "notes": "Bookmark toggle, saved counter, Bookmarked-only filter, and localStorage notes verified."
+    }
+  ]
+}
