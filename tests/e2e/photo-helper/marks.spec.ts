@@ -233,7 +233,7 @@ test('only the How-it-works steps reveal on scroll', async ({ page }) => {
   const waiting = await page.locator('.is-waiting').evaluateAll((els) => els.map((e) => e.id))
   expect(waiting.length).toBeGreaterThan(0)
   for (const id of waiting) expect(id).toMatch(/^step-\d$/)
-  for (const id of ['features', 'formats', 'faq', 'download']) await expect(page.locator(`#${id} h2`)).toHaveCSS('opacity', '1')
+  for (const id of ['features', 'formats', 'faq']) await expect(page.locator(`#${id} h2`)).toHaveCSS('opacity', '1')
 })
 
 // Review r1 #3: a deep link (or a restored scroll position) keeps that step's end state

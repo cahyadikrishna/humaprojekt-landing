@@ -14,8 +14,9 @@ test('renders every section without console errors', async ({ page }) => {
 
   await expect(page.locator('h1')).toHaveText('Your client’s picks, copied in seconds.')
   await expect(page.locator('h1')).toHaveCount(1)
-  for (const sel of ['body > header', 'section.hero', '#how', '#features', '#formats', '#faq', '#download', '#contact'])
+  for (const sel of ['body > header', 'section.hero', '#how', '#features', '#formats', '#faq', '#contact'])
     await expect(page.locator(sel)).toHaveCount(1)
+  await expect(page.locator('#download')).toHaveCount(0)
   // No brand strip and no generic scroll reveals
   await expect(page.locator('.strip, .reveal')).toHaveCount(0)
   await expect(page.locator('.step')).toHaveCount(6)
@@ -27,14 +28,11 @@ test('JSON-LD parses and describes the app', async ({ page }) => {
   const raw = await page.locator('script[type="application/ld+json"]').textContent()
   const data = JSON.parse(raw!)
   const app = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'SoftwareApplication')
-  expect(app).toMatchObject({ name: site.name, operatingSystem: 'macOS, Windows', softwareVersion: site.version })
+  expect(app).toMatchObject({ name: site.name, operatingSystem: 'macOS, Windows' })
   expect(app.publisher.name).toBe('Outside Work Hours')
   const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage')
-  expect(app.downloadUrl).toBe('https://www.cahyadikrishna.com/apps/owh-photo-helper#download')
-  // Every answer is on the page: install help stands next to its installer
-  const help = await page.locator('#download h4').count()
-  expect(help).toBeGreaterThan(0)
-  await expect(page.locator('#faq details')).toHaveCount(faq.mainEntity.length - help)
+  expect(app.downloadUrl).toBeUndefined()
+  await expect(page.locator('#faq details')).toHaveCount(faq.mainEntity.length)
 })
 
 test('no horizontal scroll', async ({ page }) => {

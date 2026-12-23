@@ -17,12 +17,13 @@ import '../../../apps/photo-helper/styles/page.css'
 import '../../../apps/photo-helper/styles/app.css'
 
 const ogImage = canonicalUrl(`${site.path}/og.png`)
+const visibleFaq = app.downloads.length > 0 ? faq : faq.filter((f) => f.topic === 'general')
 const jsonLd = {
   '@graph': [
     { ...appJsonLd(app), applicationCategory: 'MultimediaApplication', image: ogImage },
     {
       '@type': 'FAQPage',
-      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+      mainEntity: visibleFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
     }
   ]
 }
@@ -46,10 +47,12 @@ const jsonLd = {
       <Features />
       <Formats />
       <Faq />
-      <AppDownload app={app}>
-        <p>{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}. Works offline; your photos never leave your computer.</p>
-        <p>The Mac build is universal for Apple Silicon and Intel. Windows updates itself; on a Mac, the app tells you when a new version is out.</p>
-      </AppDownload>
+      {app.downloads.length > 0 && (
+        <AppDownload app={app}>
+          <p>{site.price} for {site.platforms.mac.label} and {site.platforms.win.label}. Works offline; your photos never leave your computer.</p>
+          <p>The Mac build is universal for Apple Silicon and Intel. Windows updates itself; on a Mac, the app tells you when a new version is out.</p>
+        </AppDownload>
+      )}
     </div>
     <Contact />
   </main>

@@ -11,9 +11,9 @@ test('/apps lists every app with its status and platforms', async ({ page, isMob
   await expect(page.locator('[data-app]')).toHaveCount(apps.length)
   const photoHelper = page.locator('[data-app="owh-photo-helper"]')
   await expect(photoHelper.getByRole('heading', { name: 'Photo Helper' })).toBeVisible()
-  await expect(photoHelper.getByRole('listitem')).toHaveText(['Out now', 'macOS', 'Windows'])
-  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/apps/owh-photo-helper#download')
-  await expect(photoHelper.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/apps/owh-photo-helper')
+  await expect(photoHelper.getByRole('listitem')).toHaveText(['In development', 'macOS', 'Windows'])
+  await expect(photoHelper.getByRole('link', { name: 'Download' })).toHaveCount(0)
+  await expect(photoHelper.getByRole('link', { name: /About the app/ })).toHaveAttribute('href', '/apps/owh-photo-helper')
   const censly = page.locator('[data-app="censly-expense-app"]')
   await expect(censly.getByRole('listitem')).toHaveText(['In development', 'Android', 'iOS'])
   await expect(censly.getByRole('link')).toHaveCount(1)
@@ -26,18 +26,13 @@ test('/apps lists every app with its status and platforms', async ({ page, isMob
   await expectAccessible(page)
 })
 
-test('a card leads to its app, and Download still downloads', async ({ page }) => {
+test('a card leads to its app', async ({ page }) => {
   await page.goto('/apps')
   await page.locator('[data-app="censly-expense-app"]').click({ position: { x: 60, y: 90 } })
   await expect(page).toHaveURL(/\/apps\/censly-expense-app$/)
   await page.goto('/apps')
-  await page.locator('[data-app="owh-photo-helper"]').getByRole('link', { name: 'Download' }).click()
-  await expect(page).toHaveURL(/\/apps\/owh-photo-helper#download$/)
-  // The section itself, not somewhere near it: its top ends up just below the screen's
-  const top = () => page.locator('#download').evaluate((e) => Math.round(e.getBoundingClientRect().top))
-  await expect.poll(top, { timeout: 8000 }).toBe(32)
-  await page.waitForTimeout(2500)
-  expect(await top()).toBe(32)
+  await page.locator('[data-app="owh-photo-helper"]').click({ position: { x: 60, y: 90 } })
+  await expect(page).toHaveURL(/\/apps\/owh-photo-helper$/)
 })
 
 test('an app in development has a page but nothing to download', async ({ page, request }) => {

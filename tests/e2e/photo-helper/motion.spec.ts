@@ -98,7 +98,8 @@ test.describe('without JavaScript', () => {
   test('all content is visible and links work', async ({ page }) => {
     await page.goto(site.path)
     await expect(page.locator('.strip, .reveal')).toHaveCount(0)
-    for (const id of ['how', 'features', 'formats', 'faq', 'download']) await expect(page.locator(`#${id}`)).toBeVisible()
+    for (const id of ['how', 'features', 'formats', 'faq']) await expect(page.locator(`#${id}`)).toBeVisible()
+    await expect(page.locator('#download')).toHaveCount(0)
     // Copy missing list needs JS: hidden, and the list is shown as text instead
     await expect(page.locator('#step-6 [data-copy-missing]')).toBeHidden()
     await expect(page.locator('#step-6 .clip')).toBeVisible()
@@ -107,14 +108,15 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#step-6 .clip')).not.toHaveAttribute('aria-hidden', /.*/)
     await expect(page.getByRole('main')).toContainText('Missing list: Not found (1): 9999')
     await expect(page.locator('#step-5 [data-k="progress"]')).toHaveText('12 / 12 · 220 MB of 220 MB')
-    await expect(page.locator('.hero').getByRole('link', { name: 'Download' })).toHaveAttribute('href', '#download')
+    await expect(page.locator('.hero').getByRole('link', { name: 'Download' })).toHaveCount(0)
+    await expect(page.locator('.hero').getByRole('link', { name: 'See how it works' })).toHaveAttribute('href', '#how')
     await expect(page.locator('#step-numbers')).toHaveValue(CLIENT_LIST)
     // Every step is visible as rendered, never waiting for a reveal
     for (const el of await page.locator('.step-copy, .step-card').all()) {
       await expect(el).toBeVisible()
       await expect(el).toHaveCSS('opacity', '1')
     }
-    for (const id of ['how', 'features', 'formats', 'faq', 'download']) await expect(page.locator(`#${id} h2`)).toBeVisible()
+    for (const id of ['how', 'features', 'formats', 'faq']) await expect(page.locator(`#${id} h2`)).toBeVisible()
     await expect(page.locator('#hero-app [data-k="status"]')).toHaveText('Ready to copy')
     await expect(page.locator('#hero-app [data-k="summary"]')).toHaveText('7 numbers · 5 found · 1 not found · 1 multiple')
     await expect(page.locator('#step-6 .kp-dtitle')).toHaveText('Copy finished with issues')

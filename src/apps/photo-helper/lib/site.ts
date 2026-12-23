@@ -1,6 +1,5 @@
 // Photo Helper's facts, read from its entry in src/content/apps. Change names, versions and
 // links there; components, copy, structured data and the share image all follow.
-import { z } from 'astro/zod'
 import entry from '../../../content/apps/owh-photo-helper.json' with { type: 'json' }
 import { PUBLISHER } from '../../../lib/app-jsonld'
 import { appPath, PLATFORM_LABELS } from '../../../lib/app-paths'
@@ -14,14 +13,11 @@ export const app: App = { slug: SLUG, ...appSchema.parse(entry) }
 // The short names used in markup and styles, and the ids used in the entry
 export const PLATFORM_IDS = { mac: 'macos', win: 'windows' } as const
 
-const installer = (platform: Platform) => {
-  const id = PLATFORM_IDS[platform]
-  if (!app.downloads.some((d) => d.platform === id)) throw new Error(`${SLUG}.json has no ${id} download`)
+const platform = (key: Platform) => {
+  const id = PLATFORM_IDS[key]
+  if (!app.platforms.includes(id)) throw new Error(`${SLUG}.json has no ${id} platform`)
   return { id, label: PLATFORM_LABELS[id] }
 }
-
-// These pages show them unconditionally, so a missing one stops the build
-const required = z.object({ version: z.string(), releaseNotesUrl: z.string(), installNote: z.string() }).parse(app)
 
 export const site = {
   path: appPath(SLUG),
@@ -29,8 +25,10 @@ export const site = {
   publisher: PUBLISHER,
   tagline: app.summary,
   description: app.description,
-  ...required,
+  version: app.version,
+  releaseNotesUrl: app.releaseNotesUrl,
+  installNote: app.installNote,
   price: 'Free',
-  platforms: { mac: installer('mac'), win: installer('win') },
+  platforms: { mac: platform('mac'), win: platform('win') },
   year: 2026
 }

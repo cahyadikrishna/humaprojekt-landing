@@ -7,27 +7,10 @@
   "order": 1,
   "featured": true,
   "cover": "photo-helper-window.webp",
-  "status": "available",
+  "status": "in-development",
   "platforms": [
     "macos",
     "windows"
-  ],
-  "version": "1.0.2",
-  "releaseNotesUrl": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/tag/v1.0.2",
-  "installNote": "The app still installs as “Kayana Photo Helper”. It is the same app.",
-  "downloads": [
-    {
-      "platform": "macos",
-      "label": "Universal .dmg",
-      "url": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/download/v1.0.2/photo-helper-1.0.2-universal.dmg",
-      "sizeBytes": 203680209
-    },
-    {
-      "platform": "windows",
-      "label": ".exe installer",
-      "url": "https://github.com/cahyadikrishna/kayana-photo-helper-releases/releases/download/v1.0.2/photo-helper-1.0.2-setup.exe",
-      "sizeBytes": 90227608
-    }
   ],
   "faq": [
     {
