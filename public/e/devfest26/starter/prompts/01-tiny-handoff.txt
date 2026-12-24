@@ -1,9 +1,13 @@
-Let's run a 30-second smoke test to verify agent-to-agent handoff inside `devfest26` before launching parallel worktrees!
+Let's run a 30-second handoff smoke test inside task worktree `[t0-hello]` between `t0-builder` and `t0-reviewer`, then clean up `[t0-hello]`!
 
-Send this task to `builder` using `herdr --session devfest26 agent prompt builder "..." --wait`:
-1. Create a temporary file `hello.txt` containing:
-   "Hello from Builder at DevFest Bali 2026!"
-2. Inside Herdr, use `herdr agent prompt reviewer "Read hello.txt, confirm its exact contents, and reply with PASS." --wait` to hand off directly to `reviewer` (no copy-pasting).
-3. Report Reviewer's exact response back to me.
-
-(Note: Do NOT commit `hello.txt` — once Reviewer replies PASS, delete `hello.txt` so `main` stays clean for our worktrees.)
+1. Prompt `t0-builder` (`herdr agent prompt t0-builder "..." --wait --timeout 120000`):
+   - Create `hello.txt` inside this worktree containing: "Hello from t0-builder at DevFest Bali 2026!"
+   - Hand off directly to this task's reviewer via Herdr's socket API:
+     `herdr agent prompt t0-reviewer "Read hello.txt in this worktree, confirm its exact contents, and reply with PASS." --wait --timeout 60000`
+   - Read Reviewer's reply via: `herdr agent read t0-reviewer --source recent-unwrapped --lines 30`
+   - Report the exact PASS result back to me.
+   (Note: If `t0-builder` flips to `blocked` asking permission to run `herdr agent prompt t0-reviewer`, tell me so I can click `[t0-hello]` → `builder` pane and press Enter to approve! Then wait via `herdr agent wait t0-builder --until idle --until done --timeout 120000`.)
+2. Once PASS is confirmed, clean up the smoke-test worktree so `session-tracker` stays spotless:
+   - `herdr worktree remove --workspace <T0_WT_WS> --force --trust-repository`
+   - Delete the throwaway branch: `git -C ~/devfest-workshop/session-tracker branch -D feat/t0-hello`
+3. Confirm `session-tracker` is back to a clean `main` branch ready for our 3 parallel feature worktrees!

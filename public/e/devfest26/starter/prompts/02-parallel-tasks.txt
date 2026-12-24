@@ -1,31 +1,21 @@
-Let's run 3 scoped feature tickets IN PARALLEL using isolated Git worktrees in Herdr session `devfest26`!
-
-Rule: Every scoped ticket MUST run in its own Herdr Git worktree so each agent works in isolation without touching `main` or conflicting with other tickets.
+Let's run 3 scoped feature tickets IN PARALLEL under `session-tracker`, where EVERY task gets its own linked Git worktree AND its own dedicated `builder` + `reviewer` agents!
 
 ### Ticket List (Run All 3 in Parallel)
-- **T1 — Session Cards & Schedule Data**
-  - Branch: `feat/t1-sessions` · Worktree label: `T1: Sessions`
-  - Target file ONLY: `sessions.js`
-  - Scope: Populate 6 realistic DevFest Bali 2026 talks across tracks (`AI/ML`, `Cloud`, `Web`, `Mobile`) with id, title, time, room, track, speaker, and summary, plus a clean light-theme card renderer (`window.DevFestSessions`).
-- **T2 — Track Filters & Live Search**
-  - Branch: `feat/t2-filters` · Worktree label: `T2: Filters`
-  - Target file ONLY: `filters.js`
-  - Scope: Implement track filter buttons (`All`, `AI/ML`, `Cloud`, `Web`, `Mobile`), live keyword search input (matches title, summary, speaker, or room), and a clean empty-state message (`window.DevFestFilters`).
-- **T3 — Bookmarks & Personal Notes**
-  - Branch: `feat/t3-bookmarks` · Worktree label: `T3: Bookmarks`
-  - Target file ONLY: `bookmarks.js`
-  - Scope: Implement `localStorage`-backed bookmark toggle per talk, saved count badge, "Bookmarked only" filter toggle, and auto-saved personal note textarea per session (`window.DevFestBookmarks`).
+- **T1 (`[t1-sessions]`, branch `feat/t1-sessions`, agents `t1-builder` + `t1-reviewer`, edit ONLY `sessions.js`):**
+  Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Populate 6 realistic DevFest Bali 2026 talks across `AI/ML`, `Cloud`, `Web`, `Mobile` (id, title, time, room, track, speaker, summary) and implement `window.DevFestSessions` (`list()`, `renderCard(session, bookmarkApi)`).
+- **T2 (`[t2-filters]`, branch `feat/t2-filters`, agents `t2-builder` + `t2-reviewer`, edit ONLY `filters.js`):**
+  Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Implement `window.DevFestFilters` (`applyFilters(sessions, state, bookmarkApi)`, `renderControls(container, state, callbacks)`, `renderEmptyState()`) with track filter pills (`All`, `AI/ML`, `Cloud`, `Web`, `Mobile`), live keyword search, and Saved Only toggle.
+- **T3 (`[t3-bookmarks]`, branch `feat/t3-bookmarks`, agents `t3-builder` + `t3-reviewer`, edit ONLY `bookmarks.js`):**
+  Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Implement `window.DevFestBookmarks` (`isBookmarked(id)`, `toggleBookmark(id)`, `getNote(id)`, `setNote(id, text)`, `count()`, `bindCardEvents(container, onUpdate)`) backed by `localStorage`.
 
-### Orchestration Steps
-1. Get the primary `devfest26` workspace ID from `herdr --session devfest26 workspace list`.
-2. Update `~/devfest-workshop/board.json` and `BOARD.md` so `T1`, `T2`, `T3` show status `"in_worktree"`.
-3. Create 3 linked Git worktrees in Herdr (`--no-focus --trust-repository`):
-   - `herdr --session devfest26 worktree create --workspace <WID> --branch feat/t1-sessions --label "T1: Sessions" --no-focus --trust-repository`
-   - `herdr --session devfest26 worktree create --workspace <WID> --branch feat/t2-filters --label "T2: Filters" --no-focus --trust-repository`
-   - `herdr --session devfest26 worktree create --workspace <WID> --branch feat/t3-bookmarks --label "T3: Bookmarks" --no-focus --trust-repository`
-   Parse each worktree's `root_pane.pane_id` from JSON.
-4. Spawn 3 parallel `agy` agents (`t1-builder`, `t2-builder`, `t3-builder`) in those 3 worktree panes using `herdr --session devfest26 agent start ... --kind agy --pane <PANE_ID>`.
-5. Dispatch all 3 ticket prompts WITHOUT blocking sequentially (submit all 3 prompts first so all 3 agents run concurrently!), instructing each worker to edit ONLY its assigned file, verify syntax with `node --check`, and make a local git commit on its branch (do NOT merge into `main`).
-6. Wait for all 3 workers to finish (`herdr --session devfest26 agent wait ...`), then ask `reviewer` in the main `devfest26` workspace to review all 3 branches (`git diff --stat main...feat/t1-sessions`, `feat/t2-filters`, `feat/t3-bookmarks`) and write short review notes to `reviews/T1.md`, `reviews/T2.md`, `reviews/T3.md`.
-7. Update `~/devfest-workshop/board.json` and `BOARD.md` with each ticket set to `"ready_for_approval"`, its `diffStat`, and Reviewer's `PASS / NEEDS FIXES` verdict.
-8. **STOP and pause for my human approval** — present a concise summary of T1, T2, and T3 and wait for me to approve merging them into `main`.
+### Orchestration Steps (Inside Herdr `command` Space)
+1. Find the `session-tracker` workspace ID (`<REPO_WS>`) from `herdr workspace list`.
+2. Update `~/devfest-workshop/session-tracker/board.json` and `BOARD.md` so `T1`, `T2`, `T3` have status `"in_worktree"`.
+3. For each of the 3 tickets (`t1`, `t2`, `t3`), create a linked worktree under `<REPO_WS>` (`--no-focus --trust-repository`) with 2 side-by-side panes (`builder` left, `reviewer` right) and start both per-task agents:
+   - `herdr worktree create --workspace <REPO_WS> --branch feat/t1-sessions --label "[t1-sessions]" --no-focus --trust-repository` (same for `[t2-filters]` and `[t3-bookmarks]`)
+   - Rename root pane to `builder`, split right (`--direction right --cwd "<WT_PATH>" --no-focus`), rename second pane to `reviewer`.
+   - Start `<slug>-builder` first; confirm the first-time folder-trust dialog (`herdr agent send-keys <slug>-builder enter` + `herdr agent wait <slug>-builder --until idle --timeout 30000`), then start `<slug>-reviewer` (boots straight to `idle` in the same trusted worktree!).
+4. Dispatch ALL 3 builders IN PARALLEL using `--wait --timeout 180000` in parallel background jobs (`herdr agent prompt t1-builder '...' --wait --timeout 180000 & ... wait`) so Herdr guarantees each agent enters `working` before settling! Each builder edits ONLY its assigned file, runs `node --check <file>`, and commits locally on its worktree branch (do NOT merge into `main`).
+5. Once all 3 builders finish, dispatch ALL 3 per-task reviewers IN PARALLEL (`herdr agent prompt t1-reviewer '...' --wait --timeout 180000 & ... wait`): each reviewer reads `~/devfest-workshop/roles/reviewer.md` and `app.js`, inspects `git diff main` in its own worktree, verifies `node --check`, and writes a concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES` to `~/devfest-workshop/session-tracker/reviews/T1.md` (and `T2.md`, `T3.md`) without editing code or merging.
+6. Update `~/devfest-workshop/session-tracker/board.json` and `BOARD.md` to status `"ready_for_approval"` with each branch's `diffStat` and Reviewer verdict.
+7. **STOP and pause for my human approval** — print a concise status table of T1, T2, and T3 and wait for me to approve merging into `main`.

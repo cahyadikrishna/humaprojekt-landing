@@ -1,11 +1,23 @@
-Now let's bring the `devfest26` Herdr session to life while I watch in my second terminal tab!
+You are now my **Command Agent** running INSIDE Herdr (`HERDR_ENV=1`) in the `command` space (Tab `main-tasks`).
+Because we are inside Herdr, do NOT pass `--session` — plain `herdr` commands control this `devfest26` session automatically.
+Rule: Never edit files in `session-tracker` directly from `command`. Every task gets its own linked Git worktree under the `session-tracker` space, with its own dedicated `builder` and `reviewer` panes side by side!
 
-Using `--session devfest26`:
-1. Run `herdr --session devfest26 pane list` to get the exact pane IDs in workspace `devfest26` (left pane = pane 1, right pane = pane 2).
-2. Start two Antigravity CLI (`agy`) agents in those panes:
-   - `herdr --session devfest26 agent start builder --kind agy --pane <LEFT_PANE_ID>`
-   - `herdr --session devfest26 agent start reviewer --kind agy --pane <RIGHT_PANE_ID>`
-3. Brief both agents on their role files and wait until each is ready:
-   - `herdr --session devfest26 agent prompt builder "Read roles/builder.md and adopt that role. Reply READY." --wait`
-   - `herdr --session devfest26 agent prompt reviewer "Read roles/reviewer.md and adopt that role. Reply READY and wait for handoffs." --wait`
-4. Run `herdr --session devfest26 agent list` and confirm both `builder` and `reviewer` are active.
+Let's spin up our first tiny task worktree `[t0-hello]` to see the exact layout in action:
+
+1. Verify `test "${HERDR_ENV:-}" = 1` and find the workspace ID of `session-tracker` via `herdr workspace list` (call it `<REPO_WS>`).
+2. Create a linked worktree under `<REPO_WS>`:
+   `herdr worktree create --workspace <REPO_WS> --branch feat/t0-hello --label "[t0-hello]" --no-focus --trust-repository`
+   Parse `workspace.workspace_id` (`<WT_WS>`), `root_pane.pane_id` (`<P1>`), and `root_pane.cwd` (`<WT_PATH>`).
+3. Build the 2-pane task layout inside `[t0-hello]` (`builder` left, `reviewer` right):
+   - `herdr pane rename <P1> builder`
+   - `herdr pane split <P1> --direction right --cwd "<WT_PATH>" --no-focus` → parse `<P2>`
+   - `herdr pane rename <P2> reviewer`
+4. Start this task's dedicated agents (`t0-builder` and `t0-reviewer`):
+   - `herdr agent start t0-builder --kind agy --pane <P1> --timeout 30000`
+     (Because `<WT_PATH>` is a new folder, `agy` will pause with `agent_not_ready` on "Do you trust the contents of this project?". Verify the pane shows that trust dialog, send `herdr agent send-keys t0-builder enter`, and wait via `herdr agent wait t0-builder --until idle --timeout 30000`.)
+   - `herdr agent start t0-reviewer --kind agy --pane <P2> --timeout 30000`
+     (Now that `<WT_PATH>` is trusted, `t0-reviewer` boots straight to `idle`!)
+5. Brief both agents in parallel (`--wait --timeout 90000`):
+   - `t0-builder`: "Read ~/devfest-workshop/roles/builder.md and adopt that role for task t0. Reply READY."
+   - `t0-reviewer`: "Read ~/devfest-workshop/roles/reviewer.md and adopt that role for task t0. Reply READY."
+6. Run `herdr workspace list` and `herdr agent list` and confirm `[t0-hello]` is nested under `session-tracker` with `t0-builder` and `t0-reviewer` ready!

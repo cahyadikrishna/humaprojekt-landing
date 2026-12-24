@@ -1,27 +1,26 @@
 # DevFest Bali 2026 — Workshop Starter Pack
 
-Everything in this folder is plain text, Markdown, HTML, CSS, JavaScript, JSON, and Python standard library — zero installs, zero build steps, zero GitHub required.
+Everything you need for **Herding AI Agents from the Terminal: Budget-Friendly Multi-Agent Orchestration with Herdr and Gemini**.
 
-## Folder Contents
+## Herdr Topology (Command Center + Repo Space + Per-Task Worktrees)
 
-- `roles/builder.md` — Role instructions for isolated worktree **Builder** agents (`agy`)
-- `roles/reviewer.md` — Role instructions for the **Reviewer** merge-gate agent (`agy`)
-- `roles/planner.md` — Stretch-goal role instructions for a **Planner** agent (`agy`)
-- `prompts/00-agentic-setup.txt` — **Step 1 (Default Agentic):** Full bootstrap prompt (checks/installs `herdr`, initializes local `git init -b main`, creates modular skeleton + `board.html`/`board.json`, starts headless `devfest26` session)
-- `prompts/00b-spawn-agents.txt` — **Step 3:** Spawn and brief `builder` + `reviewer` inside `devfest26`
-- `prompts/01-tiny-handoff.txt` — **Step 4:** Tiny handoff smoke test (`hello.txt` → `PASS`)
-- `prompts/02-parallel-tasks.txt` — **Step 5:** Launch **3 parallel Git worktree tickets** (`T1`, `T2`, `T3`) concurrently, update local `board.json`/`BOARD.md`, and pause for human approval
-- `prompts/02b-approve-finalize.txt` — **Step 6:** Human-in-the-loop approval & merge (`git merge --no-ff`) + worktree cleanup
-- `prompts/02-main-app.txt` — Alternative single-task prompt (Manual mode reference)
-- `prompts/03-stretch-api.txt` — Stretch goal: Add a Python standard-library API (`http.server`)
-- `finished/` — Complete catch-up version (`index.html`, `style.css`, `sessions.js`, `filters.js`, `bookmarks.js`, `app.js`, `board.html`, `board.json`, plus `stretch-api/server.py`)
-
-## Quick Catch-Up
-
-If you fall behind during the workshop, serve `finished/` locally:
-
-```bash
-python3 -m http.server 8080 --directory finished
+```text
+devfest26 (Herdr session)
+├── Space: command                    (~/devfest-workshop — never edits repo files directly)
+│   ├── Tab 1: main-tasks             (agy Command Agent #1)
+│   └── Tab 2: ui-polish (optional)   (agy Command Agent #2 — independent parallel stream)
+└── Space: session-tracker            (~/devfest-workshop/session-tracker — Git repo)
+    ├── [t1-sessions]                 (worktree: feat/t1-sessions → t1-builder | t1-reviewer)
+    ├── [t2-filters]                  (worktree: feat/t2-filters  → t2-builder | t2-reviewer)
+    └── [t3-bookmarks]                (worktree: feat/t3-bookmarks → t3-builder | t3-reviewer)
 ```
 
-Then open `http://localhost:8080/board.html` (local PR board) and `http://localhost:8080/index.html` (Session Tracker app).
+## Workflow at a Glance
+
+1. **Before Step 1 (Base Terminal):** Create `~/devfest-workshop`, launch `agy`, and trust the folder once.
+2. **Step 1 (Bootstrap):** Paste `prompts/00-agentic-setup.txt` — checks/installs `herdr` + `antigravity-cli` hook, creates `roles/` and `~/devfest-workshop/session-tracker` (local Git + modular skeleton + `board.html`), and boots detached `devfest26` with Spaces `command` and `session-tracker`.
+3. **Step 2 (Enter Herdr & Close Tab 1):** Open a new tab, run `herdr session attach devfest26`, close your first terminal tab, and run `agy` inside `command` Tab `main-tasks`.
+4. **Steps 3–4 (First Task Worktree Smoke Test):** Spawn `[t0-hello]` (`t0-builder` + `t0-reviewer`), verify `blocked` → approve → `PASS` handoff, and remove `[t0-hello]`.
+5. **Step 5 (3 Parallel Worktrees):** Spawn `[t1-sessions]`, `[t2-filters]`, `[t3-bookmarks]` under `session-tracker`—each with its own `<task>-builder` and `<task>-reviewer`—running concurrently and pausing at `ready_for_approval`.
+6. **Step 6 (Approve & Merge):** Merge `T1`–`T3` into `main`, remove worktrees, and preview `localhost:8080/board.html` + `index.html`.
+7. **Step 7:** Detach (`ctrl+b`, `q`) and reattach (`herdr session attach devfest26`).

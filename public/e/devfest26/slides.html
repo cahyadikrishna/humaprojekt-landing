@@ -1050,55 +1050,56 @@
             </defs>
 
             <!-- Outer Herdr Container -->
-            <rect x="310" y="16" width="1085" height="398" rx="22" fill="#f8f9fa" stroke="#c5ced9" stroke-width="2.5" stroke-dasharray="10 8" />
-            <text x="342" y="52" font-family="Roboto Mono, monospace" font-size="19" font-weight="700" fill="#137333">HERDR TUI · SESSION "devfest26" (TAB 2 · LOCAL SOCKET API)</text>
+            <rect x="16" y="16" width="1380" height="398" rx="22" fill="#f8f9fa" stroke="#c5ced9" stroke-width="2.5" stroke-dasharray="10 8" />
+            <text x="48" y="52" font-family="Roboto Mono, monospace" font-size="19" font-weight="700" fill="#137333">INSIDE HERDR TUI · SESSION "devfest26" (LOCAL SOCKET API · HERDR_ENV=1)</text>
 
-            <!-- Human + Command Agent (Tab 1) -->
-            <rect x="16" y="106" width="234" height="202" rx="18" fill="#eef4ff" stroke="#4285f4" stroke-width="2.5" />
-            <text x="133" y="154" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">TERMINAL TAB 1</text>
-            <text x="133" y="198" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#1e1e1e">You + agy</text>
-            <text x="133" y="234" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="18" fill="#4b5563">Command Agent</text>
-            <text x="133" y="268" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" fill="#1a73e8">Dispatch &amp; Approve</text>
+            <!-- Human + Command Space (Tabs) -->
+            <rect x="44" y="106" width="234" height="202" rx="18" fill="#eef4ff" stroke="#4285f4" stroke-width="2.5" />
+            <text x="161" y="150" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">SPACE: COMMAND</text>
+            <text x="161" y="194" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="26" font-weight="700" fill="#1e1e1e">Tabs + agy</text>
+            <text x="161" y="228" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="17" fill="#4b5563">Tab 1: main-tasks</text>
+            <text x="161" y="254" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="16" fill="#6b7280">Tab 2: ui-polish …</text>
+            <text x="161" y="286" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" fill="#1a73e8">Never edits repo directly</text>
 
-            <!-- Arrow Tab 1 -> 3 Worktrees -->
-            <line x1="250" y1="207" x2="348" y2="207" stroke="#1a73e8" stroke-width="3.5" marker-end="url(#arr-blue)" />
-            <text x="299" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">1. Spawn</text>
+            <!-- Arrow Command Space -> Repo Space Worktrees -->
+            <line x1="278" y1="207" x2="348" y2="207" stroke="#1a73e8" stroke-width="3.5" marker-end="url(#arr-blue)" />
+            <text x="313" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#1a73e8">1. Spawn</text>
 
-            <!-- 3 Parallel Worktrees Stack -->
-            <rect x="356" y="76" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
-            <rect x="650" y="90" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
-            <text x="704" y="108" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
-            <text x="376" y="110" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T1 · feat/t1-sessions</text>
-            <text x="376" y="140" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 1 → sessions.js</text>
+            <!-- 3 Parallel Worktrees under Repo Space (each has Builder + Reviewer) -->
+            <rect x="356" y="76" width="468" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="698" y="90" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="752" y="108" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="110" font-family="Google Sans, sans-serif" font-size="21" font-weight="700" fill="#1e1e1e">[t1-sessions] · sessions.js</text>
+            <text x="376" y="140" font-family="Roboto Mono, monospace" font-size="14" fill="#4b5563">t1-builder  |  t1-reviewer</text>
 
-            <rect x="356" y="172" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
-            <rect x="650" y="186" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
-            <text x="704" y="204" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
-            <text x="376" y="206" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T2 · feat/t2-filters</text>
-            <text x="376" y="236" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 2 → filters.js</text>
+            <rect x="356" y="172" width="468" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="698" y="186" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="752" y="204" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="206" font-family="Google Sans, sans-serif" font-size="21" font-weight="700" fill="#1e1e1e">[t2-filters] · filters.js</text>
+            <text x="376" y="236" font-family="Roboto Mono, monospace" font-size="14" fill="#4b5563">t2-builder  |  t2-reviewer</text>
 
-            <rect x="356" y="268" width="420" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
-            <rect x="650" y="282" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
-            <text x="704" y="300" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
-            <text x="376" y="302" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">T3 · feat/t3-bookmarks</text>
-            <text x="376" y="332" font-family="Roboto Mono, monospace" font-size="15" fill="#4b5563">Worktree 3 → bookmarks.js</text>
+            <rect x="356" y="268" width="468" height="82" rx="14" fill="#ffffff" stroke="#4285f4" stroke-width="2.2" />
+            <rect x="698" y="282" width="108" height="26" rx="13" fill="#eef4ff" stroke="#bfd6ff" />
+            <text x="752" y="300" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">working</text>
+            <text x="376" y="302" font-family="Google Sans, sans-serif" font-size="21" font-weight="700" fill="#1e1e1e">[t3-bookmarks] · bookmarks.js</text>
+            <text x="376" y="332" font-family="Roboto Mono, monospace" font-size="14" fill="#4b5563">t3-builder  |  t3-reviewer</text>
 
-            <!-- Arrow Worktrees -> Reviewer + Board -->
-            <line x1="776" y1="213" x2="914" y2="213" stroke="#137333" stroke-width="3.5" marker-end="url(#arr-green)" />
-            <rect x="786" y="162" width="118" height="38" rx="10" fill="#eaf6ee" stroke="#b7e1c4" />
-            <text x="845" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#137333">2. Review</text>
+            <!-- Arrow Worktrees -> Local Board + Human Gate -->
+            <line x1="824" y1="213" x2="942" y2="213" stroke="#137333" stroke-width="3.5" marker-end="url(#arr-green)" />
+            <rect x="832" y="162" width="102" height="38" rx="10" fill="#eaf6ee" stroke="#b7e1c4" />
+            <text x="883" y="186" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#137333">2. PASS</text>
 
-            <!-- Reviewer + Local Board Node -->
-            <rect x="922" y="96" width="444" height="234" rx="18" fill="#ffffff" stroke="#fbbc04" stroke-width="2.5" />
-            <rect x="946" y="118" width="116" height="30" rx="15" fill="#fff8e1" stroke="#f6d57a" />
-            <text x="1004" y="138" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#9a5500">blocked</text>
-            <text x="946" y="186" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#1e1e1e">Reviewer + board.html</text>
-            <text x="946" y="224" font-family="Google Sans, sans-serif" font-size="19" fill="#4b5563">Checks all 3 local diffs (no GitHub)</text>
-            <text x="946" y="256" font-family="Roboto Mono, monospace" font-size="15" fill="#6b7280">Updates board.json → PASS / NEEDS FIXES</text>
-            <text x="946" y="288" font-family="Roboto Mono, monospace" font-size="15" fill="#9a5500">Pauses for human merge approval</text>
+            <!-- Local PR Board + Human Gate -->
+            <rect x="950" y="96" width="416" height="234" rx="18" fill="#ffffff" stroke="#fbbc04" stroke-width="2.5" />
+            <rect x="974" y="118" width="150" height="30" rx="15" fill="#fff8e1" stroke="#f6d57a" />
+            <text x="1049" y="138" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="14" font-weight="700" fill="#9a5500">human gate</text>
+            <text x="974" y="186" font-family="Google Sans, sans-serif" font-size="26" font-weight="700" fill="#1e1e1e">reviews/ + board.html</text>
+            <text x="974" y="224" font-family="Google Sans, sans-serif" font-size="18" fill="#4b5563">Per-task verdicts (no GitHub)</text>
+            <text x="974" y="256" font-family="Roboto Mono, monospace" font-size="14" fill="#6b7280">board.json → ready_for_approval</text>
+            <text x="974" y="288" font-family="Roboto Mono, monospace" font-size="14" fill="#9a5500">Pauses for your merge approval</text>
 
             <!-- Return arrow Reviewer -> Human -->
-            <path d="M 1144 330 L 1144 388 L 133 388 L 133 316" fill="none" stroke="#9a5500" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arr-amber)" />
+            <path d="M 1144 330 L 1144 388 L 161 388 L 161 316" fill="none" stroke="#9a5500" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arr-amber)" />
             <rect x="492" y="366" width="388" height="36" rx="18" fill="#fff8e1" stroke="#f6d57a" />
             <text x="686" y="389" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="15" font-weight="700" fill="#9a5500">3. You approve → git merge --no-ff → main</text>
           </svg>
@@ -1117,9 +1118,9 @@
           <h2 class="big-statement">Let your first agent set up Herdr,<br />then run 3 worktrees in parallel</h2>
           <div class="grid-2" style="margin-top:6px;">
             <div class="card white">
-              <span class="card-tag" style="color:var(--blue)">Two-Tab Setup</span>
-              <h3>Tab 1: Command Agent · Tab 2: Herdr</h3>
-              <p>Install &amp; log into <code class="inline">agy</code> once. Paste prompts in Tab 1, watch panes &amp; worktrees light up in Tab 2.</p>
+              <span class="card-tag" style="color:var(--blue)">Inside Herdr Flow</span>
+              <h3>Bootstrap Once → Live Inside Herdr</h3>
+              <p>Run <code class="inline">agy</code> to set up Herdr, attach to <code class="inline">devfest26</code>, close Tab 1, and drive everything from your Command pane.</p>
             </div>
             <div class="card highlight-blue">
               <span class="card-tag" style="color:var(--blue)">Zero GitHub Required</span>
@@ -1152,21 +1153,21 @@
           </div>
 
           <ul class="step-bullets">
-            <li><span class="num">1</span> Open <strong>Terminal Tab 1</strong>, confirm <code class="inline">agy login</code> (venue GCP credits ready), and run <code class="inline">agy</code>.</li>
+            <li><span class="num">1</span> Open your terminal, run <code class="inline">mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop &amp;&amp; agy</code> (venue GCP credits ready).</li>
             <li><span class="num">2</span> Copy the <strong>Step 1 Bootstrap Prompt</strong> from the docs and paste it into <code class="inline">agy</code>.</li>
             <li><span class="num">3</span> Approve its commands—watch it install <code class="inline">herdr</code>, run <code class="inline">git init -b main</code>, write <code class="inline">board.html</code>, and boot <code class="inline">devfest26</code>.</li>
           </ul>
 
           <div class="see-box">
             <span class="see-label">What You Should See</span>
-            <p>A clean setup summary (versions, commit hash, workspace + 2 panes) ending with: <code class="inline">herdr session attach devfest26</code>.</p>
+            <p>Setup summary with Spaces <code class="inline">command</code> + <code class="inline">session-tracker</code> ready, ending with: <code class="inline">herdr session attach devfest26</code>.</p>
           </div>
         </div>
         <div class="chrome-bottom"><span>Hands-On Step 1 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 12: STEP 2 — OPEN DEVFEST26 IN TAB 2 -->
-      <section class="slide" data-title="Step 2: Open devfest26" data-section="06-hands-on" data-timer="300">
+      <!-- SLIDE 12: STEP 2 — ENTER HERDR & LAUNCH COMMAND PANE -->
+      <section class="slide" data-title="Step 2: Enter Herdr" data-section="06-hands-on" data-timer="300">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / hands-on / step-02</span>
           <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
@@ -1175,7 +1176,7 @@
           <div class="step-top">
             <div>
               <span class="kicker">Hands-On · Step 2 of 7</span>
-              <h2 class="slide-title">Open your Control Room in Terminal Tab 2</h2>
+              <h2 class="slide-title">Enter Herdr, close Tab 1 &amp; launch Command pane</h2>
             </div>
             <div class="timer-widget" data-timer-box>
               <span class="timer-display">05:00</span>
@@ -1185,17 +1186,17 @@
             </div>
           </div>
 
-          <div class="cmd-box"><span class="hl">herdr session attach devfest26</span>   <span class="dim"># Terminal Tab 2</span>
-python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim"># Optional: localhost:8080/board.html</span></div>
+          <div class="cmd-box"><span class="hl">herdr session attach devfest26</span>   <span class="dim"># New terminal tab → then close Tab 1!</span>
+<span class="hl">agy</span>                              <span class="dim"># Run inside Herdr's command pane</span></div>
 
           <ul class="step-bullets">
-            <li><span class="num">Mouse</span> Click panes to focus · drag divider · right-click for menu</li>
-            <li><span class="num">Keys</span> <code class="inline">ctrl+b</code> then <code class="inline">?</code> for help · <code class="inline">ctrl+b</code> then <code class="inline">q</code> to detach later</li>
+            <li><span class="num">1</span> Open a new tab, attach to <code class="inline">devfest26</code>, and <strong>close your first bootstrap tab</strong>.</li>
+            <li><span class="num">2</span> Type <code class="inline">agy</code> inside Space <code class="inline">command</code> (Tab <code class="inline">main-tasks</code>)—open extra tabs anytime for separate parallel streams!</li>
           </ul>
 
           <div class="see-box">
             <span class="see-label">What You Should See</span>
-            <p>Your AI-created <code class="inline">devfest26</code> workspace with 2 side-by-side panes live in Tab 2—plus 3 queued tickets on <code class="inline">board.html</code>.</p>
+            <p>One Herdr TUI window with Spaces <code class="inline">command</code> + <code class="inline">session-tracker</code> in the sidebar and <code class="inline">agy</code> ready in Tab <code class="inline">main-tasks</code>.</p>
           </div>
         </div>
         <div class="chrome-bottom"><span>Hands-On Step 2 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
@@ -1211,7 +1212,7 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           <div class="step-top">
             <div>
               <span class="kicker">Hands-On · Step 3 of 7</span>
-              <h2 class="slide-title">Spawn Builder &amp; Reviewer from Tab 1</h2>
+              <h2 class="slide-title">Spawn first task worktree (<code class="inline">t0-builder</code> + <code class="inline">t0-reviewer</code>)</h2>
             </div>
             <div class="timer-widget" data-timer-box>
               <span class="timer-display">06:00</span>
@@ -1222,14 +1223,14 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           </div>
 
           <ul class="step-bullets">
-            <li><span class="num">1</span> Copy the <strong>Step 3 Spawn Prompt</strong> from the docs into your <strong>Command Agent (Tab 1)</strong>.</li>
-            <li><span class="num">2</span> Under the hood it runs <code class="inline">herdr --session devfest26 agent start builder/reviewer --kind agy</code> and briefs them on <code class="inline">roles/</code>.</li>
-            <li><span class="num">3</span> Watch <strong>Tab 2</strong>—both empty panes launch <code class="inline">agy</code> automatically!</li>
+            <li><span class="num">1</span> Paste the <strong>Step 3 Prompt</strong> into Space <code class="inline">command</code> (Tab <code class="inline">main-tasks</code>).</li>
+            <li><span class="num">2</span> Command Agent creates worktree <code class="inline">[t0-hello]</code> nested under <code class="inline">session-tracker</code>, splits 2 panes, and starts <code class="inline">t0-builder</code> + <code class="inline">t0-reviewer</code>.</li>
+            <li><span class="num">3</span> Click <code class="inline">[t0-hello]</code> in the sidebar to inspect its dedicated 2-pane layout, then return to <code class="inline">command</code>.</li>
           </ul>
 
           <div class="see-box">
             <span class="see-label">What You Should See</span>
-            <p><code class="inline">builder</code> and <code class="inline">reviewer</code> live side by side in Tab 2, detected in Herdr's sidebar as <code class="inline">idle</code> or <code class="inline">done</code>.</p>
+            <p><code class="inline">[t0-hello]</code> nested under <code class="inline">session-tracker</code> with <code class="inline">t0-builder</code> (left) and <code class="inline">t0-reviewer</code> (right) side by side.</p>
           </div>
         </div>
         <div class="chrome-bottom"><span>Hands-On Step 3 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
@@ -1245,7 +1246,7 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           <div class="step-top">
             <div>
               <span class="kicker">Hands-On · Step 4 of 7</span>
-              <h2 class="slide-title">Test the socket handoff with a tiny task</h2>
+              <h2 class="slide-title">Test the socket handoff (blocked → approve → PASS)</h2>
             </div>
             <div class="timer-widget" data-timer-box>
               <span class="timer-display">06:00</span>
@@ -1256,14 +1257,14 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           </div>
 
           <ul class="step-bullets">
-            <li><span class="num">1</span> Paste the <strong>Step 4 Smoke Test</strong> prompt into <strong>Command Agent (Tab 1)</strong>.</li>
-            <li><span class="num">2</span> <code class="inline">builder</code> creates <code class="inline">hello.txt</code> and calls <code class="inline">herdr agent prompt reviewer "..." --wait</code>.</li>
-            <li><span class="num">3</span> Watch <strong>Reviewer</strong> wake up in Tab 2 with zero copy-paste, reply <strong>PASS</strong>, and clean up <code class="inline">hello.txt</code>.</li>
+            <li><span class="num">1</span> Paste the <strong>Step 4 Smoke Test</strong> into Space <code class="inline">command</code>.</li>
+            <li><span class="num">2</span> <code class="inline">t0-builder</code> writes <code class="inline">hello.txt</code> and flips <code class="inline">blocked</code> asking permission to prompt <code class="inline">t0-reviewer</code>—click &amp; press Enter!</li>
+            <li><span class="num">3</span> Watch <code class="inline">t0-reviewer</code> reply <strong>PASS</strong> with zero copy-paste, then Command Agent removes <code class="inline">[t0-hello]</code> cleanly.</li>
           </ul>
 
           <div class="see-box">
             <span class="see-label">What You Should See</span>
-            <p>End-to-end socket handoff confirmed (<code class="inline">PASS</code>) with <code class="inline">main</code> still spotless for our worktrees.</p>
+            <p>Real <code class="inline">blocked</code> approval + socket handoff confirmed (<code class="inline">PASS</code>) with <code class="inline">main</code> still spotless for worktrees.</p>
           </div>
         </div>
         <div class="chrome-bottom"><span>Hands-On Step 4 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
@@ -1290,27 +1291,27 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           </div>
 
           <p class="lead" style="max-width:none;">
-            Click <strong>Copy All 3 Tasks</strong> in Step 5 of the docs and paste into <strong>Tab 1</strong>. One ticket = one isolated Git worktree:
+            Click <strong>Copy All 3 Tasks</strong> in Step 5 and paste into Space <code class="inline">command</code>. Every task gets its own worktree + dedicated <code class="inline">builder</code> &amp; <code class="inline">reviewer</code>:
           </p>
 
           <div class="grid-3">
             <div class="card highlight-blue" style="padding:22px 26px;">
-              <span class="pill blue">T1 · feat/t1-sessions</span>
-              <p style="font-size:21px;">Edits <code class="inline">sessions.js</code>: 6 DevFest Bali talks + card renderer.</p>
+              <span class="pill blue">[t1-sessions]</span>
+              <p style="font-size:20px;"><code class="inline">t1-builder</code> + <code class="inline">t1-reviewer</code><br />Edits <code class="inline">sessions.js</code> (6 talks).</p>
             </div>
             <div class="card highlight-amber" style="padding:22px 26px;">
-              <span class="pill amber">T2 · feat/t2-filters</span>
-              <p style="font-size:21px;">Edits <code class="inline">filters.js</code>: track pills + live search + empty state.</p>
+              <span class="pill amber">[t2-filters]</span>
+              <p style="font-size:20px;"><code class="inline">t2-builder</code> + <code class="inline">t2-reviewer</code><br />Edits <code class="inline">filters.js</code> (pills + search).</p>
             </div>
             <div class="card highlight-green" style="padding:22px 26px;">
-              <span class="pill green">T3 · feat/t3-bookmarks</span>
-              <p style="font-size:21px;">Edits <code class="inline">bookmarks.js</code>: saved talks, counter &amp; notes.</p>
+              <span class="pill green">[t3-bookmarks]</span>
+              <p style="font-size:20px;"><code class="inline">t3-builder</code> + <code class="inline">t3-reviewer</code><br />Edits <code class="inline">bookmarks.js</code> (saved + notes).</p>
             </div>
           </div>
 
           <div class="see-box">
             <span class="see-label">What You Should See</span>
-            <p>3 worktree workspaces running concurrently in Tab 2 (<code class="inline">working</code> / <code class="inline">blocked</code> / <code class="inline">done</code>) and moving live on <code class="inline">localhost:8080/board.html</code> to <strong>Ready for Approval</strong>.</p>
+            <p>3 nested worktrees under <code class="inline">session-tracker</code> running 6 per-task agents concurrently (<code class="inline">working</code> → <code class="inline">done</code>) and updating <code class="inline">board.html</code> to <strong>Ready for Approval</strong>.</p>
           </div>
         </div>
         <div class="chrome-bottom"><span>Hands-On Step 5 of 7 · Press T to toggle timer</span><span class="slide-num"></span></div>
@@ -1337,8 +1338,8 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           </div>
 
           <ul class="step-bullets">
-            <li><span class="num">1</span> Inspect Reviewer's <strong>PASS / NEEDS FIXES</strong> verdicts on <code class="inline">localhost:8080/board.html</code> (or <code class="inline">BOARD.md</code>).</li>
-            <li><span class="num">2</span> Paste the <strong>Step 6 Approve &amp; Finalize</strong> prompt into Tab 1 → merges <code class="inline">T1</code>, <code class="inline">T2</code>, <code class="inline">T3</code> into <code class="inline">main</code> and removes the worktrees.</li>
+            <li><span class="num">1</span> Inspect Reviewer's <strong>PASS / NEEDS FIXES</strong> verdicts on <code class="inline">localhost:8080/board.html</code> (or <code class="inline">reviews/</code>).</li>
+            <li><span class="num">2</span> Paste the <strong>Step 6 Approve &amp; Finalize</strong> prompt into your <strong>Command pane</strong> → merges <code class="inline">T1</code>, <code class="inline">T2</code>, <code class="inline">T3</code> into <code class="inline">main</code> and removes the worktrees.</li>
             <li><span class="num">3</span> Refresh <code class="inline">http://localhost:8080/index.html</code> (or Cloud Shell Web Preview on port 8080).</li>
           </ul>
 
@@ -1371,7 +1372,7 @@ python3 -m http.server 8080 --directory ~/devfest-workshop   <span class="dim">#
           </div>
 
           <ul class="step-bullets">
-            <li><span class="num">1</span> In <strong>Terminal Tab 2</strong>, detach from Herdr: press <code class="inline">ctrl+b</code>, release, then press <code class="inline">q</code>.</li>
+            <li><span class="num">1</span> Inside Herdr TUI, detach cleanly: press <code class="inline">ctrl+b</code>, release, then press <code class="inline">q</code>.</li>
             <li><span class="num">2</span> Open a fresh terminal tab and run:</li>
           </ul>
 

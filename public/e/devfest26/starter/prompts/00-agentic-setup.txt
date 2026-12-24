@@ -1,54 +1,58 @@
-You are my **Command Agent** setting up my DevFest Bali 2026 Herdr workshop environment from scratch.
-You are intentionally running OUTSIDE Herdr right now to bootstrap an isolated named Herdr session called `devfest26`. Always pass `--session devfest26` when controlling that session.
+You are my bootstrap agent setting up my DevFest Bali 2026 Herdr workshop environment from scratch.
+You are running outside Herdr right now to prepare a named persistent Herdr session called `devfest26`. Always pass `--session devfest26` when configuring that session from outside.
 
-Run these checks and setup steps in order (be idempotent — skip installing anything already present):
+We use a Command Center + Repo Space topology:
+- Root (`~/devfest-workshop`) = Workspace 1: `command` (where Command Agent tabs live; never edits repo files directly)
+- Repo (`~/devfest-workshop/session-tracker`) = Workspace 2: `session-tracker` (Git repo; every task's linked worktree nests right under this space in Herdr's sidebar)
+
+Run these steps in order (skip installing anything already present):
 
 1. **Check PATH & Antigravity CLI (`agy`):**
    - Ensure `$HOME/.local/bin` is on `PATH`.
    - Run `agy --version` and `agy login --status`. If not signed in, stop and tell me to run `agy login` (or `agy login --no-browser`).
 
 2. **Check or Install Herdr TUI (`herdr`):**
-   - Check `command -v herdr`.
-   - If missing, install it with: `curl -fsSL https://herdr.dev/install.sh | sh`
+   - Check `command -v herdr`. If missing, install it: `curl -fsSL https://herdr.dev/install.sh | sh`
    - Verify `herdr --version`.
-   - Install and verify the Antigravity CLI integration:
+   - Install and verify the Antigravity CLI integration hook:
      `herdr integration install antigravity-cli`
      `herdr integration status`
 
-3. **Initialize Local Git Workshop Repo (`~/devfest-workshop` — No GitHub Needed):**
-   - Create `~/devfest-workshop` and `~/devfest-workshop/roles` and `~/devfest-workshop/reviews`.
-   - If `~/devfest-workshop/.git` does not exist, initialize a local Git repo on branch `main`:
+3. **Create Command Center Root (`~/devfest-workshop`) & Local Git Repo (`~/devfest-workshop/session-tracker` — No GitHub Needed):**
+   - Create `~/devfest-workshop/roles` and `~/devfest-workshop/session-tracker/reviews`.
+   - Write `~/devfest-workshop/roles/builder.md` (per-task worktree worker rules: plain HTML/CSS/JS, zero external deps, light theme, edit ONLY assigned ticket file inside your worktree, run `node --check`, commit on your worktree branch, never merge to `main`) and `~/devfest-workshop/roles/reviewer.md` (per-task worktree reviewer rules: inspect `git diff main` in your worktree against `app.js`, run `node --check`, write concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES`, never edit code or merge into `main`).
+   - Inside `~/devfest-workshop/session-tracker`, if `.git` does not exist:
      `git init -b main`
      `git config user.name "DevFest Attendee"`
      `git config user.email "attendee@devfest.local"`
-   - Create `roles/builder.md` (worktree builder rules: plain HTML/CSS/JS, only edit assigned ticket files, commit on branch, never merge to main, hand off via `herdr agent prompt reviewer "..." --wait`) and `roles/reviewer.md` (quality gate rules: check diff & requirements, report PASS or NEEDS FIXES, pause for human approval before merge).
-   - Create the clean modular app skeleton on `main` (so 3 parallel worktrees can build features in separate files with zero merge conflicts):
-     - `index.html`: Clean light-theme shell for **"DevFest Bali 2026 — Session Tracker"** with containers `#filters-bar`, `#stats-bar`, `#sessions-grid`, and `<script>` tags loading `./sessions.js`, `./filters.js`, `./bookmarks.js`, and `./app.js` (zero external CDN links).
-     - `style.css`: Clean, bright white light-theme stylesheet (white background `#ffffff`, subtle cards `#f8f9fa`, borders `#dde3ea`, dark ink `#1e1e1e`, Google/DevFest accent colors `#4285f4`, `#ea4335`, `#fbbc04`, `#34a853`).
-     - `sessions.js`, `filters.js`, `bookmarks.js`: Minimal placeholder module stubs exposing `window.DevFestSessions`, `window.DevFestFilters`, and `window.DevFestBookmarks`.
-     - `app.js`: Lightweight coordinator that connects the 3 modules and re-renders cleanly whenever any module is implemented.
-     - `board.json`: Initial local PR/Ticket board JSON with 3 tickets (`T1`, `T2`, `T3`) all set to status `"queued"`, branch names (`feat/t1-sessions`, `feat/t2-filters`, `feat/t3-bookmarks`), target files, and empty review verdicts.
-     - `board.html`: Clean, zero-dependency, light-theme **Local Ticket & PR Board** page that polls `./board.json` every 2 seconds and displays 4 columns (`Queued`, `In Worktree`, `Ready for Approval`, `Merged`), showing branch, target file, diff summary, and Reviewer verdict for each ticket.
-     - `BOARD.md`: Plain Markdown mirror of the ticket board for quick terminal viewing.
-   - Make an initial commit on `main` if there are no commits yet (`git add -A && git commit -m "chore: initial workshop skeleton and local board"`).
+   - Create the clean modular light-theme skeleton on `main` inside `~/devfest-workshop/session-tracker`:
+     - `index.html`: Light-theme shell for **"DevFest Bali 2026 — Session Tracker"** with `#filters-bar`, `#stats-bar`, `#sessions-grid`, link to `./board.html`, loading `./sessions.js`, `./filters.js`, `./bookmarks.js`, and `./app.js` (zero external CDNs).
+     - `style.css`: Clean white theme (`#ffffff` bg, `#f8f9fa` cards, `#dde3ea` borders, `#1e1e1e` ink, Google/DevFest accents `#4285f4`, `#ea4335`, `#fbbc04`, `#34a853`).
+     - `sessions.js`: Stub exposing `window.DevFestSessions = { list() { return []; }, renderCard() { return ""; } }`.
+     - `filters.js`: Stub exposing `window.DevFestFilters = { applyFilters(s) { return s; }, renderControls() {}, renderEmptyState() { return ""; } }`.
+     - `bookmarks.js`: Stub exposing `window.DevFestBookmarks = { isBookmarked() { return false; }, toggleBookmark() { return false; }, getNote() { return ""; }, setNote() {}, count() { return 0; }, bindCardEvents() {} }`.
+     - `app.js`: Coordinator connecting `window.DevFestSessions`, `window.DevFestFilters`, and `window.DevFestBookmarks`.
+     - `board.json`: Local PR/ticket board JSON with `T1` (`feat/t1-sessions`, `sessions.js`), `T2` (`feat/t2-filters`, `filters.js`), `T3` (`feat/t3-bookmarks`, `bookmarks.js`), all status `"queued"`.
+     - `board.html`: Zero-dependency light-theme Kanban/PR board polling `./board.json` every 2s across 4 columns (`queued`, `in_worktree`, `ready_for_approval`, `merged`), linking to `./index.html`.
+     - `BOARD.md`: Plain Markdown mirror of the 3 tickets.
+   - Make an initial commit on `main` if no commits exist yet (`git add -A && git commit -m "chore: initial session-tracker skeleton and local board"`).
 
-4. **Start Headless Herdr Session `devfest26` & Build Layout:**
-   - Check `herdr session list --json`. If `devfest26` is not running, start it headless in the background:
-     `nohup herdr --session devfest26 server >/tmp/herdr-devfest26.log 2>&1 </dev/null &`
-   - Wait until `herdr --session devfest26 workspace list` succeeds.
-   - If workspace `devfest26` does not exist yet, create it:
-     `herdr --session devfest26 workspace create --cwd "$HOME/devfest-workshop" --label devfest26`
-     Parse the returned `workspace_id` and `root_pane.pane_id` from JSON.
-   - If that workspace only has 1 pane, split it right so there are 2 side-by-side panes (left for Builder/Monitor, right for Reviewer):
-     `herdr --session devfest26 pane split <ROOT_PANE_ID> --direction right --cwd "$HOME/devfest-workshop"`
-   - Leave the panes at clean shell prompts for now (we will spawn agents in Step 3 so I can watch them boot live).
+4. **Start Detached Headless Herdr Session `devfest26` with 2 Spaces (`command` + `session-tracker`):**
+   - Check `herdr session list --json`. If `devfest26` is not running, start it in a detached OS session so it stays alive after this command exits:
+     `python3 -c 'import subprocess; subprocess.Popen(["herdr", "--session", "devfest26", "server"], stdin=subprocess.DEVNULL, stdout=open("/tmp/herdr-devfest26.log", "wb"), stderr=subprocess.STDOUT, start_new_session=True)'`
+   - Wait 1 second and confirm `herdr --session devfest26 workspace list` succeeds.
+   - Create **Space 1 (`command`)** at `~/devfest-workshop` and rename its Tab 1 to `main-tasks`:
+     `herdr --session devfest26 workspace create --cwd "$HOME/devfest-workshop" --label command`
+     `herdr --session devfest26 tab rename <CMD_TAB_ID> main-tasks`
+   - Create **Space 2 (`session-tracker`)** at `~/devfest-workshop/session-tracker` (`--no-focus` so `command` stays focused):
+     `herdr --session devfest26 workspace create --cwd "$HOME/devfest-workshop/session-tracker" --label session-tracker --no-focus`
+   - Leave `command` Tab 1 at a clean shell prompt.
 
 5. **Print a Clean Setup Summary:**
-   - Versions: `agy`, `herdr`, and integration status
-   - Local repo path, initial `main` commit hash, and created files
-   - Herdr session (`devfest26`), workspace ID, and pane IDs
-   - Exact command for me to run in a **second terminal tab** to open the Control Room:
-     `herdr session attach devfest26`
-   - Exact command to preview the local board & app in my browser:
-     `python3 -m http.server 8080 --directory ~/devfest-workshop`
-     (Board: `http://localhost:8080/board.html` · App: `http://localhost:8080/index.html`)
+   - CLI versions (`agy`, `herdr`, and `antigravity-cli` integration status)
+   - Paths: Command Center (`~/devfest-workshop`) and Git repo (`~/devfest-workshop/session-tracker`, initial commit hash)
+   - Herdr Spaces created: `command` (Tab `main-tasks`) and `session-tracker`
+   - Next step for me:
+     1) Open a new terminal tab and run: `herdr session attach devfest26`
+     2) Close this first terminal tab
+     3) Inside Herdr's `command` space (`main-tasks` tab), type `agy` to launch my Command Agent
