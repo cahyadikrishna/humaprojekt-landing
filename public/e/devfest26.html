@@ -450,6 +450,47 @@
       line-height: 1.5;
     }
 
+    /* Shell Switcher Tabs (macOS/Linux vs Windows PowerShell) */
+    .shell-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: fit-content;
+    }
+    .shell-tab {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .shell-tab:hover { color: var(--text); background: var(--bg); }
+    .shell-tab.active {
+      background: var(--bg);
+      border-color: var(--blue-bright);
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.10);
+    }
+    [data-shell-panel] { display: none; }
+    [data-shell-panel].visible { display: flex; flex-direction: column; gap: 10px; }
+
+    .screenshot-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .screenshot-pair { grid-template-columns: 1fr; }
+    }
+
     ol.steps-list, ul.clean-list { padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
 
     /* Parallel Ticket Plan Cards */
@@ -639,7 +680,7 @@
         <img src="/e/devfest26/assets/devfest_logo_light.png" alt="DevFest Bali 2026" />
         <div class="brand-meta">
           <span class="brand-title">Herding AI Agents — Attendee Guide</span>
-          <span class="brand-sub">DevFest Bali 2026 · 90-Min Hands-On Workshop</span>
+          <span class="brand-sub">DevFest Bali 2026 · 60-Min Hands-On Workshop</span>
         </div>
       </div>
 
@@ -661,6 +702,7 @@
         <div class="toc-label">Workshop Map</div>
         <ul class="toc-list" id="toc-list">
           <li><a href="#setup">Pre-Event Setup</a></li>
+          <li><a href="#gcp-credits">GCP Event Credits</a></li>
           <li><a href="#cheat-sheet">How It Works &amp; Keys</a></li>
           <li><a href="#step-1" data-toc-step="1"><span>1. Bootstrap Setup</span><span class="toc-dot"></span></a></li>
           <li><a href="#step-2" data-toc-step="2"><span>2. Enter Herdr</span><span class="toc-dot"></span></a></li>
@@ -670,7 +712,7 @@
           <li><a href="#step-6" data-toc-step="6"><span>6. Approve &amp; Merge</span><span class="toc-dot"></span></a></li>
           <li><a href="#step-7" data-toc-step="7"><span>7. Detach &amp; Reattach</span><span class="toc-dot"></span></a></li>
           <li><a href="#stretch">Stretch Goals</a></li>
-          <li><a href="#remote-demo">Remote / VPS Demo</a></li>
+          <li><a href="#remote-access">Remote / VPS Setup</a></li>
           <li><a href="#troubleshooting">Troubleshooting</a></li>
         </ul>
       </nav>
@@ -718,9 +760,10 @@
         </div>
 
         <div class="callout callout-info">
-          <div class="callout-title">Before the Session · GCP Credits Note</div>
+          <div class="callout-title">At DevFest Bali · Event GCP Credits</div>
           <div>
-            You only need to install <strong>Antigravity CLI (<code>agy</code>)</strong> and sign in with your personal Google account before the session. <strong>GCP credits will be provided at the venue on DevFest day</strong>—no paid billing setup needed ahead of time.
+            <strong>Option A (Venue GCP Credits — Recommended today):</strong> Install <code>agy</code> below, then follow <a href="#gcp-credits"><strong>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</strong></a> right underneath (uses an API key—no browser login needed!).<br />
+            <strong>Option B (Personal Account):</strong> Run <code>agy login</code> directly.
           </div>
         </div>
 
@@ -728,75 +771,53 @@
         <div class="os-picker" role="tablist" aria-label="Operating system">
           <button type="button" class="os-btn active" data-os="macos" role="tab" aria-selected="true">
             macOS
-            <span>Herdr TUI (main path)</span>
+            <span>Herdr TUI</span>
           </button>
           <button type="button" class="os-btn" data-os="linux" role="tab" aria-selected="false">
             Linux
-            <span>Herdr TUI (main path)</span>
+            <span>Herdr TUI</span>
           </button>
           <button type="button" class="os-btn" data-os="wsl" role="tab" aria-selected="false">
             Windows (WSL)
-            <span>Herdr TUI (main path)</span>
+            <span>Herdr TUI</span>
           </button>
-          <button type="button" class="os-btn" data-os="cloudshell" role="tab" aria-selected="false">
-            Windows (No WSL)
-            <span>Google Cloud Shell</span>
-          </button>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">On Windows Without WSL?</div>
+          <div>
+            <strong>Apologies!</strong> Because this is a time-limited workshop, we aren't able to cover every OS setup today (Herdr TUI requires macOS, Linux, or Windows WSL). You are still very welcome to watch the live walkthrough on screen, follow the concepts, and ask any questions anytime—and you can run this exact guide later once WSL is installed.
+          </div>
         </div>
 
         <!-- AGENTIC PRE-REQ (ONLY AGY!) -->
         <div data-mode-panel="agentic" class="visible">
-          <p class="lead">Open your terminal, install &amp; sign in to <code>agy</code>, create your workshop folder, and start <code>agy</code> inside it (approve the folder trust prompt when asked):</p>
+          <p class="lead">Open your terminal, install <code>agy</code>, and create your workshop folder (then continue right below to configure your <strong>Event GCP Credits</strong> API key &amp; launch <code>agy</code>):</p>
 
           <div data-os-panel="macos" class="visible">
             <div class="code-block">
-              <div class="code-head"><span>macOS · Install agy, Login &amp; Open Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
+              <div class="code-head"><span>macOS · Install agy &amp; Create Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
               <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login
-mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
-agy</code></pre>
+mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop</code></pre>
             </div>
           </div>
 
           <div data-os-panel="linux">
             <div class="code-block">
-              <div class="code-head"><span>Linux · Install agy, Login &amp; Open Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
+              <div class="code-head"><span>Linux · Install agy &amp; Create Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
               <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login
-mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
-agy</code></pre>
-            </div>
-            <div class="callout callout-info">
-              <div class="callout-title">Headless Linux?</div>
-              <div>If a browser does not open automatically, run <code>agy login --no-browser</code> and paste the authorization code back into your terminal.</div>
+mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop</code></pre>
             </div>
           </div>
 
           <div data-os-panel="wsl">
             <div class="code-block">
-              <div class="code-head"><span>Windows WSL (Ubuntu/Debian) · Install agy, Login &amp; Open Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
+              <div class="code-head"><span>Windows WSL (Ubuntu/Debian) · Install agy &amp; Open Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
               <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login --no-browser
-mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
-agy</code></pre>
-            </div>
-          </div>
-
-          <div data-os-panel="cloudshell">
-            <div class="callout callout-warn">
-              <div class="callout-title">Fallback Path · Google Cloud Shell [VERIFY]</div>
-              <div>No WSL installed? Open <a href="https://shell.cloud.google.com/" target="_blank" rel="noopener">shell.cloud.google.com</a> in your browser and run the commands below. <em>([VERIFY]: Confirm live Cloud Shell PTY &amp; Herdr key behavior before workshop day.)</em></div>
-            </div>
-            <div class="code-block">
-              <div class="code-head"><span>Google Cloud Shell · Install agy, Login &amp; Open Workshop Folder</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
-export PATH="$HOME/.local/bin:$PATH"
-agy login --no-browser
-mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
-agy</code></pre>
+mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop</code></pre>
             </div>
           </div>
         </div>
@@ -811,7 +832,6 @@ agy</code></pre>
               <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login
 herdr integration install antigravity-cli</code></pre>
             </div>
           </div>
@@ -822,7 +842,6 @@ herdr integration install antigravity-cli</code></pre>
               <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login
 herdr integration install antigravity-cli</code></pre>
             </div>
           </div>
@@ -833,20 +852,150 @@ herdr integration install antigravity-cli</code></pre>
               <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
-agy login --no-browser
 herdr integration install antigravity-cli</code></pre>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div data-os-panel="cloudshell">
-            <div class="code-block">
-              <div class="code-head"><span>Google Cloud Shell · Install Herdr TUI + Antigravity CLI</span><button type="button" class="copy-btn">Copy</button></div>
-              <pre><code>curl -fsSL https://herdr.dev/install.sh | sh
-curl -fsSL https://antigravity.google/cli/install.sh | bash
-export PATH="$HOME/.local/bin:$PATH"
-agy login --no-browser
-herdr integration install antigravity-cli</code></pre>
-            </div>
+      <!-- GCP EVENT CREDITS SETUP GUIDE -->
+      <section class="card" id="gcp-credits">
+        <div>
+          <div class="step-kicker">Venue Credits · Manual Setup (~5 min)</div>
+          <h2>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</h2>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">Note</div>
+          <div>
+            This method uses a <strong>Gemini API Key</strong> linked to your DevFest Bali 2026 event-credit GCP project. It does not change your existing <code>gcloud</code> default project or require browser login.
+          </div>
+        </div>
+
+        <div class="shell-tabs" role="tablist" aria-label="Shell platform for GCP credit commands">
+          <button type="button" class="shell-tab active" data-shell="unix" role="tab" aria-selected="true">macOS / Linux / WSL</button>
+          <button type="button" class="shell-tab" data-shell="win" role="tab" aria-selected="false">Windows (PowerShell)</button>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">Windows WSL Users</div>
+          <div>Run Steps 3 &amp; 4 inside your <strong>WSL Ubuntu terminal</strong> using the <strong>macOS / Linux / WSL</strong> tab so Herdr TUI and <code>agy</code> share the same <code>settings.json</code> and <code>GEMINI_API_KEY</code>.</div>
+        </div>
+
+        <h3>1. Claim GCP Event Credits &amp; Confirm Your Project (Google Builders Hub)</h3>
+        <ul class="clean-list">
+          <li>Follow the <strong>Google Builders Hub</strong> event link shared by GDG Bali to claim your DevFest Bali 2026 credit—Builders Hub automatically creates an event GCP project (e.g., <code>gdp-event-…</code>) with the temporary billing account attached.</li>
+          <li><strong>Already redeemed earlier (e.g., on your phone)?</strong> Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> and confirm you see <strong>GDP Event Credit: DevFest Bali 2026</strong> (Active) and your linked project.</li>
+          <li><em>Need to create a project manually?</em> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener"><code>console.cloud.google.com/projectcreate</code></a>, name it (e.g., <code>antigravity-event</code>), select the <strong>GDP Event Credit: DevFest Bali 2026</strong> billing account, and click <strong>Create</strong>.</li>
+        </ul>
+
+        <div class="screenshot-pair">
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/gcp-builders-hub.webp" alt="Google Builders Hub DevFest Bali 2026 confirmation screen showing the auto-created gdp-event Project ID and active event credit" width="2000" height="1261" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong>Google Builders Hub:</strong> Once redeemed, you'll see <em>"You're all set!"</em> with your auto-created <code>gdp-event-…</code> Project ID.
+            </figcaption>
+          </figure>
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/gcp-billing-account.webp" alt="Google Cloud Console Billing account management showing GDP Event Credit: DevFest Bali 2026 active" width="2000" height="455" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong>Already redeemed?</strong> Check <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> to verify <strong>GDP Event Credit: DevFest Bali 2026</strong> is Active.
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3>2. Generate a Gemini API Key</h3>
+        <ul class="clean-list">
+          <li>Go to Google AI Studio (<a href="https://aistudio.google.com" target="_blank" rel="noopener"><code>aistudio.google.com</code></a>).</li>
+          <li>Open <strong>Dashboard &gt; Projects &gt; Import projects</strong>, select your event GCP project from Step 1 (e.g., <code>gdp-event-…</code>), and click <strong>Import</strong>.</li>
+          <li>Go to <strong>API Keys &gt; Create API key</strong>, choose the imported project, and copy the key.</li>
+        </ul>
+
+        <div class="screenshot-pair">
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/gcp-gemini-api-keys.webp" alt="Google Cloud Console Access Gemini platform APIs page showing the Create API Key button" width="2000" height="1143" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong>GCP Console alternative:</strong> Under <em>Access Gemini platform APIs</em>, click <strong>+ Create API Key</strong>.
+            </figcaption>
+          </figure>
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/gcp-api-key-popup.webp" alt="API key popup dialog with redacted API key and Gemini API (AI Studio) restriction checkbox highlighted" width="1134" height="790" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong>Important if creating inside GCP Console:</strong> Copy your key, check <strong>Gemini API (AI Studio)</strong> under <em>Restrictions</em>, and click <strong>Apply</strong>.
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3>3. Configure Antigravity CLI (<code>agy</code>)</h3>
+        <p class="lead">Set <code>"modelProvider": "gemini"</code> in the CLI settings file (<code>~/.gemini/antigravity-cli/settings.json</code>).</p>
+
+        <div data-shell-panel="unix" class="visible">
+          <div class="code-block">
+            <div class="code-head"><span>macOS / Linux / WSL</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>mkdir -p ~/.gemini/antigravity-cli &amp;&amp; echo '{"modelProvider": "gemini"}' &gt; ~/.gemini/antigravity-cli/settings.json</code></pre>
+          </div>
+        </div>
+
+        <div data-shell-panel="win">
+          <div class="code-block">
+            <div class="code-head"><span>Windows (PowerShell)</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\antigravity-cli" | Out-Null; '{"modelProvider": "gemini"}' | Set-Content "$env:USERPROFILE\.gemini\antigravity-cli\settings.json"</code></pre>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">Existing Settings?</div>
+          <div>If you already have custom settings in <code>settings.json</code>, add <code>"modelProvider": "gemini"</code> inside the existing JSON object instead of overwriting the file.</div>
+        </div>
+
+        <h3>4. Export API Key and Launch <code>agy</code></h3>
+        <p class="lead">Run in the same terminal session (replace <code>YOUR_API_KEY</code> with the key from Step 2):</p>
+
+        <div data-shell-panel="unix" class="visible">
+          <div class="code-block">
+            <div class="code-head"><span>macOS / Linux / WSL · Export Key &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
+export GEMINI_API_KEY="YOUR_API_KEY"
+agy</code></pre>
+          </div>
+        </div>
+
+        <div data-shell-panel="win">
+          <div class="code-block">
+            <div class="code-head"><span>Windows (PowerShell) · Export Key &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>$env:GEMINI_API_KEY = "YOUR_API_KEY"
+agy</code></pre>
+          </div>
+        </div>
+
+        <div class="callout callout-see">
+          <div class="callout-title">Verification</div>
+          <div>
+            <code>agy</code> skips the login screen and shows <strong>"Gemini API key"</strong> in the top header. Because Step 1 starts Herdr from this same shell, every agent pane inside <code>devfest26</code> inherits <code>GEMINI_API_KEY</code> automatically!
+          </div>
+        </div>
+
+        <h3>Troubleshooting (GCP Event Credits)</h3>
+        <ul class="clean-list">
+          <li><strong>"GEMINI_API_KEY is not set":</strong> Export <code>GEMINI_API_KEY</code> in the current terminal (<code>agy</code> ignores <code>GOOGLE_API_KEY</code> and <code>.env</code> files).</li>
+          <li><strong>Immediate 401 error:</strong> Wait 1 minute for the new AI Studio key to activate, then retry.</li>
+          <li><strong>Still asks to sign in:</strong> Check that <code>settings.json</code> has <code>"modelProvider": "gemini"</code> in lowercase.</li>
+        </ul>
+
+        <h3>Revert to Normal Login (After the Event)</h3>
+        <p class="lead"><code>/logout</code> does not work in API key mode. Remove <code>"modelProvider"</code> from <code>settings.json</code> or delete the file, then restart <code>agy</code>.</p>
+
+        <div data-shell-panel="unix" class="visible">
+          <div class="code-block">
+            <div class="code-head"><span>macOS / Linux / WSL · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>rm ~/.gemini/antigravity-cli/settings.json</code></pre>
+          </div>
+        </div>
+
+        <div data-shell-panel="win">
+          <div class="code-block">
+            <div class="code-head"><span>Windows (PowerShell) · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>Remove-Item "$env:USERPROFILE\.gemini\antigravity-cli\settings.json"</code></pre>
           </div>
         </div>
       </section>
@@ -913,7 +1062,7 @@ herdr integration install antigravity-cli</code></pre>
       <!-- STEP 1: BOOTSTRAP SETUP -->
       <section class="card" id="step-1" data-step="1">
         <div>
-          <div class="step-kicker">Hands-On · Step 1 of 7 · ~7 min</div>
+          <div class="step-kicker">Hands-On · Step 1 of 7 · ~5 min</div>
           <h2>Bootstrap Herdr &amp; Local Git Repo</h2>
         </div>
 
@@ -936,7 +1085,8 @@ Run these steps in order (skip installing anything already present):
 
 1. Check PATH &amp; Antigravity CLI (`agy`):
    - Ensure `$HOME/.local/bin` is on `PATH`.
-   - Run `agy --version` and `agy login --status`. If not signed in, stop and tell me to run `agy login`.
+   - Run `agy --version`.
+   - Confirm auth is ready: if `GEMINI_API_KEY` is set (event GCP credit API key mode with `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`), proceed directly—do NOT run or require `agy login`! Otherwise verify `agy login --status` is signed in.
 
 2. Check or install Herdr TUI (`herdr`):
    - Check `command -v herdr`. If missing, run: `curl -fsSL https://herdr.dev/install.sh | sh`
@@ -1029,7 +1179,7 @@ git add -A &amp;&amp; git commit -m "chore: init workshop repo and roles"</code>
           <div class="stuck-body">
             <div><strong>Agent asks permission to run shell commands:</strong> Approve the commands—that's your first taste of human-in-the-loop control!</div>
             <div><strong><code>herdr: command not found</code> after install:</strong> Run (or tell the agent to run) <code>export PATH="$HOME/.local/bin:$PATH"</code>.</div>
-            <div><strong><code>agy login --status</code> says not signed in:</strong> Run <code>agy login</code> (or <code>agy login --no-browser</code> in WSL / Cloud Shell), then resume.</div>
+            <div><strong><code>agy</code> says not signed in / missing API key:</strong> Complete <a href="#gcp-credits">GCP Event Credits</a> above (export <code>GEMINI_API_KEY</code> + <code>modelProvider: "gemini"</code>), or run <code>agy login</code> (<code>agy login --no-browser</code> in WSL), then resume.</div>
           </div>
         </details>
 
@@ -1044,7 +1194,7 @@ git add -A &amp;&amp; git commit -m "chore: init workshop repo and roles"</code>
       <!-- STEP 2: ENTER HERDR & START COMMAND PANE -->
       <section class="card" id="step-2" data-step="2">
         <div>
-          <div class="step-kicker">Hands-On · Step 2 of 7 · ~5 min</div>
+          <div class="step-kicker">Hands-On · Step 2 of 7 · ~3 min</div>
           <h2>Enter Herdr (<code>devfest26</code>) &amp; Launch Your Command Pane</h2>
         </div>
 
@@ -1105,6 +1255,7 @@ herdr --session devfest26</code></pre>
           <summary>Stuck on Step 2?</summary>
           <div class="stuck-body">
             <div><strong><code>no herdr server is running</code> when attaching:</strong> Run <code>herdr session list</code>. If <code>devfest26</code> isn't running, just run <code>cd ~/devfest-workshop &amp;&amp; herdr --session devfest26</code> directly to start and attach in one command!</div>
+            <div><strong><code>agy</code> says <code>GEMINI_API_KEY is not set</code> inside Herdr:</strong> Run <code>export GEMINI_API_KEY="YOUR_API_KEY"</code> inside the pane (or before restarting <code>herdr</code>) and relaunch <code>agy</code>.</div>
             <div><strong><code>agy</code> asks "Do you trust this folder?" again:</strong> Press <code>Enter</code> on <em>Yes, I trust this folder</em>.</div>
           </div>
         </details>
@@ -1120,7 +1271,7 @@ herdr --session devfest26</code></pre>
       <!-- STEP 3: SPAWN FIRST TASK WORKTREE (t0-hello) -->
       <section class="card" id="step-3" data-step="3">
         <div>
-          <div class="step-kicker">Hands-On · Step 3 of 7 · ~6 min</div>
+          <div class="step-kicker">Hands-On · Step 3 of 7 · ~3 min</div>
           <h2>Spawn Your First Task Worktree (<code>t0-builder</code> + <code>t0-reviewer</code>)</h2>
         </div>
 
@@ -1195,7 +1346,7 @@ herdr agent start t0-reviewer --kind agy --pane &lt;WT_P2&gt;</code></pre>
       <!-- STEP 4: TINY HANDOFF -->
       <section class="card" id="step-4" data-step="4">
         <div>
-          <div class="step-kicker">Hands-On · Step 4 of 7 · ~6 min</div>
+          <div class="step-kicker">Hands-On · Step 4 of 7 · ~4 min</div>
           <h2>Test Per-Task Handoff (<code>t0-builder</code> → <code>t0-reviewer</code>) &amp; Clean Up</h2>
         </div>
 
@@ -1260,7 +1411,7 @@ herdr agent start t0-reviewer --kind agy --pane &lt;WT_P2&gt;</code></pre>
       <!-- STEP 5: 3 PARALLEL WORKTREE TICKETS -->
       <section class="card" id="step-5" data-step="5">
         <div>
-          <div class="step-kicker">Hands-On · Step 5 of 7 · ~15 min</div>
+          <div class="step-kicker">Hands-On · Step 5 of 7 · ~12 min</div>
           <h2>Run 3 Parallel Task Worktrees (Each with <code>builder</code> + <code>reviewer</code>)</h2>
         </div>
 
@@ -1390,7 +1541,7 @@ herdr worktree create --workspace &lt;REPO_WS&gt; --branch feat/t3-bookmarks --l
       <!-- STEP 6: HUMAN-IN-THE-LOOP APPROVE & FINALIZE -->
       <section class="card" id="step-6" data-step="6">
         <div>
-          <div class="step-kicker">Hands-On · Step 6 of 7 · ~7 min</div>
+          <div class="step-kicker">Hands-On · Step 6 of 7 · ~5 min</div>
           <h2>Human-in-the-Loop: Approve, Merge &amp; Preview</h2>
         </div>
 
@@ -1428,6 +1579,7 @@ git log --oneline --graph -n 8</code></pre>
         </div>
 
         <h3>Preview Both Your Local PR Board &amp; Merged App</h3>
+        <p class="lead">Open a fresh terminal tab (so your Herdr session stays untouched) and start the zero-install local server:</p>
         <div data-os-panel="macos" class="visible">
           <div class="code-block">
             <div class="code-head"><span>macOS · Start Local Server &amp; Open Browser</span><button type="button" class="copy-btn">Copy</button></div>
@@ -1452,14 +1604,6 @@ git log --oneline --graph -n 8</code></pre>
             <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop/session-tracker
 # Open http://localhost:8080/board.html and http://localhost:8080/index.html in Windows browser</code></pre>
           </div>
-        </div>
-
-        <div data-os-panel="cloudshell">
-          <div class="code-block">
-            <div class="code-head"><span>Cloud Shell · Serve on Port 8080 &amp; Click Web Preview</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>python3 -m http.server 8080 --directory ~/devfest-workshop/session-tracker</code></pre>
-          </div>
-          <p class="lead">Click <strong>Web Preview → Preview on port 8080</strong> to inspect <code>/index.html</code> and <code>/board.html</code>.</p>
         </div>
 
         <div class="callout callout-see">
@@ -1490,7 +1634,7 @@ git log --oneline --graph -n 8</code></pre>
       <!-- STEP 7: DETACH & REATTACH -->
       <section class="card" id="step-7" data-step="7">
         <div>
-          <div class="step-kicker">Hands-On · Step 7 of 7 · ~4 min</div>
+          <div class="step-kicker">Hands-On · Step 7 of 7 · ~3 min</div>
           <h2>Detach &amp; Reattach from Another Terminal</h2>
         </div>
 
@@ -1565,24 +1709,23 @@ git log --oneline --graph -n 8</code></pre>
         <p class="lead">Reference implementation: <a href="/e/devfest26/starter/finished/stretch-api/server.py" target="_blank"><code>starter/finished/stretch-api/server.py</code></a>.</p>
       </section>
 
-      <!-- REMOTE / VPS DEMO PLACEHOLDER -->
-      <section class="card" id="remote-demo">
+      <!-- REMOTE / VPS INFO -->
+      <section class="card" id="remote-access">
         <div>
-          <div class="step-kicker">Speaker Demo · Watch Only</div>
-          <h2>Remote / VPS Workflow <span style="color:var(--dim);font-weight:500;">[PLACEHOLDER]</span></h2>
-        </div>
-
-        <div class="callout callout-placeholder">
-          <div class="callout-title">Section Placeholder</div>
-          <div>
-            Reserved for the speaker's live Remote / VPS demo notes and architecture links.
-            <strong>Attendees do not need Tailscale, a VPS, or a phone SSH app for this workshop.</strong>
-          </div>
+          <div class="step-kicker">Good to Know · Beyond Your Laptop</div>
+          <h2>Running Agents Remotely (Lid Closed)</h2>
         </div>
 
         <p class="lead">
-          <strong>Key takeaway:</strong> Detached agents in Herdr TUI keep running only while the host machine is powered on and awake. To close your laptop lid and keep agents running, host the same Herdr TUI + <code>agy</code> setup on an always-on VPS and attach over SSH.
+          Detached agents in Herdr TUI keep running only while the host machine is powered on and awake. When you want to close your laptop lid—or check on agents from your phone—this exact same setup works on a small always-on VPS using a private mesh network like <strong>Tailscale + SSH</strong>.
         </p>
+
+        <div class="callout callout-info">
+          <div class="callout-title">No Extra Setup Needed Today</div>
+          <div>
+            Start on your regular laptop first. Move to a VPS + Tailscale + SSH later only if you genuinely want long-running or lid-closed agent sessions.
+          </div>
+        </div>
       </section>
 
       <!-- TROUBLESHOOTING -->
@@ -1607,9 +1750,9 @@ git log --oneline --graph -n 8</code></pre>
               <td>Run <code>export PATH="$HOME/.local/bin:$PATH"</code> and restart your shell.</td>
             </tr>
             <tr>
-              <td><code>agy login</code> hangs in WSL / Cloud Shell</td>
+              <td><code>agy login</code> hangs in WSL / headless Linux</td>
               <td>No desktop browser attached to the shell.</td>
-              <td>Run <code>agy login --no-browser</code>, open the printed URL, and paste the code back.</td>
+              <td>Use the Event GCP Credits API key guide above, or run <code>agy login --no-browser</code>.</td>
             </tr>
             <tr>
               <td><code>no herdr server is running</code> after Step 1</td>
@@ -1694,6 +1837,23 @@ git log --oneline --graph -n 8</code></pre>
       } catch (_) {}
       applyMode(savedMode);
 
+      // --- Shell Switcher (macOS/Linux vs Windows PowerShell in GCP Credits Guide) ---
+      const shellBtns = document.querySelectorAll(".shell-tab[data-shell]");
+      const shellPanels = document.querySelectorAll("[data-shell-panel]");
+
+      function applyShell(sh) {
+        const cleanSh = sh === "win" ? "win" : "unix";
+        shellBtns.forEach((b) => {
+          const active = b.dataset.shell === cleanSh;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        shellPanels.forEach((p) => {
+          p.classList.toggle("visible", p.dataset.shellPanel === cleanSh);
+        });
+      }
+      shellBtns.forEach((btn) => btn.addEventListener("click", () => applyShell(btn.dataset.shell)));
+
       // --- OS Picker ---
       const osBtns = document.querySelectorAll(".os-btn[data-os]");
       const osPanels = document.querySelectorAll("[data-os-panel]");
@@ -1715,7 +1875,7 @@ git log --oneline --graph -n 8</code></pre>
       let savedOS = "macos";
       try {
         const stored = localStorage.getItem(OS_KEY);
-        if (stored && ["macos", "linux", "wsl", "cloudshell"].includes(stored)) {
+        if (stored && ["macos", "linux", "wsl"].includes(stored)) {
           savedOS = stored;
         } else {
           const ua = navigator.userAgent.toLowerCase();

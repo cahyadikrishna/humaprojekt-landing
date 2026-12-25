@@ -9,7 +9,8 @@ Run these steps in order (skip installing anything already present):
 
 1. **Check PATH & Antigravity CLI (`agy`):**
    - Ensure `$HOME/.local/bin` is on `PATH`.
-   - Run `agy --version` and `agy login --status`. If not signed in, stop and tell me to run `agy login` (or `agy login --no-browser`).
+   - Run `agy --version`.
+   - Confirm auth is ready: if `GEMINI_API_KEY` is set (event GCP credit API key mode with `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`), proceed directly — do NOT run or require `agy login`! Otherwise verify `agy login --status` is signed in.
 
 2. **Check or Install Herdr TUI (`herdr`):**
    - Check `command -v herdr`. If missing, install it: `curl -fsSL https://herdr.dev/install.sh | sh`
