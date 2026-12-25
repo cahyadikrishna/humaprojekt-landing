@@ -1116,7 +1116,163 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 06: SHOWCASE — KAYANA, REMOTION, HUMAPROJEKT -->
+      <!-- SLIDE 06: REAL PRODUCTION SETUPS — MEMORYLANE & BOP -->
+      <section class="slide" data-title="Real Production Setups" data-section="03-my-setup">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 03-real-production-setups</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body" style="gap:18px;">
+          <div>
+            <span class="kicker">Real Daily Production · Not Just a Toy Demo</span>
+            <h2 class="slide-title" style="font-size:48px;margin-top:4px;">14 production repos across two Herdr workspaces</h2>
+          </div>
+
+          <svg class="diagram" viewBox="0 0 1420 536" role="img" aria-label="Architecture showcase of MemoryLane 9-repo workspace and BOP 5-repo workspace orchestrated by Herdr">
+            <defs>
+              <marker id="dw-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 9.5 5 L 1 8.5 z" fill="#1a73e8" />
+              </marker>
+              <marker id="dw-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M 1 1.5 L 9.5 5 L 1 8.5 z" fill="#137333" />
+              </marker>
+            </defs>
+
+            <!-- LEFT PANEL: MEMORYLANE (9 REPOS) -->
+            <rect x="8" y="6" width="690" height="524" rx="22" fill="#f8f9fa" stroke="#bfd6ff" stroke-width="2.4" />
+            <path d="M 30 6 L 676 6 Q 698 6 698 28 L 698 30 L 8 30 L 8 28 Q 8 6 30 6 Z" fill="#4285f4" opacity="0.14" />
+
+            <!-- Header -->
+            <text x="34" y="64" font-family="Google Sans, sans-serif" font-size="28" font-weight="700" fill="#1e1e1e">MemoryLane</text>
+            <rect x="220" y="40" width="96" height="30" rx="15" fill="#eef4ff" stroke="#bfd6ff" stroke-width="1.5" />
+            <text x="268" y="60" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#1a73e8">9 REPOS</text>
+            <text x="672" y="60" text-anchor="end" font-family="Roboto Mono, monospace" font-size="13" fill="#6b7280">session: memorylane</text>
+
+            <!-- Connected Tools Row -->
+            <text x="34" y="98" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#6b7280">CONNECTED TOOLS</text>
+            <rect x="34" y="108" width="114" height="32" rx="10" fill="#fdeeed" stroke="#f6c2be" stroke-width="1.4" />
+            <text x="91" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#c5221f">Sentry</text>
+
+            <rect x="158" y="108" width="114" height="32" rx="10" fill="#eef4ff" stroke="#bfd6ff" stroke-width="1.4" />
+            <text x="215" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#1a73e8">ClickUp</text>
+
+            <rect x="282" y="108" width="144" height="32" rx="10" fill="#fff8e1" stroke="#f6d57a" stroke-width="1.4" />
+            <text x="354" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#9a5500">GCP Logging</text>
+
+            <rect x="436" y="108" width="116" height="32" rx="10" fill="#ffffff" stroke="#c5ced9" stroke-width="1.4" />
+            <text x="494" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#1e1e1e">GitHub</text>
+
+            <rect x="562" y="108" width="110" height="32" rx="10" fill="#eaf6ee" stroke="#b7e1c4" stroke-width="1.4" />
+            <text x="617" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#137333">Firebase</text>
+
+            <!-- Arrow Tools -> Command Center -->
+            <line x1="353" y1="144" x2="353" y2="167" stroke="#1a73e8" stroke-width="2.5" marker-end="url(#dw-b)" />
+
+            <!-- Command Center Bar -->
+            <rect x="34" y="172" width="638" height="46" rx="12" fill="#eef4ff" stroke="#4285f4" stroke-width="2" />
+            <text x="353" y="200" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13.5" font-weight="700" fill="#1a73e8">COMMAND CENTER · Triage → Analyst Brief → Per-Repo Worktrees</text>
+
+            <!-- Fan-out lines -->
+            <line x1="188" y1="218" x2="188" y2="241" stroke="#1a73e8" stroke-width="2.2" marker-end="url(#dw-b)" />
+            <line x1="518" y1="218" x2="518" y2="241" stroke="#1a73e8" stroke-width="2.2" marker-end="url(#dw-b)" />
+
+            <!-- 4 Repo Group Cards (2x2 grid covering all 9 repos cleanly) -->
+            <rect x="34" y="246" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="52" y="272" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#1a73e8">AI &amp; VOICE · 2 REPOS</text>
+            <text x="52" y="297" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Voice AI Agent + AI Core</text>
+            <text x="52" y="318" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">Python · FastAPI · LiveKit · AI Core</text>
+
+            <rect x="364" y="246" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="382" y="272" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#137333">BACKEND APIs · 3 REPOS</text>
+            <text x="382" y="297" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Core API · Functions · B2B API</text>
+            <text x="382" y="318" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">TypeScript · Hono · Cloud Functions</text>
+
+            <rect x="34" y="344" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="52" y="370" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#9a5500">WEB DASHBOARD · 1 REPO</text>
+            <text x="52" y="395" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">B2B Portal Web App</text>
+            <text x="52" y="416" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">React Router · Supabase · Drizzle</text>
+
+            <rect x="364" y="344" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="382" y="370" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#c5221f">OPS &amp; AUTOMATION · 3 REPOS</text>
+            <text x="382" y="395" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Alerting · Integrations · Booking</text>
+            <text x="382" y="416" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">GCP Functions · Bun · Playwright</text>
+
+            <!-- Bottom Flow Strip -->
+            <rect x="34" y="448" width="638" height="58" rx="14" fill="#fff8e1" stroke="#f6d57a" stroke-width="1.8" />
+            <text x="54" y="472" font-family="Roboto Mono, monospace" font-size="11.5" font-weight="700" fill="#9a5500">WORKFLOW LOOP</text>
+            <text x="54" y="494" font-family="Google Sans, sans-serif" font-size="15.5" font-weight="600" fill="#1e1e1e">Sentry / ClickUp → Brief → Plan Gate → Worktree Build &amp; Review → GitHub PR</text>
+
+            <!-- RIGHT PANEL: BOP (BUDDY OF PARENTS) (5 REPOS) -->
+            <rect x="722" y="6" width="690" height="524" rx="22" fill="#f8f9fa" stroke="#b7e1c4" stroke-width="2.4" />
+            <path d="M 744 6 L 1390 6 Q 1412 6 1412 28 L 1412 30 L 722 30 L 722 28 Q 722 6 744 6 Z" fill="#34a853" opacity="0.14" />
+
+            <!-- Header (without SG flag icon) -->
+            <text x="748" y="64" font-family="Google Sans, sans-serif" font-size="27" font-weight="700" fill="#1e1e1e">BOP (Buddy of Parents)</text>
+            <rect x="1076" y="40" width="96" height="30" rx="15" fill="#eaf6ee" stroke="#b7e1c4" stroke-width="1.5" />
+            <text x="1124" y="60" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13" font-weight="700" fill="#137333">5 REPOS</text>
+            <text x="1386" y="60" text-anchor="end" font-family="Roboto Mono, monospace" font-size="13" fill="#6b7280">session: work-bop</text>
+
+            <!-- Connected Tools Row -->
+            <text x="748" y="98" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#6b7280">CONNECTED TOOLS &amp; REGIONS</text>
+            <rect x="748" y="108" width="128" height="32" rx="10" fill="#eef4ff" stroke="#bfd6ff" stroke-width="1.4" />
+            <text x="812" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#1a73e8">ClickUp</text>
+
+            <rect x="888" y="108" width="166" height="32" rx="10" fill="#fff8e1" stroke="#f6d57a" stroke-width="1.4" />
+            <text x="971" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#9a5500">AWS CodeCommit</text>
+
+            <rect x="1066" y="108" width="136" height="32" rx="10" fill="#eaf6ee" stroke="#b7e1c4" stroke-width="1.4" />
+            <text x="1134" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#137333">AWS CLI PRs</text>
+
+            <rect x="1214" y="108" width="172" height="32" rx="10" fill="#ffffff" stroke="#c5ced9" stroke-width="1.4" />
+            <text x="1300" y="129" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#1e1e1e">SG → US → JP</text>
+
+            <!-- Arrow Tools -> Command Center -->
+            <line x1="1067" y1="144" x2="1067" y2="167" stroke="#137333" stroke-width="2.5" marker-end="url(#dw-g)" />
+
+            <!-- Command Center Bar -->
+            <rect x="748" y="172" width="638" height="46" rx="12" fill="#eaf6ee" stroke="#34a853" stroke-width="2" />
+            <text x="1067" y="200" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="13.5" font-weight="700" fill="#137333">COMMAND CENTER · Triage Tabs → Worktrees (plan · exec · review)</text>
+
+            <!-- Fan-out lines -->
+            <line x1="902" y1="218" x2="902" y2="241" stroke="#137333" stroke-width="2.2" marker-end="url(#dw-g)" />
+            <line x1="1232" y1="218" x2="1232" y2="241" stroke="#137333" stroke-width="2.2" marker-end="url(#dw-g)" />
+
+            <!-- 5 Individual Repo Cards -->
+            <rect x="748" y="246" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="766" y="272" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#137333">BACKEND API</text>
+            <text x="766" y="297" font-family="Google Sans, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e">B2C Core API</text>
+            <text x="766" y="318" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">Python · Django</text>
+
+            <rect x="1078" y="246" width="308" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="1096" y="272" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#137333">EVENT SERVICE</text>
+            <text x="1096" y="297" font-family="Google Sans, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e">B2C Event Hub</text>
+            <text x="1096" y="318" font-family="Roboto Mono, monospace" font-size="11.5" fill="#6b7280">NestJS · Jest</text>
+
+            <rect x="748" y="344" width="202" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="764" y="370" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#1a73e8">DASHBOARD</text>
+            <text x="764" y="395" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Admin Portal</text>
+            <text x="764" y="416" font-family="Roboto Mono, monospace" font-size="11" fill="#6b7280">Next.js · Playwright</text>
+
+            <rect x="966" y="344" width="202" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="982" y="370" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#9a5500">WEB APP</text>
+            <text x="982" y="395" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Public Frontend</text>
+            <text x="982" y="416" font-family="Roboto Mono, monospace" font-size="11" fill="#6b7280">Next.js</text>
+
+            <rect x="1184" y="344" width="202" height="84" rx="14" fill="#ffffff" stroke="#dde3ea" stroke-width="1.8" />
+            <text x="1200" y="370" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#c5221f">MOBILE APP</text>
+            <text x="1200" y="395" font-family="Google Sans, sans-serif" font-size="17" font-weight="700" fill="#1e1e1e">Native App</text>
+            <text x="1200" y="416" font-family="Roboto Mono, monospace" font-size="11" fill="#6b7280">Expo · React Native</text>
+
+            <!-- Bottom Flow Strip -->
+            <rect x="748" y="448" width="638" height="58" rx="14" fill="#fff8e1" stroke="#f6d57a" stroke-width="1.8" />
+            <text x="768" y="472" font-family="Roboto Mono, monospace" font-size="11.5" font-weight="700" fill="#9a5500">MULTI-REGION GATE</text>
+            <text x="768" y="494" font-family="Google Sans, sans-serif" font-size="15.5" font-weight="600" fill="#1e1e1e">ClickUp → Worktree (plan · exec · review) → SG PR → US &amp; JP PRs on approval</text>
+          </svg>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 07: SHOWCASE — KAYANA, REMOTION, HUMAPROJEKT -->
       <section class="slide" data-title="My Projects on Herdr" data-section="03-my-setup">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 03-project-workflows</span>
@@ -1189,7 +1345,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 07: DEEP-DIVE — TAU-BINATANG REMOTION FLOW -->
+      <!-- SLIDE 08: DEEP-DIVE — TAU-BINATANG REMOTION FLOW -->
       <section class="slide" data-title="Remotion Workflow: tau-binatang" data-section="03-my-setup">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 03-tau-binatang-flow</span>
@@ -1276,7 +1432,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 08: SHOWCASE — TAU-BINATANG RESULTS -->
+      <!-- SLIDE 09: SHOWCASE — TAU-BINATANG RESULTS -->
       <section class="slide" data-title="tau-binatang Results" data-section="03-my-setup">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 03-tau-binatang-results</span>
@@ -1347,7 +1503,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 09: THE TERMINAL WAY & WHY "HERDING" -->
+      <!-- SLIDE 10: THE TERMINAL WAY & WHY "HERDING" -->
       <section class="slide" data-title="The Terminal Way & Herding" data-section="04-terminal">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 04-the-terminal-way</span>
@@ -1480,7 +1636,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 10: 3-LAYER STACK -->
+      <!-- SLIDE 11: 3-LAYER STACK -->
       <section class="slide" data-title="The 3-Layer Stack" data-section="05-herdr">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 05-meet-herdr</span>
@@ -1542,7 +1698,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 11: HERDR VS TMUX -->
+      <!-- SLIDE 12: HERDR VS TMUX -->
       <section class="slide" data-title="Meet Herdr vs tmux" data-section="05-herdr">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 05-meet-herdr</span>
@@ -1588,7 +1744,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 12: HANDOFF & PARALLEL WORKTREE DIAGRAM (SVG) -->
+      <!-- SLIDE 13: HANDOFF & PARALLEL WORKTREE DIAGRAM (SVG) -->
       <section class="slide" data-title="Parallel Worktree Architecture" data-section="05-herdr">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 05-worktree-flow</span>
@@ -1677,7 +1833,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 13: HANDS-ON TIME! LIVE WALKTHROUGH & CHECKPOINTS -->
+      <!-- SLIDE 14: HANDS-ON TIME! LIVE WALKTHROUGH & CHECKPOINTS -->
       <section class="slide" data-title="Hands-On Time!" data-section="06-hands-on">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 06-hands-on</span>
@@ -1723,7 +1879,7 @@
         <div class="chrome-bottom"><span>Hands-On Time · Switching to live docs &amp; terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 14: OPTIONAL NEXT STEP — RUNNING REMOTELY (INFO ONLY, NO LIVE DEMO) -->
+      <!-- SLIDE 15: OPTIONAL NEXT STEP — RUNNING REMOTELY (INFO ONLY, NO LIVE DEMO) -->
       <section class="slide" data-title="Running Agents Remotely" data-section="07-remote">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 07-beyond-your-laptop</span>
@@ -1778,7 +1934,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 15: WHERE SHOULD YOUR AGENTS RUN? -->
+      <!-- SLIDE 16: WHERE SHOULD YOUR AGENTS RUN? -->
       <section class="slide" data-title="Where Should Agents Run?" data-section="08-wrap-up">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-trade-offs</span>
@@ -1822,7 +1978,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 16: REAL LIMITS -->
+      <!-- SLIDE 17: REAL LIMITS -->
       <section class="slide" data-title="The Real Limits" data-section="08-wrap-up">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-real-limits</span>
@@ -1870,7 +2026,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 17: KEY TAKEAWAYS -->
+      <!-- SLIDE 18: KEY TAKEAWAYS -->
       <section class="slide" data-title="Key Takeaways" data-section="08-wrap-up">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-takeaways</span>
@@ -1888,7 +2044,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 18: BONUS / TODAY'S WORKFLOW — EXPLORING T3 CODE (AT VERY END AFTER WORKSHOP) -->
+      <!-- SLIDE 19: BONUS / TODAY'S WORKFLOW — EXPLORING T3 CODE (AT VERY END AFTER WORKSHOP) -->
       <section class="slide" data-title="Bonus: Today's Workflow (T3 Code)" data-section="08-wrap-up">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-todays-workflow</span>
@@ -1966,7 +2122,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 19: RESOURCES & QR CODE -->
+      <!-- SLIDE 20: RESOURCES & QR CODE -->
       <section class="slide" data-title="Resources & QR Code" data-section="08-resources">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-resources</span>
@@ -1999,7 +2155,7 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 20: Q&A -->
+      <!-- SLIDE 21: Q&A -->
       <section class="slide" data-title="Q&A" data-section="08-qa">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-qa</span>
@@ -2036,7 +2192,7 @@
   <!-- Minimal Floating HUD -->
   <nav class="hud" aria-label="Slide controls">
     <button type="button" id="btn-prev" title="Previous (←)">←</button>
-    <span class="hud-counter" id="hud-counter">01 / 20</span>
+    <span class="hud-counter" id="hud-counter">01 / 21</span>
     <button type="button" id="btn-next" title="Next (→)">→</button>
     <button type="button" id="btn-grid" title="Overview Grid (G)">Grid</button>
     <button type="button" id="btn-presenter" title="Presenter View (P)">Presenter</button>
@@ -2259,7 +2415,7 @@
     <div class="p-bar">
       <div class="p-controls">
         <button class="p-btn" id="p-prev">← Prev</button>
-        <strong id="p-num" style="font-family:var(--font-mono);font-size:16px;">01 / 20</strong>
+        <strong id="p-num" style="font-family:var(--font-mono);font-size:16px;">01 / 21</strong>
         <button class="p-btn" id="p-next">Next →</button>
       </div>
       <div id="p-notes-status" style="font-family:var(--font-mono);font-size:12px;color:#6b7280;"></div>
