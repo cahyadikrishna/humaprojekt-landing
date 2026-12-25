@@ -762,7 +762,7 @@
         <div class="callout callout-info">
           <div class="callout-title">At DevFest Bali · Event GCP Credits</div>
           <div>
-            <strong>Option A (Venue GCP Credits — Recommended today):</strong> Install <code>agy</code> below, then follow <a href="#gcp-credits"><strong>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</strong></a> right underneath (uses an API key—no browser login needed!).<br />
+            <strong>Option A (Venue GCP Credits — Recommended today):</strong> Install <code>agy</code> below, then follow <a href="#gcp-credits"><strong>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</strong></a> right underneath (uses Google Cloud ADC—no AI Studio API key needed!).<br />
             <strong>Option B (Personal Account):</strong> Run <code>agy login</code> directly.
           </div>
         </div>
@@ -792,7 +792,7 @@
 
         <!-- AGENTIC PRE-REQ (ONLY AGY!) -->
         <div data-mode-panel="agentic" class="visible">
-          <p class="lead">Open your terminal, install <code>agy</code>, and create your workshop folder (then continue right below to configure your <strong>Event GCP Credits</strong> API key &amp; launch <code>agy</code>):</p>
+          <p class="lead">Open your terminal, install <code>agy</code>, and create your workshop folder (then continue right below to connect your <strong>Event GCP Credits</strong> via ADC &amp; launch <code>agy</code>):</p>
 
           <div data-os-panel="macos" class="visible">
             <div class="code-block">
@@ -861,14 +861,14 @@ herdr integration install antigravity-cli</code></pre>
       <!-- GCP EVENT CREDITS SETUP GUIDE -->
       <section class="card" id="gcp-credits">
         <div>
-          <div class="step-kicker">Venue Credits · Manual Setup (~5 min)</div>
+          <div class="step-kicker">Venue Credits · Manual Setup (~5–8 min)</div>
           <h2>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</h2>
         </div>
 
         <div class="callout callout-info">
-          <div class="callout-title">Note</div>
+          <div class="callout-title">Why ADC (Not API Keys)?</div>
           <div>
-            This method uses a <strong>Gemini API Key</strong> linked to your DevFest Bali 2026 event-credit GCP project. It does not change your existing <code>gcloud</code> default project or require browser login.
+            Antigravity CLI does not auto-detect GCP projects during <code>agy login</code> (it defaults to Starter Quota), and temporary DevFest event credits stay on Free Tier inside Google AI Studio (<code>429 limit: 0</code>) while GCP Console <code>AQ.…</code> keys are restricted on non-organization projects. Connecting via <strong>Google Cloud ADC (Application Default Credentials)</strong> routes <code>agy</code> straight to your credited <code>gdp-event-…</code> project on Agent Platform!
           </div>
         </div>
 
@@ -879,13 +879,13 @@ herdr integration install antigravity-cli</code></pre>
 
         <div class="callout callout-warn">
           <div class="callout-title">Windows WSL Users</div>
-          <div>Run Steps 3 &amp; 4 inside your <strong>WSL Ubuntu terminal</strong> using the <strong>macOS / Linux / WSL</strong> tab so Herdr TUI and <code>agy</code> share the same <code>settings.json</code> and <code>GEMINI_API_KEY</code>.</div>
+          <div>Run Steps 2 &amp; 3 inside your <strong>WSL Ubuntu terminal</strong> using the <strong>macOS / Linux / WSL</strong> tab so Herdr TUI and <code>agy</code> share the same ADC credentials and environment variables.</div>
         </div>
 
-        <h3>1. Claim GCP Event Credits &amp; Confirm Your Project (Google Builders Hub)</h3>
+        <h3>1. Claim GCP Event Credits &amp; Copy Your Project ID (Google Builders Hub)</h3>
         <ul class="clean-list">
-          <li>Follow the <strong>Google Builders Hub</strong> event link shared by GDG Bali to claim your DevFest Bali 2026 credit—Builders Hub automatically creates an event GCP project (e.g., <code>gdp-event-…</code>) with the temporary billing account attached.</li>
-          <li><strong>Already redeemed earlier (e.g., on your phone)?</strong> Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> and confirm you see <strong>GDP Event Credit: DevFest Bali 2026</strong> (Active) and your linked project.</li>
+          <li>Follow the <strong>Google Builders Hub</strong> event link shared by GDG Bali to claim your DevFest Bali 2026 credit—Builders Hub automatically creates an event GCP project (e.g., <code>gdp-event-…</code>) with the temporary billing account attached. Copy that <strong>Project ID</strong>.</li>
+          <li><strong>Already redeemed earlier (e.g., on your phone)?</strong> Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> and confirm you see <strong>GDP Event Credit: DevFest Bali 2026</strong> (Active) and your linked project ID.</li>
           <li><em>Need to create a project manually?</em> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener"><code>console.cloud.google.com/projectcreate</code></a>, name it (e.g., <code>antigravity-event</code>), select the <strong>GDP Event Credit: DevFest Bali 2026</strong> billing account, and click <strong>Create</strong>.</li>
         </ul>
 
@@ -904,98 +904,88 @@ herdr integration install antigravity-cli</code></pre>
           </figure>
         </div>
 
-        <h3>2. Generate a Gemini API Key</h3>
-        <ul class="clean-list">
-          <li>Go to Google AI Studio (<a href="https://aistudio.google.com" target="_blank" rel="noopener"><code>aistudio.google.com</code></a>).</li>
-          <li>Open <strong>Dashboard &gt; Projects &gt; Import projects</strong>, select your event GCP project from Step 1 (e.g., <code>gdp-event-…</code>), and click <strong>Import</strong>.</li>
-          <li>Go to <strong>API Keys &gt; Create API key</strong>, choose the imported project, and copy the key.</li>
-        </ul>
-
-        <div class="screenshot-pair">
-          <figure class="screenshot-figure">
-            <img src="/e/devfest26/assets/gcp-gemini-api-keys.webp" alt="Google Cloud Console Access Gemini platform APIs page showing the Create API Key button" width="2000" height="1143" loading="lazy" />
-            <figcaption class="screenshot-caption">
-              <strong>GCP Console alternative:</strong> Under <em>Access Gemini platform APIs</em>, click <strong>+ Create API Key</strong>.
-            </figcaption>
-          </figure>
-          <figure class="screenshot-figure">
-            <img src="/e/devfest26/assets/gcp-api-key-popup.webp" alt="API key popup dialog with redacted API key and Gemini API (AI Studio) restriction checkbox highlighted" width="1134" height="790" loading="lazy" />
-            <figcaption class="screenshot-caption">
-              <strong>Important if creating inside GCP Console:</strong> Copy your key, check <strong>Gemini API (AI Studio)</strong> under <em>Restrictions</em>, and click <strong>Apply</strong>.
-            </figcaption>
-          </figure>
-        </div>
-
-        <h3>3. Configure Antigravity CLI (<code>agy</code>)</h3>
-        <p class="lead">Set <code>"modelProvider": "gemini"</code> in the CLI settings file (<code>~/.gemini/antigravity-cli/settings.json</code>).</p>
+        <h3>2. Sign Out of Old Sessions &amp; Authenticate ADC</h3>
+        <p class="lead">Stop any running <code>agy</code> server (so it doesn't reuse a Starter Quota session) and log in with <code>gcloud</code> ADC pointing at your event Project ID (replace <code>YOUR_PROJECT_ID</code> with your <code>gdp-event-…</code> ID):</p>
 
         <div data-shell-panel="unix" class="visible">
           <div class="code-block">
-            <div class="code-head"><span>macOS / Linux / WSL</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>mkdir -p ~/.gemini/antigravity-cli &amp;&amp; echo '{"modelProvider": "gemini"}' &gt; ~/.gemini/antigravity-cli/settings.json</code></pre>
+            <div class="code-head"><span>macOS / Linux / WSL · Reset Session &amp; Authenticate ADC</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>agy logout
+agy server stop
+gcloud auth application-default login --project YOUR_PROJECT_ID</code></pre>
           </div>
         </div>
 
         <div data-shell-panel="win">
           <div class="code-block">
-            <div class="code-head"><span>Windows (PowerShell)</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\antigravity-cli" | Out-Null; '{"modelProvider": "gemini"}' | Set-Content "$env:USERPROFILE\.gemini\antigravity-cli\settings.json"</code></pre>
+            <div class="code-head"><span>Windows (PowerShell) · Reset Session &amp; Authenticate ADC</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>agy logout
+agy server stop
+gcloud auth application-default login --project YOUR_PROJECT_ID</code></pre>
           </div>
         </div>
 
-        <div class="callout callout-warn">
-          <div class="callout-title">Existing Settings?</div>
-          <div>If you already have custom settings in <code>settings.json</code>, add <code>"modelProvider": "gemini"</code> inside the existing JSON object instead of overwriting the file.</div>
-        </div>
-
-        <h3>4. Export API Key and Launch <code>agy</code></h3>
-        <p class="lead">Run in the same terminal session (replace <code>YOUR_API_KEY</code> with the key from Step 2):</p>
+        <h3>3. Export ADC Env Vars, Launch <code>agy</code> &amp; Pick <code>Gemini 3 Flash</code></h3>
+        <p class="lead">In the <strong>same terminal session</strong>, export the 3 ADC variables (do <strong>not</strong> run <code>agy login</code>) and start <code>agy</code>:</p>
 
         <div data-shell-panel="unix" class="visible">
           <div class="code-block">
-            <div class="code-head"><span>macOS / Linux / WSL · Export Key &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
+            <div class="code-head"><span>macOS / Linux / WSL · Export ADC Vars &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
             <pre><code>mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
-export GEMINI_API_KEY="YOUR_API_KEY"
+unset GEMINI_API_KEY
+export AGY_ADC_AUTH=true
+export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
+export GOOGLE_CLOUD_LOCATION="global"
 agy</code></pre>
           </div>
         </div>
 
         <div data-shell-panel="win">
           <div class="code-block">
-            <div class="code-head"><span>Windows (PowerShell) · Export Key &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>$env:GEMINI_API_KEY = "YOUR_API_KEY"
+            <div class="code-head"><span>Windows (PowerShell) · Export ADC Vars &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
+$env:AGY_ADC_AUTH = "true"
+$env:GOOGLE_CLOUD_PROJECT = "YOUR_PROJECT_ID"
+$env:GOOGLE_CLOUD_LOCATION = "global"
 agy</code></pre>
           </div>
         </div>
 
         <div class="callout callout-see">
-          <div class="callout-title">Verification</div>
+          <div class="callout-title">Verification &amp; Recommended Workshop Model</div>
           <div>
-            <code>agy</code> skips the login screen and shows <strong>"Gemini API key"</strong> in the top header. Because Step 1 starts Herdr from this same shell, every agent pane inside <code>devfest26</code> inherits <code>GEMINI_API_KEY</code> automatically!
+            1) <code>agy</code> skips the login screen and shows <strong><code>ADC: &lt;your-email&gt; (Agent Platform)</code></strong> and <strong><code>GCP Project: gdp-event-…</code></strong> in the top header (run <code>/usage</code> to confirm you're off Starter Quota).<br />
+            2) Type <code>/model</code> and select <strong><code>Gemini 3 Flash</code></strong>—it is fast, persists across all child agents, and avoids Vertex AI <code>429</code> rate limits when 6 agents run in parallel in Step 5.<br />
+            3) Because Step 1 starts Herdr from this same shell, every agent pane inside <code>devfest26</code> inherits your 3 ADC env vars automatically!
           </div>
         </div>
 
         <h3>Troubleshooting (GCP Event Credits)</h3>
         <ul class="clean-list">
-          <li><strong>"GEMINI_API_KEY is not set":</strong> Export <code>GEMINI_API_KEY</code> in the current terminal (<code>agy</code> ignores <code>GOOGLE_API_KEY</code> and <code>.env</code> files).</li>
-          <li><strong>Immediate 401 error:</strong> Wait 1 minute for the new AI Studio key to activate, then retry.</li>
-          <li><strong>Still asks to sign in:</strong> Check that <code>settings.json</code> has <code>"modelProvider": "gemini"</code> in lowercase.</li>
+          <li><strong>Header still says "Antigravity Starter Quota":</strong> Run <code>agy logout &amp;&amp; agy server stop</code>, confirm <code>AGY_ADC_AUTH=true</code> and <code>GOOGLE_CLOUD_PROJECT</code> are exported, and launch <code>agy</code> directly (do not run <code>agy login</code>).</li>
+          <li><strong><code>429 Resource exhausted</code> during Step 1 or Step 5:</strong> Type <code>/model</code> inside <code>agy</code> and switch from <code>Gemini 4 Neon</code> to <strong><code>Gemini 3 Flash</code></strong>.</li>
+          <li><strong><code>aiplatform.googleapis.com</code> not enabled:</strong> Open <a href="https://console.cloud.google.com/apis/library/aiplatform.googleapis.com" target="_blank" rel="noopener">Vertex AI API in Cloud Console</a>, select your <code>gdp-event-…</code> project, and click <strong>Enable</strong>.</li>
+          <li><strong>Error mentions <code>GEMINI_API_KEY</code> or <code>modelProvider</code>:</strong> Remove <code>"modelProvider": "gemini"</code> from <code>~/.gemini/antigravity-cli/settings.json</code> and restart <code>agy</code>.</li>
         </ul>
 
         <h3>Revert to Normal Login (After the Event)</h3>
-        <p class="lead"><code>/logout</code> does not work in API key mode. Remove <code>"modelProvider"</code> from <code>settings.json</code> or delete the file, then restart <code>agy</code>.</p>
+        <p class="lead">Open a fresh terminal (or unset the 3 ADC variables), stop the shared server, and sign back in normally:</p>
 
         <div data-shell-panel="unix" class="visible">
           <div class="code-block">
             <div class="code-head"><span>macOS / Linux / WSL · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>rm ~/.gemini/antigravity-cli/settings.json</code></pre>
+            <pre><code>unset AGY_ADC_AUTH GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION
+agy server stop
+agy login</code></pre>
           </div>
         </div>
 
         <div data-shell-panel="win">
           <div class="code-block">
             <div class="code-head"><span>Windows (PowerShell) · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>Remove-Item "$env:USERPROFILE\.gemini\antigravity-cli\settings.json"</code></pre>
+            <pre><code>Remove-Item Env:AGY_ADC_AUTH, Env:GOOGLE_CLOUD_PROJECT, Env:GOOGLE_CLOUD_LOCATION -ErrorAction SilentlyContinue
+agy server stop
+agy login</code></pre>
           </div>
         </div>
       </section>
@@ -1086,7 +1076,7 @@ Run these steps in order (skip installing anything already present):
 1. Check PATH &amp; Antigravity CLI (`agy`):
    - Ensure `$HOME/.local/bin` is on `PATH`.
    - Run `agy --version`.
-   - Confirm auth is ready: if `GEMINI_API_KEY` is set (event GCP credit API key mode with `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`), proceed directly—do NOT run or require `agy login`! Otherwise verify `agy login --status` is signed in.
+   - Confirm auth is ready: if `AGY_ADC_AUTH=true` and `GOOGLE_CLOUD_PROJECT` are set (event GCP credit ADC mode), proceed directly—do NOT run or require `agy login`! Otherwise verify `agy login --status` is signed in.
 
 2. Check or install Herdr TUI (`herdr`):
    - Check `command -v herdr`. If missing, run: `curl -fsSL https://herdr.dev/install.sh | sh`
@@ -1096,16 +1086,16 @@ Run these steps in order (skip installing anything already present):
      `herdr integration status`
 
 3. Create Command Center root (`~/devfest-workshop`) &amp; local Git repo (`~/devfest-workshop/session-tracker` — no GitHub needed):
-   - Create `~/devfest-workshop/roles` and `~/devfest-workshop/session-tracker/reviews`.
-   - Write `~/devfest-workshop/roles/builder.md` (per-task worktree worker rules: plain HTML/CSS/JS, zero external deps, light theme, edit ONLY assigned ticket file inside your worktree, run `node --check`, commit on your worktree branch, never merge to `main`) and `~/devfest-workshop/roles/reviewer.md` (per-task worktree reviewer rules: inspect `git diff main` in your worktree against `app.js`, run `node --check`, write concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES`, never edit code or merge into `main`).
+   - Create `~/devfest-workshop/session-tracker/roles` and `~/devfest-workshop/session-tracker/reviews`.
+   - Write `~/devfest-workshop/session-tracker/roles/builder.md` (per-task worktree worker rules: plain HTML/CSS/JS, zero external deps, light theme, escape any user-supplied text before inserting into HTML, edit ONLY assigned ticket file inside your worktree, run `node --check`, commit on your worktree branch, never merge to `main`) and `~/devfest-workshop/session-tracker/roles/reviewer.md` (per-task worktree reviewer rules: inspect `git diff main` in your worktree against `app.js`, run `node --check`, write concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES`, never edit code or merge into `main`).
    - Inside `~/devfest-workshop/session-tracker`, if `.git` does not exist, run `git init -b main` and set local `user.name` ("DevFest Attendee") and `user.email` ("attendee@devfest.local").
    - Create the clean modular light-theme skeleton on `main` inside `~/devfest-workshop/session-tracker`:
      • `index.html`: light-theme shell for "DevFest Bali 2026 — Session Tracker" with `#filters-bar`, `#stats-bar`, `#sessions-grid`, link to `./board.html`, loading `./sessions.js`, `./filters.js`, `./bookmarks.js`, `./app.js` (zero external CDNs).
      • `style.css`: clean white theme (#ffffff bg, #f8f9fa cards, #dde3ea borders, #1e1e1e ink, Google/DevFest accent colors).
-     • `sessions.js`: stub exposing `window.DevFestSessions = { list() { return []; }, renderCard() { return ""; } }`.
-     • `filters.js`: stub exposing `window.DevFestFilters = { applyFilters(s) { return s; }, renderControls() {}, renderEmptyState() { return ""; } }`.
-     • `bookmarks.js`: stub exposing `window.DevFestBookmarks = { isBookmarked() { return false; }, toggleBookmark() { return false; }, getNote() { return ""; }, setNote() {}, count() { return 0; }, bindCardEvents() {} }`.
-     • `app.js`: lightweight coordinator connecting those 3 modules.
+     • `sessions.js`: stub exposing `window.DevFestSessions = { list() { return []; }, renderCard(session, bookmarkApi) { return ""; } }`.
+     • `filters.js`: stub exposing `window.DevFestFilters = { applyFilters(sessions, state, bookmarkApi) { return sessions; }, renderControls(container, state, callbacks) {}, renderEmptyState(state, callbacks) { return ""; } }`.
+     • `bookmarks.js`: stub exposing `window.DevFestBookmarks = { isBookmarked() { return false; }, toggleBookmark() { return false; }, getNote() { return ""; }, setNote() {}, count() { return 0; }, bindCardEvents(container, onUpdate) {} }`.
+     • `app.js`: lightweight coordinator connecting those 3 modules using those exact signatures (`DevFestSessions.renderCard(session, DevFestBookmarks)`, `DevFestFilters.renderControls(filtersEl, state, callbacks)`). IMPORTANT: call `DevFestBookmarks.bindCardEvents(gridEl, render)` ONCE during initialization (NOT inside `render()`), so click listeners are never duplicated.
      • `board.json`: initial local PR board JSON with tickets `T1` (`feat/t1-sessions`, `sessions.js`), `T2` (`feat/t2-filters`, `filters.js`), `T3` (`feat/t3-bookmarks`, `bookmarks.js`), all status `"queued"`.
      • `board.html`: clean zero-dependency light-theme Kanban/PR board polling `./board.json` every 2s across 4 columns (`queued`, `in_worktree`, `ready_for_approval`, `merged`), linking to `./index.html`.
      • `BOARD.md`: plain Markdown summary of the same 3 tickets.
@@ -1126,7 +1116,7 @@ Run these steps in order (skip installing anything already present):
    - CLI versions (`agy`, `herdr`, and `antigravity-cli` integration status)
    - Paths: Command Center (`~/devfest-workshop`) and Git repo (`~/devfest-workshop/session-tracker`, `main` commit hash)
    - Herdr Spaces created: `command` (Tab `main-tasks`) and `session-tracker`
-   - Next step: open a new terminal tab, run `herdr session attach devfest26`, close this first tab, and type `agy` inside Herdr's `command` space (`main-tasks` tab).</code></pre>
+   - Next step (verbatim command): open a new terminal tab, run `herdr session attach devfest26`, close this first tab, and type `agy` inside Herdr's `command` space (`main-tasks` tab).</code></pre>
           </div>
 
           <div class="callout callout-see">
@@ -1179,7 +1169,7 @@ git add -A &amp;&amp; git commit -m "chore: init workshop repo and roles"</code>
           <div class="stuck-body">
             <div><strong>Agent asks permission to run shell commands:</strong> Approve the commands—that's your first taste of human-in-the-loop control!</div>
             <div><strong><code>herdr: command not found</code> after install:</strong> Run (or tell the agent to run) <code>export PATH="$HOME/.local/bin:$PATH"</code>.</div>
-            <div><strong><code>agy</code> says not signed in / missing API key:</strong> Complete <a href="#gcp-credits">GCP Event Credits</a> above (export <code>GEMINI_API_KEY</code> + <code>modelProvider: "gemini"</code>), or run <code>agy login</code> (<code>agy login --no-browser</code> in WSL), then resume.</div>
+            <div><strong><code>agy</code> says not signed in / Starter Quota / 429:</strong> Complete <a href="#gcp-credits">GCP Event Credits</a> above (export <code>AGY_ADC_AUTH=true</code>, <code>GOOGLE_CLOUD_PROJECT</code>, <code>GOOGLE_CLOUD_LOCATION="global"</code>, and run <code>/model</code> → <code>Gemini 3 Flash</code>), or run <code>agy login</code> (<code>agy login --no-browser</code> in WSL), then resume.</div>
           </div>
         </details>
 
@@ -1255,7 +1245,7 @@ herdr --session devfest26</code></pre>
           <summary>Stuck on Step 2?</summary>
           <div class="stuck-body">
             <div><strong><code>no herdr server is running</code> when attaching:</strong> Run <code>herdr session list</code>. If <code>devfest26</code> isn't running, just run <code>cd ~/devfest-workshop &amp;&amp; herdr --session devfest26</code> directly to start and attach in one command!</div>
-            <div><strong><code>agy</code> says <code>GEMINI_API_KEY is not set</code> inside Herdr:</strong> Run <code>export GEMINI_API_KEY="YOUR_API_KEY"</code> inside the pane (or before restarting <code>herdr</code>) and relaunch <code>agy</code>.</div>
+            <div><strong><code>agy</code> shows Starter Quota or missing ADC inside Herdr:</strong> Run <code>export AGY_ADC_AUTH=true GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID" GOOGLE_CLOUD_LOCATION="global"</code> inside the pane (or before starting <code>herdr</code>) and relaunch <code>agy</code>.</div>
             <div><strong><code>agy</code> asks "Do you trust this folder?" again:</strong> Press <code>Enter</code> on <em>Yes, I trust this folder</em>.</div>
           </div>
         </details>
@@ -1300,8 +1290,8 @@ Let's spin up our first tiny task worktree `[t0-hello]` so I can see the layout 
    - `herdr agent start t0-reviewer --kind agy --pane &lt;P2&gt; --timeout 30000`
      (Now that `&lt;WT_PATH&gt;` is trusted, `t0-reviewer` boots straight to `idle`!)
 5. Brief both agents in parallel (`--wait --timeout 90000`):
-   - `t0-builder`: "Read ~/devfest-workshop/roles/builder.md and adopt that role for task t0. Reply READY."
-   - `t0-reviewer`: "Read ~/devfest-workshop/roles/reviewer.md and adopt that role for task t0. Reply READY."
+   - `t0-builder`: "Read roles/builder.md in this worktree and adopt that role for task t0. Reply READY."
+   - `t0-reviewer`: "Read roles/reviewer.md in this worktree and adopt that role for task t0. Reply READY."
 6. Run `herdr workspace list` and `herdr agent list` and confirm `[t0-hello]` is nested under `session-tracker` with `t0-builder` and `t0-reviewer` ready!</code></pre>
           </div>
           <div class="callout callout-see">
@@ -1330,7 +1320,7 @@ herdr agent start t0-reviewer --kind agy --pane &lt;WT_P2&gt;</code></pre>
         <details class="stuck">
           <summary>Stuck on Step 3?</summary>
           <div class="stuck-body">
-            <div><strong>Your Command Agent asks permission to run <code>herdr</code> commands:</strong> Pick option <strong>2</strong> (<em>Yes, and always allow in this conversation for commands that start with 'herdr'</em>) so you don't get prompted repeatedly!</div>
+            <div><strong>If you are not in <code>auto</code> mode and your Command Agent asks permission to run <code>herdr</code> commands:</strong> Pick option <strong>2</strong> (<em>Yes, and always allow in this conversation for commands that start with 'herdr'</em>) so you don't get prompted repeatedly!</div>
             <div><strong><code>t0-builder</code> stayed <code>blocked</code> on folder trust:</strong> Click <code>[t0-hello]</code> in the sidebar and press <code>Enter</code> to trust the worktree folder, then return to <code>command</code>.</div>
           </div>
         </details>
@@ -1477,9 +1467,9 @@ herdr agent start t0-reviewer --kind agy --pane &lt;WT_P2&gt;</code></pre>
             <pre><code>Run 3 scoped feature tickets IN PARALLEL under `session-tracker`, where EVERY task gets its own linked Git worktree AND its own dedicated `builder` + `reviewer` agents!
 
 Tickets (run all 3 concurrently):
-- T1 (`[t1-sessions]`, `feat/t1-sessions`, `t1-builder` + `t1-reviewer`, edit ONLY `sessions.js`): Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Populate 6 realistic DevFest Bali 2026 talks across AI/ML, Cloud, Web, and Mobile (id, title, time, room, track, speaker, summary) and implement `window.DevFestSessions` (`list()`, `renderCard(session, bookmarkApi)`).
-- T2 (`[t2-filters]`, `feat/t2-filters`, `t2-builder` + `t2-reviewer`, edit ONLY `filters.js`): Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Implement `window.DevFestFilters` (`applyFilters(sessions, state, bookmarkApi)`, `renderControls(container, state, callbacks)`, `renderEmptyState()`) with track filter pills (All, AI/ML, Cloud, Web, Mobile), live keyword search, and Saved Only toggle.
-- T3 (`[t3-bookmarks]`, `feat/t3-bookmarks`, `t3-builder` + `t3-reviewer`, edit ONLY `bookmarks.js`): Read `index.html`, `style.css`, `app.js`, and `~/devfest-workshop/roles/builder.md`. Implement `window.DevFestBookmarks` (`isBookmarked(id)`, `toggleBookmark(id)`, `getNote(id)`, `setNote(id, text)`, `count()`, `bindCardEvents(container, onUpdate)`) backed by `localStorage`.
+- T1 (`[t1-sessions]`, `feat/t1-sessions`, `t1-builder` + `t1-reviewer`, edit ONLY `sessions.js`): Read `index.html`, `style.css`, `app.js`, and `roles/builder.md`. Populate 6 realistic DevFest Bali 2026 talks across AI/ML, Cloud, Web, and Mobile (id, title, time, room, track, speaker, summary) and implement `window.DevFestSessions` (`list()`, `renderCard(session, bookmarkApi)` matching `app.js`).
+- T2 (`[t2-filters]`, `feat/t2-filters`, `t2-builder` + `t2-reviewer`, edit ONLY `filters.js`): Read `index.html`, `style.css`, `app.js`, and `roles/builder.md`. Implement `window.DevFestFilters` (`applyFilters(sessions, state, bookmarkApi)`, `renderControls(container, state, callbacks)`, `renderEmptyState(state, callbacks)` matching `app.js`) with track filter pills (All, AI/ML, Cloud, Web, Mobile), live keyword search, and Saved Only toggle. IMPORTANT: preserve `<input type="search">` focus and cursor position across keystrokes (update active button classes in-place instead of replacing the input on every render) and HTML-escape `state.query` in `renderEmptyState`.
+- T3 (`[t3-bookmarks]`, `feat/t3-bookmarks`, `t3-builder` + `t3-reviewer`, edit ONLY `bookmarks.js`): Read `index.html`, `style.css`, `app.js`, and `roles/builder.md`. Implement `window.DevFestBookmarks` (`isBookmarked(id)`, `toggleBookmark(id)`, `getNote(id)`, `setNote(id, text)`, `count()`, `bindCardEvents(container, onUpdate)` matching `app.js`) backed by `localStorage`. IMPORTANT: guard `bindCardEvents` with `if (container.dataset.bookmarksBound) return; container.dataset.bookmarksBound = "1";` so listeners are never duplicated.
 
 Steps:
 1. Find the `session-tracker` workspace ID (`&lt;REPO_WS&gt;`) from `herdr workspace list`.
@@ -1488,8 +1478,8 @@ Steps:
    - `herdr worktree create --workspace &lt;REPO_WS&gt; --branch feat/t1-sessions --label "[t1-sessions]" --no-focus --trust-repository` (same for `[t2-filters]` and `[t3-bookmarks]`)
    - Rename root pane to `builder`, split right (`--direction right --cwd "&lt;WT_PATH&gt;" --no-focus`), rename second pane to `reviewer`.
    - Start `&lt;slug&gt;-builder` first, confirm the first-time folder-trust dialog (`herdr agent send-keys &lt;slug&gt;-builder enter` + `herdr agent wait &lt;slug&gt;-builder --until idle --timeout 30000`), then start `&lt;slug&gt;-reviewer` (boots straight to `idle`!).
-4. Dispatch ALL 3 builders IN PARALLEL using `--wait --timeout 180000` in background jobs (`herdr agent prompt t1-builder '...' --wait --timeout 180000 &amp; ... wait`) so Herdr guarantees each agent enters `working` before settling! Each builder edits ONLY its assigned file, runs `node --check &lt;file&gt;`, and commits on its worktree branch (do NOT merge to `main`).
-5. Once all 3 builders finish, dispatch ALL 3 per-task reviewers IN PARALLEL (`herdr agent prompt t1-reviewer '...' --wait --timeout 180000 &amp; ... wait`): each reviewer reads `~/devfest-workshop/roles/reviewer.md` and `app.js`, inspects `git diff main` in its own worktree, verifies `node --check`, and writes a concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES` to `~/devfest-workshop/session-tracker/reviews/T1.md` (`T2.md`, `T3.md`) without editing code or merging.
+4. Dispatch ALL 3 builders IN PARALLEL using `--wait --timeout 360000` in background jobs (`herdr agent prompt t1-builder '...' --wait --timeout 360000 &amp; ... wait`) so Herdr guarantees each agent enters `working` before settling! Each builder edits ONLY its assigned file, runs `node --check &lt;file&gt;`, and commits on its worktree branch (do NOT merge to `main`).
+5. Once all 3 builders finish, dispatch ALL 3 per-task reviewers IN PARALLEL (`herdr agent prompt t1-reviewer '...' --wait --timeout 360000 &amp; ... wait`): each reviewer reads `roles/reviewer.md` and `app.js`, inspects `git diff main` in its own worktree, verifies `node --check`, and writes a concise review starting with `VERDICT: PASS` or `VERDICT: NEEDS FIXES` to `~/devfest-workshop/session-tracker/reviews/T1.md` (`T2.md`, `T3.md`) without editing code or merging.
 6. Update `~/devfest-workshop/session-tracker/board.json` and `BOARD.md` to status `"ready_for_approval"` with each branch's `diffStat` and Reviewer verdict.
 7. STOP and pause for my human approval before merging anything into `main`.</code></pre>
           </div>
@@ -1517,7 +1507,7 @@ herdr worktree create --workspace &lt;REPO_WS&gt; --branch feat/t3-bookmarks --l
           <div class="callout-title">What You Should See</div>
           <div>
             • In <strong>Herdr's left sidebar under <code>session-tracker</code></strong>: <code>[t1-sessions]</code>, <code>[t2-filters]</code>, and <code>[t3-bookmarks]</code> all appear and flip to <span class="status-chip st-working">working</span> simultaneously! Click any worktree to see its dedicated <code>builder</code> (left) and <code>reviewer</code> (right) panes.<br />
-            • Around ~2–3 minutes later, all 3 builders finish, all 3 per-task reviewers write <code>reviews/T1..T3.md</code>, and your Command Agent pauses for your approval.<br />
+            • Around ~6–10 minutes later, all 3 builders finish, all 3 per-task reviewers write <code>reviews/T1..T3.md</code>, and your Command Agent pauses for your approval.<br />
             • Optional live board: run <code>python3 -m http.server 8080 --directory ~/devfest-workshop/session-tracker</code> and open <code>http://localhost:8080/board.html</code>.
           </div>
         </div>
@@ -1613,6 +1603,21 @@ git log --oneline --graph -n 8</code></pre>
             2) On <code>board.html</code>, all 3 tickets (<code>T1</code>, <code>T2</code>, <code>T3</code>) sit in <strong>4. Merged to main</strong>.<br />
             3) On <code>index.html</code>, your <strong>DevFest Bali Session Tracker</strong> works end-to-end: filter by track, search keywords, bookmark talks, type a note, and refresh to confirm persistence!
           </div>
+        </div>
+
+        <div class="screenshot-pair">
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/session-tracker-app.webp" alt="Merged DevFest Bali 2026 Session Tracker web app with track filters, search bar, 6 Bali talks, bookmarked card, and persisted note" width="1440" height="900" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong><code>index.html</code> (Merged Result):</strong> 6 DevFest Bali talks, track pills, live search, bookmarks, and persisted personal notes—built by 3 parallel worktree agents.
+            </figcaption>
+          </figure>
+          <figure class="screenshot-figure">
+            <img src="/e/devfest26/assets/session-tracker-board.webp" alt="Local PR Board showing T1, T2, and T3 all reviewed PASS and merged to main" width="1440" height="900" loading="lazy" />
+            <figcaption class="screenshot-caption">
+              <strong><code>board.html</code> (Local PR Board):</strong> All 3 parallel worktree tickets (<code>T1</code>, <code>T2</code>, <code>T3</code>) reviewed <code>PASS</code> and moved to <strong>Merged</strong> after your approval.
+            </figcaption>
+          </figure>
         </div>
 
         <details class="stuck">
@@ -1752,7 +1757,12 @@ git log --oneline --graph -n 8</code></pre>
             <tr>
               <td><code>agy login</code> hangs in WSL / headless Linux</td>
               <td>No desktop browser attached to the shell.</td>
-              <td>Use the Event GCP Credits API key guide above, or run <code>agy login --no-browser</code>.</td>
+              <td>Use the Event GCP Credits ADC guide above, or run <code>agy login --no-browser</code>.</td>
+            </tr>
+            <tr>
+              <td><code>429 Resource exhausted</code> mid-step</td>
+              <td>Default <code>Gemini 4 Neon</code> hit Vertex AI capacity under parallel runs.</td>
+              <td>Run <code>/model</code> inside <code>agy</code> and switch to <strong><code>Gemini 3 Flash</code></strong>.</td>
             </tr>
             <tr>
               <td><code>no herdr server is running</code> after Step 1</td>
