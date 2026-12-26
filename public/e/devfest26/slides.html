@@ -1636,7 +1636,48 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 11: 3-LAYER STACK -->
+      <!-- SLIDE 11: WHY NOT JUST A DESKTOP UI APP? (ORCA, MULTICA, ETC.) -->
+      <section class="slide" data-title="Why Not a Desktop UI App?" data-section="05-herdr">
+        <div class="chrome-top">
+          <span class="crumb">~/devfest-bali-2026 / 04-why-terminal</span>
+          <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
+        </div>
+        <div class="slide-body" style="gap:18px;">
+          <span class="kicker">Desktop UIs vs. Terminal</span>
+          <h2 class="slide-title">Wait — why not just use a <span style="color:var(--blue)">Desktop UI</span> app?</h2>
+
+          <div class="grid-2" style="gap:24px;align-items:stretch;">
+            <!-- Left: Desktop UI Orchestrators -->
+            <div class="card white" style="padding:26px 28px;border:2px solid #bfd6ff;background:#f7faff;display:flex;flex-direction:column;gap:14px;">
+              <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:#1a73e8;letter-spacing:0.04em;">DESKTOP UI ORCHESTRATORS</div>
+              <div style="font-size:26px;font-weight:700;color:#1e1e1e;line-height:1.25;">Orca, Multica, T3 Code &amp; friends</div>
+              <ul class="step-bullets" style="font-size:21px;gap:12px;margin-top:4px;">
+                <li><span class="num" style="background:#eef4ff;color:#1a73e8;border-color:#bfd6ff;">+</span> <span><strong>Rich visual UX:</strong> built-in diffs, Kanban boards, inline browser &amp; visual previews.</span></li>
+                <li><span class="num" style="background:#fff8e1;color:#9a5500;border-color:#f6d57a;">!</span> <span><strong>Heavier footprint:</strong> desktop shells, Chromium views &amp; local services eat more RAM/CPU.</span></li>
+                <li><span class="num" style="background:#fff8e1;color:#9a5500;border-color:#f6d57a;">!</span> <span><strong>Tied to a GUI:</strong> harder to run natively inside a headless server or low-spec machine.</span></li>
+              </ul>
+            </div>
+
+            <!-- Right: Terminal TUI -->
+            <div class="card white" style="padding:26px 28px;border:2.5px solid #34a853;background:#f2fbf5;display:flex;flex-direction:column;gap:14px;">
+              <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:#137333;letter-spacing:0.04em;">TERMINAL TUI · TODAY'S FOUNDATION</div>
+              <div style="font-size:26px;font-weight:700;color:#1e1e1e;line-height:1.25;">Herdr TUI — the terminal can't go wrong</div>
+              <ul class="step-bullets" style="font-size:21px;gap:12px;margin-top:4px;">
+                <li><span class="num" style="background:#eaf6ee;color:#137333;border-color:#b7e1c4;">✓</span> <span><strong>Ultra-lightweight:</strong> minimal RAM &amp; CPU even with 6+ parallel agents running.</span></li>
+                <li><span class="num" style="background:#eaf6ee;color:#137333;border-color:#b7e1c4;">✓</span> <span><strong>Runs anywhere:</strong> identical workflow on your laptop, WSL, or a cheap VPS over SSH.</span></li>
+                <li><span class="num" style="background:#eaf6ee;color:#137333;border-color:#b7e1c4;">✓</span> <span><strong>Zero lock-in:</strong> pure Git worktrees + CLI agents you can mix with any UI later.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="background:#f8f9fa;border:1.5px solid #dde3ea;border-radius:14px;padding:14px 22px;font-family:var(--font-mono);font-size:17px;color:#1e1e1e;">
+            <strong style="color:#1a73e8;">Same core pattern underneath:</strong> 1 scoped ticket = 1 Git worktree + clear roles + human approval gate.
+          </div>
+        </div>
+        <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
+      </section>
+
+      <!-- SLIDE 12: 3-LAYER STACK -->
       <section class="slide" data-title="The 3-Layer Stack" data-section="05-herdr">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 05-meet-herdr</span>
@@ -2044,20 +2085,20 @@
         <div class="chrome-bottom"><span>Herding AI Agents from the Terminal</span><span class="slide-num"></span></div>
       </section>
 
-      <!-- SLIDE 19: BONUS / TODAY'S WORKFLOW — EXPLORING T3 CODE (AT VERY END AFTER WORKSHOP) -->
+      <!-- SLIDE 20: BONUS / TODAY'S WORKFLOW — HOW MY WORKFLOW EVOLVED TO TODAY -->
       <section class="slide" data-title="Bonus: Today's Workflow (T3 Code)" data-section="08-wrap-up">
         <div class="chrome-top">
           <span class="crumb">~/devfest-bali-2026 / 08-todays-workflow</span>
           <div class="google-dots"><i style="background:#4285F4"></i><i style="background:#EA4335"></i><i style="background:#FBBC04"></i><i style="background:#34A853"></i></div>
         </div>
         <div class="slide-body">
-          <span class="kicker">After the Workshop · Workflows Keep Evolving</span>
-          <h2 class="slide-title">What I'm enjoying lately: <span style="color:var(--blue)">T3 Code</span> for visual work</h2>
+          <span class="kicker">After the Workshop · Workflows Are Personal &amp; Dynamic</span>
+          <h2 class="slide-title">How my workflow evolved to today: <span style="color:var(--blue)">T3 Code</span></h2>
 
           <svg class="diagram" viewBox="0 0 1420 390" role="img" aria-label="Comparing Herdr TUI and T3 Code for visual review on desktop and phone">
             <!-- Left card: Why T3 Code right now -->
             <rect x="20" y="16" width="666" height="356" rx="22" fill="#eef4ff" stroke="#4285f4" stroke-width="2.5" />
-            <text x="56" y="60" font-family="Roboto Mono, monospace" font-size="15" font-weight="700" fill="#1a73e8">WHY I'M USING T3 CODE LATELY</text>
+            <text x="56" y="60" font-family="Roboto Mono, monospace" font-size="15" font-weight="700" fill="#1a73e8">WHAT MADE ME TRY T3 CODE LATELY</text>
             <text x="56" y="102" font-family="Google Sans, sans-serif" font-size="30" font-weight="700" fill="#1e1e1e">Fast Visual Review Anywhere</text>
 
             <!-- Feature pills inside left card -->
@@ -2114,8 +2155,8 @@
             <text x="1269" y="280" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#ffffff">Sign Off ✓</text>
 
             <!-- Bottom comparison caption -->
-            <text x="1060" y="352" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="18" fill="#4b5563">
-              Pick the tool that fits the job: <tspan font-weight="700" fill="#1e1e1e">T3 Code</tspan> for visual pace · <tspan font-weight="700" fill="#137333">Herdr TUI</tspan> for terminal &amp; SSH control
+            <text x="1060" y="352" text-anchor="middle" font-family="Google Sans, sans-serif" font-size="16" fill="#4b5563">
+              Personal &amp; dynamic: <tspan font-weight="700" fill="#137333">Herdr TUI</tspan> for terminal &amp; SSH · <tspan font-weight="700" fill="#1e1e1e">T3 Code</tspan> for visual pace
             </text>
           </svg>
         </div>
