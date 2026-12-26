@@ -861,133 +861,98 @@ herdr integration install antigravity-cli</code></pre>
       <!-- GCP EVENT CREDITS SETUP GUIDE -->
       <section class="card" id="gcp-credits">
         <div>
-          <div class="step-kicker">Venue Credits · Manual Setup (~5–8 min)</div>
-          <h2>Setup Guide: Using Event GCP Credits with Antigravity CLI (<code>agy</code>)</h2>
+          <div class="step-kicker">Venue Credits · 3 Quick Steps (~3–5 min)</div>
+          <h2>Connect Event GCP Credits to Antigravity CLI (<code>agy</code>)</h2>
         </div>
 
-        <div class="callout callout-info">
-          <div class="callout-title">Why ADC (Not API Keys)?</div>
-          <div>
-            Antigravity CLI does not auto-detect GCP projects during <code>agy login</code> (it defaults to Starter Quota), and temporary DevFest event credits stay on Free Tier inside Google AI Studio (<code>429 limit: 0</code>) while GCP Console <code>AQ.…</code> keys are restricted on non-organization projects. Connecting via <strong>Google Cloud ADC (Application Default Credentials)</strong> routes <code>agy</code> straight to your credited <code>gdp-event-…</code> project on Agent Platform!
-          </div>
-        </div>
+        <p class="lead">
+          Connect your <strong>DevFest Bali 2026</strong> event credit via Google Cloud ADC so <code>agy</code> uses your credited <code>gdp-event-…</code> project (no AI Studio API key needed).
+        </p>
 
-        <div class="shell-tabs" role="tablist" aria-label="Shell platform for GCP credit commands">
-          <button type="button" class="shell-tab active" data-shell="unix" role="tab" aria-selected="true">macOS / Linux / WSL</button>
-          <button type="button" class="shell-tab" data-shell="win" role="tab" aria-selected="false">Windows (PowerShell)</button>
-        </div>
-
-        <div class="callout callout-warn">
-          <div class="callout-title">Windows WSL Users</div>
-          <div>Run Steps 2 &amp; 3 inside your <strong>WSL Ubuntu terminal</strong> using the <strong>macOS / Linux / WSL</strong> tab so Herdr TUI and <code>agy</code> share the same ADC credentials and environment variables.</div>
-        </div>
-
-        <h3>1. Claim GCP Event Credits &amp; Copy Your Project ID (Google Builders Hub)</h3>
+        <h3>1. Claim Credit &amp; Copy Your Project ID</h3>
         <ul class="clean-list">
-          <li>Follow the <strong>Google Builders Hub</strong> event link shared by GDG Bali to claim your DevFest Bali 2026 credit—Builders Hub automatically creates an event GCP project (e.g., <code>gdp-event-…</code>) with the temporary billing account attached. Copy that <strong>Project ID</strong>.</li>
-          <li><strong>Already redeemed earlier (e.g., on your phone)?</strong> Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> and confirm you see <strong>GDP Event Credit: DevFest Bali 2026</strong> (Active) and your linked project ID.</li>
-          <li><em>Need to create a project manually?</em> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener"><code>console.cloud.google.com/projectcreate</code></a>, name it (e.g., <code>antigravity-event</code>), select the <strong>GDP Event Credit: DevFest Bali 2026</strong> billing account, and click <strong>Create</strong>.</li>
+          <li><strong>Action:</strong> Open the <strong>Google Builders Hub</strong> link from GDG Bali → claim credit → copy your <strong>Project ID</strong> (<code>gdp-event-…</code>).</li>
+          <li><strong>Already claimed?</strong> Open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> → verify <strong>GDP Event Credit: DevFest Bali 2026</strong> is Active and copy the linked Project ID.</li>
         </ul>
 
         <div class="screenshot-pair">
           <figure class="screenshot-figure">
             <img src="/e/devfest26/assets/gcp-builders-hub.webp" alt="Google Builders Hub DevFest Bali 2026 confirmation screen showing the auto-created gdp-event Project ID and active event credit" width="2000" height="1261" loading="lazy" />
             <figcaption class="screenshot-caption">
-              <strong>Google Builders Hub:</strong> Once redeemed, you'll see <em>"You're all set!"</em> with your auto-created <code>gdp-event-…</code> Project ID.
+              <strong>Builders Hub:</strong> Copy the <code>gdp-event-…</code> Project ID shown on <em>"You're all set!"</em>.
             </figcaption>
           </figure>
           <figure class="screenshot-figure">
             <img src="/e/devfest26/assets/gcp-billing-account.webp" alt="Google Cloud Console Billing account management showing GDP Event Credit: DevFest Bali 2026 active" width="2000" height="455" loading="lazy" />
             <figcaption class="screenshot-caption">
-              <strong>Already redeemed?</strong> Check <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener"><code>console.cloud.google.com/billing</code></a> to verify <strong>GDP Event Credit: DevFest Bali 2026</strong> is Active.
+              <strong>Already redeemed?</strong> Confirm <strong>GDP Event Credit: DevFest Bali 2026</strong> is Active in Billing.
             </figcaption>
           </figure>
         </div>
 
-        <h3>2. Sign Out of Old Sessions &amp; Authenticate ADC</h3>
-        <p class="lead">Stop any running <code>agy</code> server (so it doesn't reuse a Starter Quota session) and log in with <code>gcloud</code> ADC pointing at your event Project ID (replace <code>YOUR_PROJECT_ID</code> with your <code>gdp-event-…</code> ID):</p>
+        <h3>2. Authenticate ADC</h3>
+        <p class="lead"><strong>Input:</strong> replace <code>YOUR_PROJECT_ID</code> with your <code>gdp-event-…</code> ID (WSL users: run inside WSL Ubuntu).</p>
 
-        <div data-shell-panel="unix" class="visible">
-          <div class="code-block">
-            <div class="code-head"><span>macOS / Linux / WSL · Reset Session &amp; Authenticate ADC</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>agy logout
-agy server stop
+        <div class="code-block">
+          <div class="code-head"><span>macOS / Linux / WSL · Reset Session &amp; Login ADC</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>agy logout &amp;&amp; agy server stop
 gcloud auth application-default login --project YOUR_PROJECT_ID</code></pre>
-          </div>
         </div>
 
-        <div data-shell-panel="win">
-          <div class="code-block">
-            <div class="code-head"><span>Windows (PowerShell) · Reset Session &amp; Authenticate ADC</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>agy logout
-agy server stop
-gcloud auth application-default login --project YOUR_PROJECT_ID</code></pre>
+        <details class="stuck">
+          <summary>Need <code>gcloud</code> CLI? (Click to install)</summary>
+          <div class="stuck-body">
+            <div><strong>macOS (Homebrew):</strong> <code>brew install --cask google-cloud-sdk</code></div>
+            <div><strong>macOS / Linux / WSL (Quick script):</strong> <code>curl -fsSL https://sdk.cloud.google.com | bash</code> (then restart your shell or run <code>exec -l $SHELL</code>)</div>
           </div>
-        </div>
+        </details>
 
-        <h3>3. Export ADC Env Vars, Launch <code>agy</code> &amp; Pick <code>Gemini 3 Flash</code></h3>
-        <p class="lead">In the <strong>same terminal session</strong>, export the 3 ADC variables (do <strong>not</strong> run <code>agy login</code>) and start <code>agy</code>:</p>
+        <h3>3. Export Env Vars &amp; Launch <code>agy</code></h3>
+        <p class="lead"><strong>Input:</strong> replace <code>YOUR_PROJECT_ID</code> in the <strong>same terminal</strong> (launches directly with <code>Gemini 3 Flash</code>—do not run <code>agy login</code>):</p>
 
-        <div data-shell-panel="unix" class="visible">
-          <div class="code-block">
-            <div class="code-head"><span>macOS / Linux / WSL · Export ADC Vars &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
+        <div class="code-block">
+          <div class="code-head"><span>macOS / Linux / WSL · Export ADC Vars &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>mkdir -p ~/devfest-workshop &amp;&amp; cd ~/devfest-workshop
 unset GEMINI_API_KEY
 export AGY_ADC_AUTH=true
 export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
 export GOOGLE_CLOUD_LOCATION="global"
-agy</code></pre>
-          </div>
-        </div>
-
-        <div data-shell-panel="win">
-          <div class="code-block">
-            <div class="code-head"><span>Windows (PowerShell) · Export ADC Vars &amp; Launch agy</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
-$env:AGY_ADC_AUTH = "true"
-$env:GOOGLE_CLOUD_PROJECT = "YOUR_PROJECT_ID"
-$env:GOOGLE_CLOUD_LOCATION = "global"
-agy</code></pre>
-          </div>
+agy --model "Gemini 3 Flash"</code></pre>
         </div>
 
         <div class="callout callout-see">
-          <div class="callout-title">Verification &amp; Recommended Workshop Model</div>
-          <div>
-            1) <code>agy</code> skips the login screen and shows <strong><code>ADC: &lt;your-email&gt; (Agent Platform)</code></strong> and <strong><code>GCP Project: gdp-event-…</code></strong> in the top header (run <code>/usage</code> to confirm you're off Starter Quota).<br />
-            2) Type <code>/model</code> and select <strong><code>Gemini 3 Flash</code></strong>—it is fast, persists across all child agents, and avoids Vertex AI <code>429</code> rate limits when 6 agents run in parallel in Step 5.<br />
-            3) Because Step 1 starts Herdr from this same shell, every agent pane inside <code>devfest26</code> inherits your 3 ADC env vars automatically!
-          </div>
+          <div class="callout-title">Verify Your Header</div>
+          <figure class="screenshot-figure" style="margin:4px 0;background:#fff;">
+            <img src="/e/devfest26/assets/agy-adc-verify.webp" alt="Antigravity CLI header showing ADC Agent Platform email and GCP Project ID" width="964" height="188" loading="lazy" />
+          </figure>
+          <ul class="clean-list" style="margin-top:4px;font-size:14px;">
+            <li><strong><code>ADC: &lt;your-email&gt; (Agent Platform)</code></strong> — connected via event credit (no Starter Quota).</li>
+            <li><strong><code>GCP Project: gdp-event-…</code></strong> — matches your Builders Hub Project ID.</li>
+            <li><strong>Model: <code>Gemini 3 Flash</code></strong> — pre-selected by <code>--model</code> (switch anytime with <code>/model</code>).</li>
+          </ul>
         </div>
 
-        <h3>Troubleshooting (GCP Event Credits)</h3>
-        <ul class="clean-list">
-          <li><strong>Header still says "Antigravity Starter Quota":</strong> Run <code>agy logout &amp;&amp; agy server stop</code>, confirm <code>AGY_ADC_AUTH=true</code> and <code>GOOGLE_CLOUD_PROJECT</code> are exported, and launch <code>agy</code> directly (do not run <code>agy login</code>).</li>
-          <li><strong><code>429 Resource exhausted</code> during Step 1 or Step 5:</strong> Type <code>/model</code> inside <code>agy</code> and switch from <code>Gemini 4 Neon</code> to <strong><code>Gemini 3 Flash</code></strong>.</li>
-          <li><strong><code>aiplatform.googleapis.com</code> not enabled:</strong> Open <a href="https://console.cloud.google.com/apis/library/aiplatform.googleapis.com" target="_blank" rel="noopener">Vertex AI API in Cloud Console</a>, select your <code>gdp-event-…</code> project, and click <strong>Enable</strong>.</li>
-          <li><strong>Error mentions <code>GEMINI_API_KEY</code> or <code>modelProvider</code>:</strong> Remove <code>"modelProvider": "gemini"</code> from <code>~/.gemini/antigravity-cli/settings.json</code> and restart <code>agy</code>.</li>
-        </ul>
+        <details class="stuck">
+          <summary>Troubleshooting (GCP Event Credits)</summary>
+          <div class="stuck-body">
+            <div><strong>Header still says "Antigravity Starter Quota":</strong> Run <code>agy logout &amp;&amp; agy server stop</code>, confirm <code>AGY_ADC_AUTH=true</code> and <code>GOOGLE_CLOUD_PROJECT</code> are exported, and launch <code>agy --model "Gemini 3 Flash"</code> directly (never run <code>agy login</code>).</div>
+            <div><strong><code>429 Resource exhausted</code> during Step 1 or Step 5:</strong> Type <code>/model</code> inside <code>agy</code> and select <strong><code>Gemini 3 Flash</code></strong>.</div>
+            <div><strong><code>aiplatform.googleapis.com</code> not enabled:</strong> Open <a href="https://console.cloud.google.com/apis/library/aiplatform.googleapis.com" target="_blank" rel="noopener">Vertex AI API in Cloud Console</a>, select your <code>gdp-event-…</code> project, and click <strong>Enable</strong>.</div>
+            <div><strong>Error mentions <code>GEMINI_API_KEY</code> or <code>modelProvider</code>:</strong> Remove <code>"modelProvider": "gemini"</code> from <code>~/.gemini/antigravity-cli/settings.json</code> and restart <code>agy</code>.</div>
+          </div>
+        </details>
 
-        <h3>Revert to Normal Login (After the Event)</h3>
-        <p class="lead">Open a fresh terminal (or unset the 3 ADC variables), stop the shared server, and sign back in normally:</p>
-
-        <div data-shell-panel="unix" class="visible">
-          <div class="code-block">
-            <div class="code-head"><span>macOS / Linux / WSL · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>unset AGY_ADC_AUTH GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION
+        <details class="stuck">
+          <summary>Revert to Normal Login (After the Event)</summary>
+          <div class="stuck-body">
+            <div class="code-block">
+              <div class="code-head"><span>macOS / Linux / WSL · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
+              <pre><code>unset AGY_ADC_AUTH GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION
 agy server stop
 agy login</code></pre>
+            </div>
           </div>
-        </div>
-
-        <div data-shell-panel="win">
-          <div class="code-block">
-            <div class="code-head"><span>Windows (PowerShell) · Revert After Event</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>Remove-Item Env:AGY_ADC_AUTH, Env:GOOGLE_CLOUD_PROJECT, Env:GOOGLE_CLOUD_LOCATION -ErrorAction SilentlyContinue
-agy server stop
-agy login</code></pre>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- CHEAT SHEET -->
@@ -1073,10 +1038,11 @@ We use a Command Center + Repo Space topology:
 
 Run these steps in order (skip installing anything already present):
 
-1. Check PATH &amp; Antigravity CLI (`agy`):
+1. Check PATH, Antigravity CLI (`agy`) &amp; default workshop model:
    - Ensure `$HOME/.local/bin` is on `PATH`.
    - Run `agy --version`.
    - Confirm auth is ready: if `AGY_ADC_AUTH=true` and `GOOGLE_CLOUD_PROJECT` are set (event GCP credit ADC mode), proceed directly—do NOT run or require `agy login`! Otherwise verify `agy login --status` is signed in.
+   - Ensure `~/.gemini/antigravity-cli/settings.json` has `"model": "Gemini 3 Flash"` (merge into existing JSON without overwriting other keys) so every child agent spawned by Herdr uses `Gemini 3 Flash` automatically and avoids parallel 429 rate limits.
 
 2. Check or install Herdr TUI (`herdr`):
    - Check `command -v herdr`. If missing, run: `curl -fsSL https://herdr.dev/install.sh | sh`
@@ -1206,7 +1172,7 @@ git add -A &amp;&amp; git commit -m "chore: init workshop repo and roles"</code>
           </ol>
           <div class="code-block">
             <div class="code-head"><span>Inside Herdr Space: command · Tab: main-tasks</span><button type="button" class="copy-btn">Copy</button></div>
-            <pre><code>agy</code></pre>
+            <pre><code>agy --model "Gemini 3 Flash"</code></pre>
           </div>
 
           <!-- REAL HERDR TUI SCREENSHOT -->
