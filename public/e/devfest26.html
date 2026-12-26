@@ -124,6 +124,34 @@
     }
     .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
 
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      gap: 2px;
+    }
+    .lang-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active {
+      background: var(--bg);
+      color: var(--blue);
+      box-shadow: 0 1px 2px rgba(26, 115, 232, 0.15);
+    }
+
     /* Page Layout */
     .layout {
       max-width: 1100px;
@@ -690,6 +718,10 @@
           <div class="progress-bar-track">
             <div class="progress-bar-fill" id="progress-fill"></div>
           </div>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
         </div>
         <button type="button" class="btn-ghost" id="reset-progress" title="Reset saved checkboxes & ticket tracker">Reset</button>
       </div>
@@ -1777,6 +1809,7 @@ git log --oneline --graph -n 8</code></pre>
     </main>
   </div>
 
+  <script src="/e/devfest26/assets/docs-i18n-id.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1786,6 +1819,7 @@ git log --oneline --graph -n 8</code></pre>
       const PROGRESS_KEY = "devfest26-herdr-progress";
       const TICKETS_KEY = "devfest26-herdr-tickets";
       const TOTAL_STEPS = 7;
+      let currentLang = "en";
 
       // --- Mode Switcher (Agentic Default vs Manual Nice-to-Know) ---
       const modeBtns = document.querySelectorAll(".mode-btn[data-mode]");
@@ -1813,22 +1847,6 @@ git log --oneline --graph -n 8</code></pre>
       } catch (_) {}
       applyMode(savedMode);
 
-      // --- Shell Switcher (macOS/Linux vs Windows PowerShell in GCP Credits Guide) ---
-      const shellBtns = document.querySelectorAll(".shell-tab[data-shell]");
-      const shellPanels = document.querySelectorAll("[data-shell-panel]");
-
-      function applyShell(sh) {
-        const cleanSh = sh === "win" ? "win" : "unix";
-        shellBtns.forEach((b) => {
-          const active = b.dataset.shell === cleanSh;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        shellPanels.forEach((p) => {
-          p.classList.toggle("visible", p.dataset.shellPanel === cleanSh);
-        });
-      }
-      shellBtns.forEach((btn) => btn.addEventListener("click", () => applyShell(btn.dataset.shell)));
 
       // --- OS Picker ---
       const osBtns = document.querySelectorAll(".os-btn[data-os]");
@@ -1892,7 +1910,7 @@ git log --oneline --graph -n 8</code></pre>
           if (tocLink) tocLink.classList.toggle("done", isDone);
         });
         const count = doneSteps.length;
-        progressText.textContent = `${count} / ${TOTAL_STEPS} done`;
+        progressText.textContent = currentLang === "id" ? `${count} / ${TOTAL_STEPS} selesai` : `${count} / ${TOTAL_STEPS} done`;
         progressFill.style.width = `${Math.round((count / TOTAL_STEPS) * 100)}%`;
       }
 
@@ -1995,7 +2013,7 @@ git log --oneline --graph -n 8</code></pre>
           }
           if (!copied) copied = fallbackCopy(text);
           if (copied) {
-            btn.textContent = "Copied!";
+            btn.textContent = currentLang === "id" ? "Tersalin!" : "Copied!";
             btn.classList.add("copied");
             setTimeout(() => {
               btn.textContent = original;
@@ -2004,6 +2022,79 @@ git log --oneline --graph -n 8</code></pre>
           }
         });
       });
+
+      // --- Language Toggle (EN | ID, saved locally, zero-dependency) ---
+      const LANG_KEY = "devfest26-herdr-lang";
+      const I18N_ID = window.DEVFEST_DOCS_I18N_ID || {};
+      const TICKET_OPT_ID = {
+        queued: "1. Antre",
+        working: "2. Di Worktree",
+        ready: "3. Siap Disetujui",
+        merged: "4. Disetujui & Merge"
+      };
+      const TICKET_OPT_EN = {
+        queued: "1. Queued",
+        working: "2. In Worktree",
+        ready: "3. Ready to Approve",
+        merged: "4. Approved & Merged"
+      };
+
+      const langBtns = document.querySelectorAll(".lang-btn[data-lang]");
+      const i18nNodes = [];
+      const normHtml = (s) => s.replace(/\s+/g, " ").trim();
+
+      document.querySelectorAll(
+        ".brand-title,.brand-sub,.toc-label,#toc-list a,#toc-list a span:first-child,.hero-eyebrow,.hero p,.step-kicker,h2,h3,p.lead,.mode-btn strong,.mode-btn > span,.callout-title,.callout > div:last-child,ul.clean-list li,ol.steps-list li,figcaption.screenshot-caption,details.stuck summary,.stuck-body > div,.check-label span,.ref-tile p,.ref-tile strong,table.clean-table th,table.clean-table td,.ticket-desc,.doc-footer a"
+      ).forEach((el) => {
+        if (el.closest("pre")) return;
+        const key = normHtml(el.innerHTML);
+        if (I18N_ID[key]) {
+          i18nNodes.push({ el, en: el.innerHTML, id: I18N_ID[key] });
+        }
+      });
+
+      function applyLang(lang) {
+        currentLang = lang === "id" ? "id" : "en";
+        document.documentElement.lang = currentLang;
+        langBtns.forEach((b) => {
+          const active = b.dataset.lang === currentLang;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        i18nNodes.forEach((item) => {
+          item.el.innerHTML = currentLang === "id" ? item.id : item.en;
+        });
+        document.querySelectorAll("[data-ticket-select]").forEach((sel) => {
+          const map = currentLang === "id" ? TICKET_OPT_ID : TICKET_OPT_EN;
+          Array.from(sel.options).forEach((opt) => {
+            if (map[opt.value]) opt.textContent = map[opt.value];
+          });
+        });
+        document.querySelectorAll("[data-ticket-note]").forEach((ta) => {
+          const tid = ta.dataset.ticketNote;
+          ta.placeholder = currentLang === "id" ? `Catatan review untuk ${tid}...` : `Your review note for ${tid}...`;
+        });
+        document.querySelectorAll(".code-block .copy-btn").forEach((btn) => {
+          if (btn.classList.contains("copied")) return;
+          const isAll3 = (btn.dataset.origLabel || btn.textContent).includes("3");
+          const label = currentLang === "id"
+            ? (isAll3 ? "Salin Semua 3 Tugas" : "Salin")
+            : (isAll3 ? "Copy All 3 Tasks" : "Copy");
+          btn.textContent = label;
+          btn.dataset.origLabel = label;
+        });
+        renderProgress(doneSteps);
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+      }
+
+      langBtns.forEach((btn) => btn.addEventListener("click", () => applyLang(btn.dataset.lang)));
+
+      let savedLang = "en";
+      try {
+        const storedLang = localStorage.getItem(LANG_KEY);
+        if (storedLang === "id" || storedLang === "en") savedLang = storedLang;
+      } catch (_) {}
+      applyLang(savedLang);
     })();
   </script>
 </body>
